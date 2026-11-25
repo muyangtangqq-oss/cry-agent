@@ -1,0 +1,487 @@
+{
+  "classes": [
+    "burp",
+    "discomfort",
+    "hungry",
+    "lonely",
+    "pain",
+    "sleepy",
+    "startle",
+    "temperature"
+  ],
+  "warmup": 5,
+  "seeds": 3,
+  "baseline": {
+    "dbl": {
+      "n": 482,
+      "accuracy": 0.20539419087136931,
+      "balanced_accuracy": 0.19613277273989083,
+      "file_accuracy": 0.36795252225519287,
+      "single_file": {
+        "n": 482,
+        "accuracy": 0.2053941908713693,
+        "balanced_accuracy": 0.19613277273989083,
+        "per_file": {
+          "file_n": 337,
+          "file_accuracy": 0.36795252225519287,
+          "file_balanced_accuracy": 0.24781013257575757
+        }
+      },
+      "family": {
+        "seeds": [
+          {
+            "seed": 0,
+            "method": "proto",
+            "shots": 19,
+            "n": 342,
+            "accuracy": 0.3216374269005848,
+            "balanced_accuracy": 0.3241072478631729
+          },
+          {
+            "seed": 1,
+            "method": "proto",
+            "shots": 19,
+            "n": 342,
+            "accuracy": 0.40058479532163743,
+            "balanced_accuracy": 0.4149045823291521
+          },
+          {
+            "seed": 2,
+            "method": "proto",
+            "shots": 19,
+            "n": 348,
+            "accuracy": 0.46264367816091956,
+            "balanced_accuracy": 0.4618994218897277
+          }
+        ],
+        "accuracy": 0.3949553001277139,
+        "balanced_accuracy": 0.4003037506940175,
+        "median_accuracy": 0.40058479532163743
+      },
+      "seeds_detail": [
+        {
+          "n": 482,
+          "accuracy": 0.2053941908713693,
+          "balanced_accuracy": 0.19613277273989083,
+          "file_n": 337,
+          "file_accuracy": 0.36795252225519287,
+          "file_balanced_accuracy": 0.24781013257575757,
+          "seed": 0
+        },
+        {
+          "n": 482,
+          "accuracy": 0.2053941908713693,
+          "balanced_accuracy": 0.19613277273989083,
+          "file_n": 337,
+          "file_accuracy": 0.36795252225519287,
+          "file_balanced_accuracy": 0.24781013257575757,
+          "seed": 1
+        },
+        {
+          "n": 482,
+          "accuracy": 0.2053941908713693,
+          "balanced_accuracy": 0.19613277273989083,
+          "file_n": 337,
+          "file_accuracy": 0.36795252225519287,
+          "file_balanced_accuracy": 0.24781013257575757,
+          "seed": 2
+        }
+      ]
+    },
+    "donate": {
+      "n": 2492,
+      "accuracy": 0.7853130016051364,
+      "balanced_accuracy": 0.20551236724633895,
+      "file_accuracy": 0.8118161925601749,
+      "single_file": {
+        "n": 2492,
+        "accuracy": 0.7853130016051364,
+        "balanced_accuracy": 0.20551236724633898,
+        "per_file": {
+          "file_n": 457,
+          "file_accuracy": 0.811816192560175,
+          "file_balanced_accuracy": 0.1942408376963351
+        }
+      },
+      "family": {
+        "seeds": [
+          {
+            "seed": 0,
+            "method": "coral",
+            "shots": 11,
+            "n": 1749,
+            "accuracy": 0.7358490566037735,
+            "balanced_accuracy": 0.36496018378103257
+          },
+          {
+            "seed": 1,
+            "method": "coral",
+            "shots": 12,
+            "n": 1743,
+            "accuracy": 0.7314974182444062,
+            "balanced_accuracy": 0.38134571205870144
+          },
+          {
+            "seed": 2,
+            "method": "coral",
+            "shots": 12,
+            "n": 1744,
+            "accuracy": 0.7282110091743119,
+            "balanced_accuracy": 0.3357071326616904
+          }
+        ],
+        "accuracy": 0.7318524946741638,
+        "balanced_accuracy": 0.36067100950047476,
+        "median_accuracy": 0.7314974182444062
+      },
+      "seeds_detail": [
+        {
+          "n": 2492,
+          "accuracy": 0.7853130016051364,
+          "balanced_accuracy": 0.20551236724633898,
+          "file_n": 457,
+          "file_accuracy": 0.811816192560175,
+          "file_balanced_accuracy": 0.1942408376963351,
+          "seed": 0
+        },
+        {
+          "n": 2492,
+          "accuracy": 0.7853130016051364,
+          "balanced_accuracy": 0.20551236724633898,
+          "file_n": 457,
+          "file_accuracy": 0.811816192560175,
+          "file_balanced_accuracy": 0.1942408376963351,
+          "seed": 1
+        },
+        {
+          "n": 2492,
+          "accuracy": 0.7853130016051364,
+          "balanced_accuracy": 0.20551236724633898,
+          "file_n": 457,
+          "file_accuracy": 0.811816192560175,
+          "file_balanced_accuracy": 0.1942408376963351,
+          "seed": 2
+        }
+      ]
+    },
+    "dynamic": {
+      "n": 2079,
+      "accuracy": 0.11976911976911979,
+      "balanced_accuracy": 0.16134758741762634,
+      "file_accuracy": 0.08757062146892654,
+      "single_file": {
+        "n": 2079,
+        "accuracy": 0.11976911976911978,
+        "balanced_accuracy": 0.16134758741762634,
+        "per_file": {
+          "file_n": 354,
+          "file_accuracy": 0.08757062146892655,
+          "file_balanced_accuracy": 0.12580882352941175
+        }
+      },
+      "family": {
+        "seeds": [
+          {
+            "seed": 0,
+            "method": "coral",
+            "shots": 6,
+            "n": 1456,
+            "accuracy": 0.6284340659340659,
+            "balanced_accuracy": 0.16041666666666668
+          },
+          {
+            "seed": 1,
+            "method": "coral",
+            "shots": 6,
+            "n": 1446,
+            "accuracy": 0.6251728907330567,
+            "balanced_accuracy": 0.13703703703703704
+          },
+          {
+            "seed": 2,
+            "method": "coral",
+            "shots": 6,
+            "n": 1451,
+            "accuracy": 0.6305995864920745,
+            "balanced_accuracy": 0.17233796296296297
+          }
+        ],
+        "accuracy": 0.6280688477197324,
+        "balanced_accuracy": 0.15659722222222225,
+        "median_accuracy": 0.6284340659340659
+      },
+      "seeds_detail": [
+        {
+          "n": 2079,
+          "accuracy": 0.11976911976911978,
+          "balanced_accuracy": 0.16134758741762634,
+          "file_n": 354,
+          "file_accuracy": 0.08757062146892655,
+          "file_balanced_accuracy": 0.12580882352941175,
+          "seed": 0
+        },
+        {
+          "n": 2079,
+          "accuracy": 0.11976911976911978,
+          "balanced_accuracy": 0.16134758741762634,
+          "file_n": 354,
+          "file_accuracy": 0.08757062146892655,
+          "file_balanced_accuracy": 0.12580882352941175,
+          "seed": 1
+        },
+        {
+          "n": 2079,
+          "accuracy": 0.11976911976911978,
+          "balanced_accuracy": 0.16134758741762634,
+          "file_n": 354,
+          "file_accuracy": 0.08757062146892655,
+          "file_balanced_accuracy": 0.12580882352941175,
+          "seed": 2
+        }
+      ]
+    }
+  },
+  "baseline_macro": {
+    "accuracy": 0.37015877074854187,
+    "balanced_accuracy": 0.18766424246795202,
+    "single_file_accuracy": 0.3701587707485418,
+    "family_accuracy": 0.5849588808405367
+  },
+  "session": {
+    "dbl": {
+      "n": 477,
+      "accuracy": 0.21453529000698812,
+      "balanced_accuracy": 0.20280536904761146,
+      "file_accuracy": 0.39760419101736466,
+      "single_file": {
+        "n": 482,
+        "accuracy": 0.2074688796680498,
+        "balanced_accuracy": 0.19593131188118812,
+        "per_file": {
+          "file_n": 337,
+          "file_accuracy": 0.3768545994065282,
+          "file_balanced_accuracy": 0.248046875
+        }
+      },
+      "family": {
+        "seeds": [
+          {
+            "seed": 0,
+            "method": "proto",
+            "shots": 20,
+            "n": 341,
+            "accuracy": 0.40762463343108507,
+            "balanced_accuracy": 0.40466710299129344
+          },
+          {
+            "seed": 1,
+            "method": "proto",
+            "shots": 19,
+            "n": 347,
+            "accuracy": 0.414985590778098,
+            "balanced_accuracy": 0.4313697315984645
+          },
+          {
+            "seed": 2,
+            "method": "proto",
+            "shots": 18,
+            "n": 340,
+            "accuracy": 0.4235294117647059,
+            "balanced_accuracy": 0.4202755319797573
+          }
+        ],
+        "accuracy": 0.415379878657963,
+        "balanced_accuracy": 0.4187707888565051,
+        "median_accuracy": 0.414985590778098
+      },
+      "seeds_detail": [
+        {
+          "n": 477,
+          "accuracy": 0.2180293501048218,
+          "balanced_accuracy": 0.20396416784535595,
+          "file_n": 334,
+          "file_accuracy": 0.38622754491017963,
+          "file_balanced_accuracy": 0.24807692307692308,
+          "seed": 0
+        },
+        {
+          "n": 477,
+          "accuracy": 0.21174004192872117,
+          "balanced_accuracy": 0.2041367325746498,
+          "file_n": 334,
+          "file_accuracy": 0.40718562874251496,
+          "file_balanced_accuracy": 0.2463768115942029,
+          "seed": 1
+        },
+        {
+          "n": 477,
+          "accuracy": 0.2138364779874214,
+          "balanced_accuracy": 0.2003152067228286,
+          "file_n": 333,
+          "file_accuracy": 0.3993993993993994,
+          "file_balanced_accuracy": 0.2537313432835821,
+          "seed": 2
+        }
+      ]
+    },
+    "donate": {
+      "n": 2487,
+      "accuracy": 0.7520439619353975,
+      "balanced_accuracy": 0.4595256141501714,
+      "file_accuracy": 0.7479941648431803,
+      "single_file": {
+        "n": 2492,
+        "accuracy": 0.723916532905297,
+        "balanced_accuracy": 0.22748234472777043,
+        "per_file": {
+          "file_n": 457,
+          "file_accuracy": 0.8315098468271335,
+          "file_balanced_accuracy": 0.19895287958115185
+        }
+      },
+      "family": {
+        "seeds": [
+          {
+            "seed": 0,
+            "method": "coral",
+            "shots": 12,
+            "n": 1751,
+            "accuracy": 0.681324957167333,
+            "balanced_accuracy": 0.39708389620444673
+          },
+          {
+            "seed": 1,
+            "method": "coral",
+            "shots": 11,
+            "n": 1750,
+            "accuracy": 0.6982857142857143,
+            "balanced_accuracy": 0.4437056782601337
+          },
+          {
+            "seed": 2,
+            "method": "coral",
+            "shots": 11,
+            "n": 1744,
+            "accuracy": 0.6794724770642202,
+            "balanced_accuracy": 0.43604629889946905
+          }
+        ],
+        "accuracy": 0.6863610495057558,
+        "balanced_accuracy": 0.42561195778801647,
+        "median_accuracy": 0.681324957167333
+      },
+      "seeds_detail": [
+        {
+          "n": 2487,
+          "accuracy": 0.7498994772818657,
+          "balanced_accuracy": 0.46262008730358184,
+          "file_n": 457,
+          "file_accuracy": 0.7439824945295405,
+          "file_balanced_accuracy": 0.21076115485564303,
+          "seed": 0
+        },
+        {
+          "n": 2487,
+          "accuracy": 0.7539203860072377,
+          "balanced_accuracy": 0.46339912405665135,
+          "file_n": 456,
+          "file_accuracy": 0.756578947368421,
+          "file_balanced_accuracy": 0.1811023622047244,
+          "seed": 1
+        },
+        {
+          "n": 2487,
+          "accuracy": 0.7523120225170888,
+          "balanced_accuracy": 0.452557631090281,
+          "file_n": 456,
+          "file_accuracy": 0.743421052631579,
+          "file_balanced_accuracy": 0.1853021442495127,
+          "seed": 2
+        }
+      ]
+    },
+    "dynamic": {
+      "n": 2074,
+      "accuracy": 0.6150755384120861,
+      "balanced_accuracy": 0.17616956005296866,
+      "file_accuracy": 0.699623352165725,
+      "single_file": {
+        "n": 2079,
+        "accuracy": 0.46320346320346323,
+        "balanced_accuracy": 0.13708362329328225,
+        "per_file": {
+          "file_n": 354,
+          "file_accuracy": 0.652542372881356,
+          "file_balanced_accuracy": 0.23627450980392156
+        }
+      },
+      "family": {
+        "seeds": [
+          {
+            "seed": 0,
+            "method": "coral",
+            "shots": 6,
+            "n": 1446,
+            "accuracy": 0.677731673582296,
+            "balanced_accuracy": 0.15578703703703703
+          },
+          {
+            "seed": 1,
+            "method": "coral",
+            "shots": 6,
+            "n": 1446,
+            "accuracy": 0.6798063623789765,
+            "balanced_accuracy": 0.17094907407407406
+          },
+          {
+            "seed": 2,
+            "method": "coral",
+            "shots": 6,
+            "n": 1446,
+            "accuracy": 0.6756569847856155,
+            "balanced_accuracy": 0.17979166666666666
+          }
+        ],
+        "accuracy": 0.6777316735822959,
+        "balanced_accuracy": 0.1688425925925926,
+        "median_accuracy": 0.677731673582296
+      },
+      "seeds_detail": [
+        {
+          "n": 2074,
+          "accuracy": 0.6200578592092575,
+          "balanced_accuracy": 0.18047098261371675,
+          "file_n": 354,
+          "file_accuracy": 0.7062146892655368,
+          "file_balanced_accuracy": 0.2607201986754967,
+          "seed": 0
+        },
+        {
+          "n": 2074,
+          "accuracy": 0.6104146576663452,
+          "balanced_accuracy": 0.17034460707319407,
+          "file_n": 354,
+          "file_accuracy": 0.6892655367231638,
+          "file_balanced_accuracy": 0.2,
+          "seed": 1
+        },
+        {
+          "n": 2074,
+          "accuracy": 0.6147540983606558,
+          "balanced_accuracy": 0.17769309047199514,
+          "file_n": 354,
+          "file_accuracy": 0.7033898305084746,
+          "file_balanced_accuracy": 0.22024546204620463,
+          "seed": 2
+        }
+      ]
+    }
+  },
+  "session_macro": {
+    "accuracy": 0.5272182634514905,
+    "balanced_accuracy": 0.2795001810835838,
+    "single_file_accuracy": 0.46486295859227006,
+    "family_accuracy": 0.5931575339153382
+  },
+  "elapsed_s": 280.5
+}
