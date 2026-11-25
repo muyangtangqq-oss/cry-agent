@@ -137,8 +137,12 @@ def run_live(camera_index=0, mic_device=None, replay_audio=None,
     else:
         audio_stream = MicrophoneStream(device=mic_device)
         if audio_stream.has_mic:
-            audio_stream.start()
-            print(f"[audio] Microphone started (device={mic_device})")
+            try:
+                audio_stream.start()
+                print(f"[audio] Microphone started (device={mic_device})")
+            except Exception as e:
+                audio_stream.has_mic = False
+                print(f"[audio] Microphone unavailable ({e}) — audio will be skipped")
         else:
             print("[audio] No microphone — audio will be skipped")
 
