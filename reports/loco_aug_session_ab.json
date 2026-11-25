@@ -1,0 +1,66 @@
+{
+  "classes": [
+    "burp",
+    "discomfort",
+    "hungry",
+    "lonely",
+    "pain",
+    "sleepy",
+    "startle",
+    "temperature"
+  ],
+  "generated": {
+    "pain": 299,
+    "burp": 180,
+    "lonely": 288,
+    "startle": 288,
+    "temperature": 288
+  },
+  "baseline": {
+    "per_corpus": {
+      "dbl": {
+        "n": 482,
+        "accuracy": 0.2074688796680498,
+        "balanced": 0.19789089247709818
+      },
+      "donate": {
+        "n": 2492,
+        "accuracy": 0.7784911717495987,
+        "balanced": 0.20528202259859246
+      },
+      "dynamic": {
+        "n": 2079,
+        "accuracy": 0.15151515151515152,
+        "balanced": 0.23821247095308667
+      }
+    },
+    "macro": {
+      "accuracy": 0.37915840097760006,
+      "balanced": 0.21379512867625908
+    }
+  },
+  "session": {
+    "per_corpus": {
+      "dbl": {
+        "n": 482,
+        "accuracy": 0.2157676348547718,
+        "balanced": 0.20426086679929673
+      },
+      "donate": {
+        "n": 2492,
+        "accuracy": 0.7885232744783307,
+        "balanced": 0.43750828980684214
+      },
+      "dynamic": {
+        "n": 2079,
+        "accuracy": 0.6936026936026936,
+        "balanced": 0.2652765440374161
+      }
+    },
+    "macro": {
+      "accuracy": 0.565964534311932,
+      "balanced": 0.302348566881185
+    }
+  },
+  "elapsed_sec": 252.8
+}

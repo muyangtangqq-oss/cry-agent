@@ -1,0 +1,70 @@
+{
+  "classes": [
+    "burp",
+    "discomfort",
+    "hungry",
+    "lonely",
+    "pain",
+    "sleepy",
+    "startle",
+    "temperature"
+  ],
+  "n_segments": 5053,
+  "baseline": {
+    "cv": {
+      "accuracy": 0.7951711854343954,
+      "balanced_accuracy": 0.4602715573977133
+    },
+    "loco": {
+      "dbl": {
+        "n": 482,
+        "accuracy": 0.2074688796680498,
+        "balanced_accuracy": 0.1961269316183955
+      },
+      "donate": {
+        "n": 2492,
+        "accuracy": 0.8025682182985554,
+        "balanced_accuracy": 0.21812869696231027
+      },
+      "dynamic": {
+        "n": 2079,
+        "accuracy": 0.20683020683020684,
+        "balanced_accuracy": 0.2261438032352429
+      }
+    },
+    "loco_macro": {
+      "accuracy": 0.4056224349322706,
+      "balanced_accuracy": 0.2134664772719829
+    },
+    "dir": "/Users/mubao/.config/cry-agent/models_baseline"
+  },
+  "session": {
+    "cv": {
+      "accuracy": 0.8155551157728083,
+      "balanced_accuracy": 0.47194545377923625
+    },
+    "loco": {
+      "dbl": {
+        "n": 482,
+        "accuracy": 0.21991701244813278,
+        "balanced_accuracy": 0.20885210396039602
+      },
+      "donate": {
+        "n": 2492,
+        "accuracy": 0.7997592295345104,
+        "balanced_accuracy": 0.4536476541825489
+      },
+      "dynamic": {
+        "n": 2079,
+        "accuracy": 0.6863876863876864,
+        "balanced_accuracy": 0.2768069899421467
+      }
+    },
+    "loco_macro": {
+      "accuracy": 0.5686879761234432,
+      "balanced_accuracy": 0.3131022493616972
+    },
+    "dir": "/Users/mubao/.config/cry-agent/models_session"
+  },
+  "elapsed_sec": 825.0
+}

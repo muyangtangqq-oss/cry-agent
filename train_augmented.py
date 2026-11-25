@@ -244,6 +244,7 @@ def run(args):
     loudness = "rms" if args.rms_loudness else "peak"
     base_feats = featurize(raw, jobs, loudness)
     file_means = None
+    source_means = None
     if args.file_cmvn:
         file_means = file_mean_map(base_feats, files)
         base_feats = apply_file_means(base_feats, files, file_means)
@@ -251,6 +252,17 @@ def run(args):
             1 for path in files if file_means.get(path) is not None
         )
         print(f"  CMVN: {covered}/{len(files)} segments normalized")
+    if args.session_norm:
+        sources_arr = np.asarray(sources)
+        base_arr = np.asarray(base_feats, dtype=np.float32)
+        source_means = {}
+        for source in sorted(set(sources)):
+            idx = np.where(sources_arr == source)[0]
+            mean = base_arr[idx].mean(axis=0)
+            source_means[source] = mean
+            base_arr[idx] -= mean
+        base_feats = list(base_arr)
+        print(f"  session centering: {len(source_means)} corpora")
     print(f"  done in {time.time() - t1:.0f}s")
 
     print("\n[3/5] Generating augmented variants...")
@@ -267,6 +279,11 @@ def run(args):
         for idx, feats in channel_variants.items():
             variants[idx].extend(feats)
         print(f"  channel-augmented copies: {channel_copies}")
+    if source_means is not None:
+        for owner, feats in variants.items():
+            mean = source_means[sources[owner]]
+            for j in range(len(feats)):
+                feats[j] = feats[j] - mean
     print(f"  done in {time.time() - t2:.0f}s")
 
     le = LabelEncoder()
@@ -378,6 +395,12 @@ def run(args):
         "n_segments": len(raw),
         "n_features": int(np.asarray(base_feats).shape[1]),
         "classes": list(le.classes_),
+        "feature_loudness": "rms" if args.rms_loudness else "peak",
+        "file_cmvn": bool(args.file_cmvn),
+        "session_norm": bool(args.session_norm),
+        "session_window": 0,
+        "session_min_history": 5,
+        "trained_with_session_norm": bool(args.session_norm),
     }
     with open(os.path.join(args.output_dir, "model_config.json"), "w") as f:
         json.dump(report, f, indent=2)
@@ -402,6 +425,8 @@ def main():
                         help="normalize loudness by RMS instead of peak")
     parser.add_argument("--file-cmvn", action="store_true",
                         help="subtract each recording's mean feature vector")
+    parser.add_argument("--session-norm", action="store_true",
+                        help="subtract each corpus/session mean feature vector")
     parser.add_argument("--channel-augment", action="store_true",
                         help="add channel/EQ/reverb/saturation training copies")
     parser.add_argument("--channel-copies", type=int, default=1)
