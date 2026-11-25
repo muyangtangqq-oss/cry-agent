@@ -6,6 +6,7 @@ Loads the trained SVM classifier and provides:
   - get_cry_pattern_description(probabilities) -> text for the judge layer
 """
 import os
+import sys
 import json
 import warnings
 warnings.filterwarnings("ignore")
@@ -17,7 +18,9 @@ import joblib
 
 from train_combined_v2 import extract_features
 
-MODEL_DIR = os.path.expanduser("~/.config/cry-agent/models")
+MODEL_DIR = os.path.expanduser(
+    os.environ.get("CRY_AGENT_MODEL_DIR", "~/.config/cry-agent/models")
+)
 SR = 16000
 SEGMENT_DURATION = 2.0
 
@@ -69,6 +72,20 @@ class CryAudioClassifier:
         self.cmvn_window = int(self.model_config.get("cmvn_window", 8))
         self._cmvn_buffer = deque(maxlen=max(self.cmvn_window, 2))
 
+        env_norm = os.environ.get("CRY_AGENT_SESSION_NORM")
+        if env_norm is None:
+            self.session_norm = bool(self.model_config.get("session_norm", False))
+        else:
+            self.session_norm = env_norm.strip().lower() not in ("", "0", "false", "no")
+        self.session_window = int(self.model_config.get("session_window", 0))
+        self.session_min_history = int(
+            self.model_config.get("session_min_history", 5)
+        )
+        self._session_buffer = deque(
+            maxlen=self.session_window if self.session_window > 0 else None
+        )
+        self._session_norm_warned = False
+
         self.ood = None
         ood_path = os.path.expanduser(
             ood_path or os.path.join(
@@ -106,10 +123,36 @@ class CryAudioClassifier:
 
     def reset_session(self):
         self._cmvn_buffer.clear()
+        self._session_buffer.clear()
 
     def _normalize_features(self, features):
-        """Apply file CMVN, or a rolling session buffer for live chunks."""
-        if not self.file_cmvn or not features:
+        """Apply session centering, file CMVN, or a rolling buffer."""
+        if self.session_norm and len(features) > 0:
+            arr = np.asarray(features, dtype=np.float32)
+            out = arr.copy()
+            used = 0
+            for i, feat in enumerate(arr):
+                if len(self._session_buffer) >= self.session_min_history:
+                    mean = np.mean(
+                        np.stack(self._session_buffer), axis=0
+                    )
+                    out[i] = feat - mean
+                    used += 1
+                self._session_buffer.append(
+                    np.asarray(feat, dtype=np.float32)
+                )
+            if not self._session_norm_warned and not self.model_config.get(
+                "trained_with_session_norm", False
+            ):
+                print(
+                    "WARN: session_norm is enabled but the loaded model was "
+                    "not trained with it; predictions may be miscalibrated.",
+                    file=sys.stderr,
+                )
+                self._session_norm_warned = True
+            return out, used > 0
+
+        if not self.file_cmvn or len(features) == 0:
             return np.asarray(features), False
         arr = np.asarray(features, dtype=np.float32)
         if len(arr) >= self.cmvn_min_segments:
@@ -176,8 +219,14 @@ class CryAudioClassifier:
             "confidence": round(confidence, 3),
             "probabilities": probabilities,
             "n_segments": len(probs_all),
-            "cmvn": bool(used_cmvn),
-            "cmvn_warmup": bool(self.file_cmvn and not used_cmvn),
+            "cmvn": bool(used_cmvn and not self.session_norm),
+            "cmvn_warmup": bool(
+                self.file_cmvn and not self.session_norm and not used_cmvn
+            ),
+            "session_norm": self.session_norm,
+            "session_norm_warmup": bool(
+                self.session_norm and not used_cmvn
+            ),
         }
         if self.ood is not None and features_all:
             ood_feats = raw_features if self.ood_on_raw else features_all
@@ -204,6 +253,8 @@ class CryAudioClassifier:
             feat = self._extract_features(seg, sr)
             if feat is not None:
                 feats.append(feat)
+        if self.session_norm and feats:
+            feats, _ = self._normalize_features(feats)
         if self.file_cmvn and len(feats) >= self.cmvn_min_segments:
             feats = list(
                 np.asarray(feats) - np.asarray(feats).mean(

@@ -18,11 +18,17 @@ from imblearn.pipeline import Pipeline as ImbPipeline
 from imblearn.over_sampling import SVMSMOTE
 import joblib
 
-DONATE_DIR = os.path.expanduser(
-    "~/.cache/huggingface/hub/datasets--Nooon--Donate_a_cry/snapshots/"
-    "491487c4258287aa2be7cc179b7928768be7008d")
-DBL_DIR = "/Users/kl/Documents/Codex/2026-11-23/you-2/work/cry-agent/data/infantcry-dbl-v2/dunstan  337"
-DS_DIR = "/Users/kl/Documents/Codex/2026-11-23/you-2/work/cry-agent/data/dynamic-superb"
+DONATE_DIR = os.environ.get(
+    "CRY_DONATE_DIR",
+    os.path.expanduser(
+        "~/.cache/huggingface/hub/datasets--Nooon--Donate_a_cry/snapshots/"
+        "491487c4258287aa2be7cc179b7928768be7008d"))
+DBL_DIR = os.environ.get(
+    "CRY_DBL_DIR",
+    "/Users/kl/Documents/Codex/2026-11-23/you-2/work/cry-agent/data/infantcry-dbl-v2/dunstan  337")
+DS_DIR = os.environ.get(
+    "CRY_DS_DIR",
+    "/Users/kl/Documents/Codex/2026-11-23/you-2/work/cry-agent/data/dynamic-superb")
 MODEL_DIR = os.path.expanduser("~/.config/cry-agent/models")
 SR = 16000
 SEG_DUR = 2.0
@@ -80,7 +86,16 @@ def load_dir(base, label_map=None):
             except: pass
     return samples, labels
 
-def train():
+def _center_source(feats):
+    if not feats:
+        return feats
+    arr = np.asarray(feats, dtype=np.float32)
+    return list(arr - arr.mean(axis=0, keepdims=True))
+
+
+def train(session_norm=False, session_window=0, session_min_history=5,
+          model_dir=None):
+    model_dir = model_dir or MODEL_DIR
     print("="*60)
     print("COMBINED V2: Donate-a-Cry + InfantCry-DBL + DynamicSuperb")
     print("="*60)
@@ -89,6 +104,11 @@ def train():
     s1,l1 = load_dir(DONATE_DIR, DONATE_MAP)
     s2,l2 = load_dir(DBL_DIR, DUNSTAN_MAP)
     s3,l3 = load_dir(DS_DIR)
+    if session_norm:
+        print("  Session centering: on (per-source mean during training)")
+        s1, s2, s3 = (
+            _center_source(s1), _center_source(s2), _center_source(s3)
+        )
     X = np.array(s1+s2+s3)
     y = np.array(l1+l2+l3)
     from collections import Counter
@@ -129,17 +149,36 @@ def train():
         ("clf", SVC(C=1.0,kernel="rbf",gamma="scale",class_weight="balanced",probability=True,random_state=42)),
     ])
     final.fit(X,ye)
-    os.makedirs(MODEL_DIR, exist_ok=True)
-    joblib.dump(final, os.path.join(MODEL_DIR, "cry_classifier.joblib"))
-    joblib.dump(le, os.path.join(MODEL_DIR, "label_encoder.joblib"))
-    with open(os.path.join(MODEL_DIR,"model_config.json"),"w") as f:
+    os.makedirs(model_dir, exist_ok=True)
+    joblib.dump(final, os.path.join(model_dir, "cry_classifier.joblib"))
+    joblib.dump(le, os.path.join(model_dir, "label_encoder.joblib"))
+    with open(os.path.join(model_dir,"model_config.json"),"w") as f:
         json.dump({"model_type":"svm_rbf","training":"donate+dbl+dynamic",
             "n_features":X.shape[1],"classes":list(le.classes_),
             "cv_accuracy":round(acc,3),"cv_balanced_accuracy":round(bal,3),
-            "sample_rate":SR}, f, indent=2)
+            "sample_rate":SR,"feature_loudness":"peak",
+            "session_norm": bool(session_norm),
+            "session_window": int(session_window),
+            "session_min_history": int(session_min_history),
+            "trained_with_session_norm": bool(session_norm)}, f, indent=2)
     print(f"\n{'='*60}")
     print(f"DONE — Accuracy: {acc*100:.1f}%, Balanced: {bal*100:.1f}%")
     print(f"{'='*60}")
 
 if __name__ == "__main__":
-    train()
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--session-norm", action="store_true",
+                        help="center features per source during training")
+    parser.add_argument("--session-window", type=int, default=0,
+                        help="rolling window at inference; 0 = expanding")
+    parser.add_argument("--session-min-history", type=int, default=5)
+    parser.add_argument("--model-dir", default=None)
+    args = parser.parse_args()
+    train(
+        session_norm=args.session_norm,
+        session_window=args.session_window,
+        session_min_history=args.session_min_history,
+        model_dir=args.model_dir,
+    )
