@@ -6,6 +6,7 @@ import time
 
 import numpy as np
 import soundfile as sf
+import librosa
 
 from audio_inference import CryAudioClassifier
 from baby_profile import BabyProfile
@@ -13,9 +14,16 @@ from config import load_config
 from ood import OODDetector
 from pipeline import CryAgentPipeline
 
-DONATE_DIR = os.path.expanduser(
+_HF_DONATE = os.path.expanduser(
     "~/.cache/huggingface/hub/datasets--Nooon--Donate_a_cry/snapshots/"
     "491487c4258287aa2be7cc179b7928768be7008d"
+)
+_LOCAL_DONATE = os.path.expanduser("~/cry-data/donate")
+DONATE_DIR = os.path.expanduser(
+    os.environ.get(
+        "CRY_DONATE_DIR",
+        _LOCAL_DONATE if os.path.isdir(_LOCAL_DONATE) else _HF_DONATE,
+    )
 )
 
 
@@ -47,6 +55,7 @@ def test_real_audio():
     classifier = CryAudioClassifier()
     assert classifier.ood is not None, "production OOD detector missing"
     files = sorted(glob.glob(os.path.join(DONATE_DIR, "*", "*.wav")))[:15]
+    assert files, f"no donation wavs under {DONATE_DIR}"
     flagged = 0
     for path in files:
         result = classifier.classify_file(path)
@@ -74,6 +83,24 @@ def _noise_file():
     return path
 
 
+def _tone_file():
+    path = os.path.join(tempfile.mkdtemp(), "tone.wav")
+    sr = 16000
+    t = np.arange(sr * 2) / sr
+    y = 0.1 * np.sin(2 * np.pi * 440 * t)
+    sf.write(path, y.astype(np.float32), sr)
+    return path
+
+
+def _loud_file(class_name="hungry", min_rms=0.01):
+    for path in sorted(glob.glob(
+            os.path.join(DONATE_DIR, class_name, "*.wav"))):
+        y, _ = librosa.load(path, sr=None, mono=True)
+        if np.sqrt(np.mean(y ** 2)) >= min_rms:
+            return path
+    raise FileNotFoundError(f"no {class_name} clip with RMS >= {min_rms}")
+
+
 def test_pipeline_gate():
     pipeline = CryAgentPipeline(load_config())
     profile = BabyProfile(age_days=42)
@@ -82,20 +109,20 @@ def test_pipeline_gate():
     noise_path = _noise_file()
 
     gated = pipeline.run(audio_path=noise_path, profile=profile)
-    assert gated.cause == "unknown" and gated.model == "ood-gate"
-    assert gated.audio_ood and not gated.trusted
+    assert gated.cause == "unknown" and gated.model == "noise-gate"
+    assert gated.audio_noise_like and not gated.trusted
 
     visual = pipeline.run(
         audio_path=noise_path, postures=["rooting"], profile=profile
     )
     assert visual.cause == "hungry" and visual.model == "fusion-nonaudio"
-    assert visual.audio_ood and not visual.trusted
+    assert visual.audio_noise_like and not visual.trusted
     print(f"  noise alone -> {gated.cause} via {gated.model}; "
           f"noise+rooting -> {visual.cause} via {visual.model}")
 
 
 def test_normal_audio_trusted():
-    path = sorted(glob.glob(os.path.join(DONATE_DIR, "hungry", "*.wav")))[0]
+    path = _loud_file()
     pipeline = CryAgentPipeline(load_config())
     profile = BabyProfile(age_days=42)
     profile.last_feed_time = time.time() - 3 * 3600
@@ -115,11 +142,11 @@ def test_session_gate():
     profile = BabyProfile(age_days=42)
     profile.last_feed_time = time.time() - 3600
     profile.last_sleep_end = time.time() - 2 * 3600
-    noise_path = _noise_file()
+    tone_path = _tone_file()
     for _ in range(8):
-        pipeline.run(audio_path=noise_path, profile=profile)
+        pipeline.run(audio_path=tone_path, profile=profile)
 
-    normal = sorted(glob.glob(os.path.join(DONATE_DIR, "hungry", "*.wav")))[0]
+    normal = _loud_file()
     result = pipeline.run(audio_path=normal, profile=profile)
     assert result.session_ood
     assert not result.trusted

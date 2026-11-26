@@ -13,6 +13,8 @@ import time
 from collections import deque
 from dataclasses import dataclass
 
+import numpy as np
+
 from config import Config
 from multimodal_signals import Signal
 from scenario_engine import Scenario, load_scenario
@@ -41,6 +43,12 @@ class PipelineResult:
     audio_ood: bool = False
     session_ood: bool = False
     audio_ood_score: float = 0.0
+    audio_rms: float = 0.0
+    audio_flatness: float = 0.0
+    audio_silent: bool = False
+    audio_noise_like: bool = False
+    low_trust: bool = False
+    ood_decision: str = "ok"
     trusted: bool = True
     judge_model: str = ""
 
@@ -66,14 +74,56 @@ class CryAgentPipeline:
         self.tachyone = TachyoneClient(cfg)
         self.jev = build_cloud_judge(cfg)
         self.cloud_tier = getattr(self.jev, "tier_name", "jev")
+        ood_gate = self.scenario.fusion_cfg.get("ood_gate", {}) or {}
+        self.ood_policy = str(
+            ood_gate.get("policy", "confidence_aware")
+        )
+        self.ood_high_confidence = float(
+            ood_gate.get("high_confidence", 0.60)
+        )
+        self.ood_min_margin = float(ood_gate.get("min_margin", 0.30))
+        self.ood_hard_factor = float(ood_gate.get("hard_factor", 1.6))
+        self.low_trust_min_confidence = float(
+            ood_gate.get("low_trust_min_confidence", 0.25)
+        )
+        self.audio_min_rms = float(ood_gate.get("min_rms", 0.005))
+        self.audio_noise_flatness = float(
+            ood_gate.get("noise_flatness", 0.30)
+        )
         self._ood_window = deque(maxlen=12)
-        self.session_min_samples = 8
-        self.session_ood_threshold = 0.40
+        self.session_min_samples = int(
+            ood_gate.get("session_min_samples", 8)
+        )
+        self.session_ood_threshold = float(
+            ood_gate.get("session_ood_threshold", 0.40)
+        )
 
     def _audio(self):
         if self.audio_clf is None:
             self.audio_clf = self.scenario.build_audio_classifier()
         return self.audio_clf
+
+    @staticmethod
+    def _audio_stats(audio_path=None, audio_array=None):
+        if audio_array is not None:
+            arr = np.asarray(audio_array, dtype=np.float64)
+        elif audio_path:
+            import librosa
+
+            arr, _ = librosa.load(audio_path, sr=None, mono=True)
+        else:
+            return 0.0, 0.0
+        if arr.size == 0:
+            return 0.0, 0.0
+        import librosa
+
+        rms = float(np.sqrt(np.mean(arr ** 2)))
+        flatness = float(np.median(
+            librosa.feature.spectral_flatness(
+                y=arr.astype(np.float32)
+            )[0]
+        ))
+        return rms, flatness
 
     def reset_session(self):
         self._ood_window.clear()
@@ -122,40 +172,107 @@ class CryAgentPipeline:
         audio_ood = False
         session_ood = False
         audio_ood_score = 0.0
+        low_trust = False
+        ood_decision = "ok"
+        audio_rms, audio_flatness = (
+            self._audio_stats(audio_path, audio_array)
+            if audio_clf else (0.0, 0.0)
+        )
+        audio_silent = bool(audio_clf and audio_rms < self.audio_min_rms)
+        audio_noise_like = bool(
+            audio_clf and not audio_silent
+            and audio_flatness >= self.audio_noise_flatness
+        )
         if audio_clf is not None:
-            if audio_path:
-                audio_result = audio_clf.classify_file(audio_path)
-            else:
-                audio_result = audio_clf.classify_array(
-                    audio_array,
-                    sr or int(self.scenario.audio_cfg.get("sample_rate", 16000)),
-                )
-            audio_raw_cause = audio_result["cause"]
-            audio_raw_conf = audio_result["confidence"]
-            audio_ood = bool(audio_result.get("ood", False))
-            audio_ood_score = float(audio_result.get("ood_score", 0.0))
-            self._ood_window.append(audio_ood)
-            if len(self._ood_window) >= self.session_min_samples:
-                ood_rate = sum(self._ood_window) / len(self._ood_window)
-                session_ood = ood_rate >= self.session_ood_threshold
-            audio_raw = {
-                "probabilities": audio_result.get("probabilities", {}),
-                "ood": audio_ood,
-                "ood_score": audio_ood_score,
-                "ood_threshold": audio_result.get("ood_threshold"),
-                "raw_cause": audio_raw_cause,
-            }
-            if audio_ood or session_ood:
-                # Do not let an out-of-distribution classifier steer fusion.
+            if audio_silent:
+                ood_decision = "silent"
                 audio_sig = Signal(
                     name="cry_classification", value="unknown",
-                    confidence=0.0, source="audio", raw=audio_raw,
+                    confidence=0.0, source="audio",
+                    raw={"rms": round(audio_rms, 5), "silent": True},
+                )
+            elif audio_noise_like:
+                ood_decision = "noise_like"
+                audio_sig = Signal(
+                    name="cry_classification", value="unknown",
+                    confidence=0.0, source="audio",
+                    raw={"rms": round(audio_rms, 5),
+                         "flatness": round(audio_flatness, 4)},
                 )
             else:
-                audio_sig = Signal(
-                    name="cry_classification", value=audio_raw_cause,
-                    confidence=audio_raw_conf, source="audio", raw=audio_raw,
+                if audio_path:
+                    audio_result = audio_clf.classify_file(audio_path)
+                else:
+                    audio_result = audio_clf.classify_array(
+                        audio_array,
+                        sr or int(
+                            self.scenario.audio_cfg.get("sample_rate", 16000)
+                        ),
+                    )
+                audio_raw_cause = audio_result["cause"]
+                audio_raw_conf = audio_result["confidence"]
+                audio_ood = bool(audio_result.get("ood", False))
+                audio_ood_score = float(audio_result.get("ood_score", 0.0))
+                self._ood_window.append(audio_ood)
+                if len(self._ood_window) >= self.session_min_samples:
+                    ood_rate = sum(self._ood_window) / len(self._ood_window)
+                    session_ood = ood_rate >= self.session_ood_threshold
+
+                probabilities = audio_result.get("probabilities", {}) or {}
+                ranked_probs = sorted(
+                    probabilities.values(), reverse=True
                 )
+                margin = (
+                    ranked_probs[0] - ranked_probs[1]
+                    if len(ranked_probs) >= 2 else 1.0
+                )
+                threshold = float(
+                    audio_result.get("ood_threshold") or 0.0
+                )
+                mild_ood = (
+                    threshold <= 0
+                    or audio_ood_score <= threshold * self.ood_hard_factor
+                )
+                confident = (
+                    audio_raw_cause != "unknown"
+                    and audio_raw_conf >= self.ood_high_confidence
+                    and margin >= self.ood_min_margin
+                )
+
+                audio_raw = {
+                    "probabilities": probabilities,
+                    "ood": audio_ood,
+                    "ood_score": audio_ood_score,
+                    "ood_threshold": audio_result.get("ood_threshold"),
+                    "raw_cause": audio_raw_cause,
+                    "rms": round(audio_rms, 5),
+                    "flatness": round(audio_flatness, 4),
+                }
+                if audio_ood or session_ood:
+                    if (self.ood_policy == "confidence_aware"
+                            and confident and mild_ood):
+                        low_trust = True
+                        ood_decision = "low_trust"
+                        audio_sig = Signal(
+                            name="cry_classification",
+                            value=audio_raw_cause,
+                            confidence=audio_raw_conf,
+                            source="audio", raw=audio_raw,
+                        )
+                    else:
+                        ood_decision = "blocked"
+                        # Do not let an out-of-distribution classifier steer
+                        # fusion.
+                        audio_sig = Signal(
+                            name="cry_classification", value="unknown",
+                            confidence=0.0, source="audio", raw=audio_raw,
+                        )
+                else:
+                    audio_sig = Signal(
+                        name="cry_classification", value=audio_raw_cause,
+                        confidence=audio_raw_conf, source="audio",
+                        raw=audio_raw,
+                    )
         else:
             audio_sig = Signal(
                 name="cry_classification", value="unknown",
@@ -195,13 +312,13 @@ class CryAgentPipeline:
         # Escalate flag or medium confidence → Tachyone
         # Low confidence → Jev
         judge_model = ""
-        if audio_ood or session_ood:
+        non_audio_strong = [
+            sig for sig in (vision_sig, context_sig, env_sig)
+            if sig.value not in ("unknown", "neutral", "normal")
+            and sig.confidence >= 0.55
+        ]
+        if ood_decision in ("blocked", "noise_like"):
             escalate = False
-            non_audio_strong = [
-                sig for sig in (vision_sig, context_sig, env_sig)
-                if sig.value not in ("unknown", "neutral", "normal")
-                and sig.confidence >= 0.55
-            ]
             if (non_audio_strong and fused_cause != "unknown"
                     and fused_conf >= 0.30):
                 # Audio is unfamiliar, but vision/context/env still carry
@@ -209,6 +326,34 @@ class CryAgentPipeline:
                 final_cause = fused_cause
                 final_conf = fused_conf
                 model = "fusion-nonaudio"
+            else:
+                final_cause = "unknown"
+                final_conf = 0.1
+                model = (
+                    "noise-gate" if ood_decision == "noise_like"
+                    else "ood-gate"
+                )
+        elif ood_decision == "silent":
+            escalate = False
+            if (non_audio_strong and fused_cause != "unknown"
+                    and fused_conf >= 0.30):
+                final_cause = fused_cause
+                final_conf = fused_conf
+                model = "fusion-nonaudio-silent"
+            else:
+                final_cause = "unknown"
+                final_conf = 0.1
+                model = "silence-gate"
+        elif low_trust:
+            # Unfamiliar channel, but the audio evidence is strong and only
+            # mildly out of distribution. Return the best local guess without
+            # sending it to a cloud judge.
+            escalate = False
+            if (fused_cause != "unknown"
+                    and fused_conf >= self.low_trust_min_confidence):
+                final_cause = fused_cause
+                final_conf = fused_conf
+                model = "fusion-low-trust"
             else:
                 final_cause = "unknown"
                 final_conf = 0.1
@@ -294,6 +439,14 @@ class CryAgentPipeline:
             audio_ood=audio_ood,
             session_ood=session_ood,
             audio_ood_score=round(audio_ood_score, 3),
-            trusted=not (audio_ood or session_ood),
+            audio_rms=round(audio_rms, 5),
+            audio_flatness=round(audio_flatness, 4),
+            audio_silent=audio_silent,
+            audio_noise_like=audio_noise_like,
+            low_trust=low_trust,
+            ood_decision=ood_decision,
+            trusted=not (
+                audio_ood or session_ood or low_trust or audio_noise_like
+            ),
             judge_model=judge_model,
         )

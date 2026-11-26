@@ -209,6 +209,10 @@ def run_live(camera_index=0, mic_device=None, replay_audio=None,
             override = " [OVR]" if result.critical_override else ""
             escalate = " [ESC]" if result.escalated else ""
             ood = " [OOD]" if (result.audio_ood or result.session_ood) else ""
+            if result.low_trust:
+                ood += " [LOW]"
+            if result.audio_silent:
+                ood += " [SILENT]"
             print(f"  FINAL:   {result.cause:>12s} ({result.confidence:.0%}) "
                   f"via {result.model}{override}{escalate}{ood}")
             print(f"  Latency: {result.latency_ms:.0f}ms")

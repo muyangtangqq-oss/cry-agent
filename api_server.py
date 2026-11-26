@@ -111,6 +111,12 @@ async def classify_audio(
         "audio_ood": result.audio_ood,
         "session_ood": result.session_ood,
         "audio_ood_score": result.audio_ood_score,
+        "audio_rms": result.audio_rms,
+        "audio_flatness": result.audio_flatness,
+        "audio_silent": result.audio_silent,
+        "audio_noise_like": result.audio_noise_like,
+        "low_trust": result.low_trust,
+        "ood_decision": result.ood_decision,
         "trusted": result.trusted,
         "latency_ms": result.latency_ms,
         "all_scores": result.all_scores,
@@ -198,6 +204,10 @@ async def websocket_live(ws: WebSocket):
                         "model": result.model,
                         "judge_model": result.judge_model,
                         "latency_ms": result.latency_ms,
+                        "trusted": result.trusted,
+                        "low_trust": result.low_trust,
+                        "audio_silent": result.audio_silent,
+                        "ood_decision": result.ood_decision,
                     })
     except Exception:
         pass

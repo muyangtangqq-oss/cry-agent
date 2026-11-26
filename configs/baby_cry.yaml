@@ -87,6 +87,18 @@ fusion:
     two_sources: 0.15
     three_sources: 0.25
   disagreement_escalate_threshold: 0.15  # top-2 margin < 15% → escalate
+  ood_gate:
+    # confidence_aware: strong, mildly-OOD audio is kept as low-trust instead
+    # of being thrown away. Set to "strict" for the old hard gate.
+    policy: confidence_aware
+    high_confidence: 0.60
+    min_margin: 0.30
+    hard_factor: 1.6          # score > threshold * 1.6 → hard OOD
+    low_trust_min_confidence: 0.25
+    min_rms: 0.005            # room noise here is ~0.0016 RMS
+    noise_flatness: 0.30      # white noise ~0.56, cries ~0.002-0.01
+    session_min_samples: 8
+    session_ood_threshold: 0.40
   critical_override:
     enabled: true
     min_vision_confidence: 0.85
