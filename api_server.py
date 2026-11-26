@@ -115,6 +115,8 @@ async def classify_audio(
         "audio_flatness": result.audio_flatness,
         "audio_silent": result.audio_silent,
         "audio_noise_like": result.audio_noise_like,
+        "audio_non_cry": result.audio_non_cry,
+        "cry_probability": result.cry_probability,
         "low_trust": result.low_trust,
         "ood_decision": result.ood_decision,
         "trusted": result.trusted,
@@ -207,6 +209,8 @@ async def websocket_live(ws: WebSocket):
                         "trusted": result.trusted,
                         "low_trust": result.low_trust,
                         "audio_silent": result.audio_silent,
+                        "audio_non_cry": result.audio_non_cry,
+                        "cry_probability": result.cry_probability,
                         "ood_decision": result.ood_decision,
                     })
     except Exception:

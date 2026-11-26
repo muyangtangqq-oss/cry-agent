@@ -101,6 +101,37 @@ class CryAudioClassifier:
         if family_adapter is not None:
             self.set_family_adapter(family_adapter)
 
+        self.cry_gate = None
+        self.cry_gate_threshold = 0.10
+        gate_enabled = os.environ.get(
+            "CRY_AGENT_CRY_GATE", "1"
+        ).strip().lower() not in ("0", "false", "no")
+        if gate_enabled:
+            gate_path = os.environ.get("CRY_AGENT_CRY_GATE_PATH")
+            if not gate_path:
+                gate_path = os.path.join(
+                    os.path.dirname(self.model_path), "cry_gate.joblib"
+                )
+            if not os.path.exists(gate_path):
+                gate_path = os.path.expanduser(
+                    "~/.config/cry-agent/models/cry_gate.joblib"
+                )
+            if os.path.exists(gate_path):
+                self.cry_gate = joblib.load(gate_path)
+                meta_path = os.path.join(
+                    os.path.dirname(gate_path), "cry_gate.json"
+                )
+                if os.path.exists(meta_path):
+                    with open(meta_path) as f:
+                        meta = json.load(f)
+                    self.cry_gate_threshold = float(
+                        meta.get("threshold")
+                        or (meta.get("cv") or {}).get("threshold", 0.10)
+                    )
+        env_threshold = os.environ.get("CRY_AGENT_CRY_GATE_THRESHOLD")
+        if env_threshold:
+            self.cry_gate_threshold = float(env_threshold)
+
     def set_family_adapter(self, adapter):
         """Attach a per-family calibrator, rebinding it to this pipeline."""
         if hasattr(adapter, "bind"):
@@ -189,6 +220,26 @@ class CryAudioClassifier:
             return {"cause": "unknown", "confidence": 0.0, "probabilities": {}}
 
         raw_features = list(features_all)
+        cry_probability = None
+        if self.cry_gate is not None and raw_features:
+            gate_probs = self.cry_gate.predict_proba(
+                np.asarray(raw_features)
+            )[:, 1]
+            cry_probability = float(np.mean(gate_probs))
+            if cry_probability < self.cry_gate_threshold:
+                return {
+                    "cause": "unknown",
+                    "confidence": 0.0,
+                    "probabilities": {},
+                    "n_segments": len(raw_features),
+                    "cmvn": False,
+                    "cmvn_warmup": bool(self.file_cmvn),
+                    "session_norm": self.session_norm,
+                    "session_norm_warmup": bool(self.session_norm),
+                    "cry_probability": round(cry_probability, 3),
+                    "cry_gate": True,
+                }
+
         normalized, used_cmvn = self._normalize_features(features_all)
         features_all = list(normalized)
 
@@ -227,6 +278,11 @@ class CryAudioClassifier:
             "session_norm_warmup": bool(
                 self.session_norm and not used_cmvn
             ),
+            "cry_probability": (
+                round(cry_probability, 3)
+                if cry_probability is not None else None
+            ),
+            "cry_gate": False,
         }
         if self.ood is not None and features_all:
             ood_feats = raw_features if self.ood_on_raw else features_all

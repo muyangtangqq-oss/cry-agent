@@ -1,0 +1,23 @@
+{
+  "model": "/Users/mubao/.config/cry-agent/models/cry_gate.joblib",
+  "features": 95,
+  "positives": 2943,
+  "negatives": 1962,
+  "cv_auc": 0.9963544518810162,
+  "threshold": 0.07,
+  "cv": {
+    "threshold": 0.07,
+    "tpr": 0.9959225280326198,
+    "fpr": 0.12028542303771661,
+    "accuracy": 0.9494393476044852
+  },
+  "cross_corpus_auc": 0.8612755773801144,
+  "cross_corpus": {
+    "threshold": 0.07,
+    "tpr": 0.5734094616639478,
+    "fpr": 0.048223350253807105,
+    "accuracy": 0.6654320987654321
+  },
+  "max_fpr": 0.05,
+  "negatives_source": "ESC-50 fold shard 0, excluding crying_baby"
+}

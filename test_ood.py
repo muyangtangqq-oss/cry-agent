@@ -71,9 +71,14 @@ def test_real_audio():
             16000,
         )
         noise = classifier.classify_file(noise_path)
-        assert noise.get("ood") is True, noise
-        print(f"  in-distribution flagged={flagged}/15; noise "
-              f"score={noise['ood_score']:.1f} > {noise['ood_threshold']:.1f}")
+        assert noise.get("ood") is True or noise.get("cry_gate") is True, noise
+        if noise.get("cry_gate"):
+            print(f"  in-distribution flagged={flagged}/15; noise "
+                  f"rejected by cry-gate p={noise['cry_probability']:.3f}")
+        else:
+            print(f"  in-distribution flagged={flagged}/15; noise "
+                  f"score={noise['ood_score']:.1f} > "
+                  f"{noise['ood_threshold']:.1f}")
 
 
 def _noise_file():

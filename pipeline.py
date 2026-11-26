@@ -47,6 +47,8 @@ class PipelineResult:
     audio_flatness: float = 0.0
     audio_silent: bool = False
     audio_noise_like: bool = False
+    audio_non_cry: bool = False
+    cry_probability: float | None = None
     low_trust: bool = False
     ood_decision: str = "ok"
     trusted: bool = True
@@ -173,6 +175,8 @@ class CryAgentPipeline:
         session_ood = False
         audio_ood_score = 0.0
         low_trust = False
+        audio_non_cry = False
+        cry_probability = None
         ood_decision = "ok"
         audio_rms, audio_flatness = (
             self._audio_stats(audio_path, audio_array)
@@ -211,6 +215,10 @@ class CryAgentPipeline:
                     )
                 audio_raw_cause = audio_result["cause"]
                 audio_raw_conf = audio_result["confidence"]
+                cry_probability = audio_result.get("cry_probability")
+                if audio_result.get("cry_gate"):
+                    audio_non_cry = True
+                    ood_decision = "non_cry"
                 audio_ood = bool(audio_result.get("ood", False))
                 audio_ood_score = float(audio_result.get("ood_score", 0.0))
                 self._ood_window.append(audio_ood)
@@ -247,8 +255,9 @@ class CryAgentPipeline:
                     "raw_cause": audio_raw_cause,
                     "rms": round(audio_rms, 5),
                     "flatness": round(audio_flatness, 4),
+                    "cry_probability": cry_probability,
                 }
-                if audio_ood or session_ood:
+                if not audio_non_cry and (audio_ood or session_ood):
                     if (self.ood_policy == "confidence_aware"
                             and confident and mild_ood):
                         low_trust = True
@@ -317,7 +326,7 @@ class CryAgentPipeline:
             if sig.value not in ("unknown", "neutral", "normal")
             and sig.confidence >= 0.55
         ]
-        if ood_decision in ("blocked", "noise_like"):
+        if ood_decision in ("blocked", "noise_like", "non_cry"):
             escalate = False
             if (non_audio_strong and fused_cause != "unknown"
                     and fused_conf >= 0.30):
@@ -330,8 +339,8 @@ class CryAgentPipeline:
                 final_cause = "unknown"
                 final_conf = 0.1
                 model = (
-                    "noise-gate" if ood_decision == "noise_like"
-                    else "ood-gate"
+                    {"noise_like": "noise-gate",
+                     "non_cry": "cry-gate"}.get(ood_decision, "ood-gate")
                 )
         elif ood_decision == "silent":
             escalate = False
@@ -443,6 +452,8 @@ class CryAgentPipeline:
             audio_flatness=round(audio_flatness, 4),
             audio_silent=audio_silent,
             audio_noise_like=audio_noise_like,
+            audio_non_cry=audio_non_cry,
+            cry_probability=cry_probability,
             low_trust=low_trust,
             ood_decision=ood_decision,
             trusted=not (
