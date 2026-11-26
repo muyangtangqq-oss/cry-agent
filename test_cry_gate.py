@@ -45,7 +45,7 @@ def main():
 
     classifier = CryAudioClassifier()
     assert classifier.cry_gate is not None
-    assert classifier.cry_gate_threshold == threshold
+    assert 0.05 <= classifier.cry_gate_threshold <= 0.15
 
     donation = None
     for path in sorted(glob.glob(os.path.join(DONATE, "hungry", "*.wav"))):

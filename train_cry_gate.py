@@ -33,6 +33,7 @@ POS_CACHE = os.path.expanduser("~/.cache/cry-agent/train8_peak.npz")
 NEG_CACHE = os.path.expanduser("~/.cache/cry-agent/cry_gate_neg.npz")
 ESC_PARQUET = os.path.expanduser("~/cry-data/esc50/esc50-0.parquet")
 MODEL_DIR = os.path.expanduser("~/.config/cry-agent/models")
+MIC_DIR = os.path.expanduser("~/.cache/cry-agent/gate_mic")
 
 
 def _feature_one(args):
@@ -93,6 +94,43 @@ def make_model():
     ])
 
 
+def build_real_mic(mic_dir):
+    meta_path = os.path.join(mic_dir, "meta.json")
+    if not os.path.exists(meta_path):
+        return np.empty((0, 95), dtype=np.float32), np.empty(0), np.empty(0)
+    meta = json.load(open(meta_path))
+    X, y, groups = [], [], []
+    for row in meta:
+        path = os.path.join(mic_dir, row["file"])
+        try:
+            audio, sr = librosa.load(path, sr=16000, mono=True)
+        except Exception:
+            continue
+        for seg in segs(audio, 16000):
+            feat = extract_features(seg, 16000, loudness="peak")
+            if feat is None:
+                continue
+            X.append(feat)
+            y.append(1 if row["label"] == "cry" else 0)
+            groups.append("mic_" + row["file"])
+    return (np.asarray(X, dtype=np.float32), np.asarray(y, dtype=int),
+            np.asarray(groups, dtype=str))
+
+
+def choose_real_threshold(y, p, max_fpr=0.10, min_tpr=0.85):
+    best = None
+    fallback = None
+    for t in np.linspace(0.005, 0.995, 199):
+        m = metrics_at(y, p, t)
+        score = m["tpr"] - 2 * m["fpr"]
+        if fallback is None or score > fallback[0]:
+            fallback = (score, m)
+        if m["tpr"] >= min_tpr and m["fpr"] <= max_fpr:
+            if best is None or m["tpr"] > best["tpr"]:
+                best = m
+    return best or fallback[1]
+
+
 def metrics_at(y, p, threshold):
     pred = p >= threshold
     tp = int(((pred == 1) & (y == 1)).sum())
@@ -124,6 +162,8 @@ def main():
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--out", default=os.path.join(MODEL_DIR, "cry_gate.joblib"))
     parser.add_argument("--max-fpr", type=float, default=0.05)
+    parser.add_argument("--mic-dir", default=MIC_DIR)
+    parser.add_argument("--mic-weight", type=float, default=8.0)
     parser.add_argument("--threshold", type=float, default=None,
                         help="override the auto-selected operating point")
     parser.add_argument("--folds", type=int, default=5)
@@ -134,36 +174,63 @@ def main():
     Xn, neg_cat, neg_fold, neg_clip = build_negatives(
         ESC_PARQUET, args.jobs
     )
+    Xm, ym, gm = build_real_mic(args.mic_dir)
 
     rng = np.random.default_rng(42)
     n_pos = min(len(Xp), int(len(Xn) * 1.5))
     pos_idx = rng.choice(len(Xp), size=n_pos, replace=False)
-    X = np.vstack([Xp[pos_idx], Xn])
-    y = np.r_[np.ones(n_pos, dtype=int), np.zeros(len(Xn), dtype=int)]
+    X = np.vstack([Xp[pos_idx], Xn, Xm])
+    y = np.r_[np.ones(n_pos, dtype=int), np.zeros(len(Xn), dtype=int), ym]
     groups = np.r_[files[pos_idx], np.char.add("neg_", neg_clip)]
+    groups = np.r_[groups, gm]
+    weights = np.r_[np.ones(n_pos + len(Xn)), np.full(len(Xm), args.mic_weight)]
+    real_mask = np.r_[np.zeros(n_pos + len(Xn), dtype=bool),
+                      np.ones(len(Xm), dtype=bool)]
 
-    print(f"positives={n_pos} negatives={len(Xn)} features={X.shape[1]}",
-          flush=True)
+    print(f"positives={n_pos} negatives={len(Xn)} mic={len(Xm)} "
+          f"features={X.shape[1]}", flush=True)
 
     cv = StratifiedGroupKFold(n_splits=args.folds, shuffle=True, random_state=42)
     oof = np.zeros(len(y))
     for tr, te in cv.split(X, y, groups):
-        pipe = make_model().fit(X[tr], y[tr])
+        pipe = make_model().fit(
+            X[tr], y[tr], clf__sample_weight=weights[tr]
+        )
         oof[te] = pipe.predict_proba(X[te])[:, 1]
     auc = roc_auc_score(y, oof)
+    np.savez_compressed(
+        os.path.expanduser("~/.cache/cry-agent/cry_gate_oof.npz"),
+        y=y, p=oof, real=real_mask, groups=groups,
+    )
     chosen = choose_threshold(y, oof, args.max_fpr)
     if args.threshold is not None:
         chosen = metrics_at(y, oof, args.threshold)
     print(f"grouped CV AUC={auc:.4f} {chosen}", flush=True)
+    if real_mask.any():
+        real_chosen = choose_real_threshold(
+            y[real_mask], oof[real_mask]
+        )
+        if args.threshold is not None:
+            real_chosen = metrics_at(
+                y[real_mask], oof[real_mask], args.threshold
+            )
+        print(f"real-mic OOF {real_chosen}", flush=True)
+    else:
+        real_chosen = None
 
     # Cross-corpus: train on donate+dbl and the first ESC folds, test dynamic
     # plus the last available ESC fold.
     test_fold = int(np.max(neg_fold))
     train_mask = np.zeros(len(y), dtype=bool)
+    test_mask = np.zeros(len(y), dtype=bool)
     train_mask[:n_pos] = sources[pos_idx] != "dynamic"
-    train_mask[n_pos:] = neg_fold != test_fold
-    test_mask = ~train_mask
-    cross_pipe = make_model().fit(X[train_mask], y[train_mask])
+    train_mask[n_pos:n_pos + len(Xn)] = neg_fold != test_fold
+    test_mask[:n_pos] = sources[pos_idx] == "dynamic"
+    test_mask[n_pos:n_pos + len(Xn)] = neg_fold == test_fold
+    cross_pipe = make_model().fit(
+        X[train_mask], y[train_mask],
+        clf__sample_weight=weights[train_mask],
+    )
     cross_p = cross_pipe.predict_proba(X[test_mask])[:, 1]
     cross_auc = roc_auc_score(y[test_mask], cross_p)
     cross = choose_threshold(y[test_mask], cross_p, args.max_fpr)
@@ -172,7 +239,10 @@ def main():
     print(f"cross-corpus AUC={cross_auc:.4f} {cross}", flush=True)
 
     # Final model on all data, threshold from grouped CV.
-    model = make_model().fit(X, y)
+    model = make_model().fit(X, y, clf__sample_weight=weights)
+    final_threshold = (
+        real_chosen["threshold"] if real_chosen else chosen["threshold"]
+    )
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     joblib.dump(model, args.out)
     meta = {
@@ -181,12 +251,16 @@ def main():
         "positives": int(n_pos),
         "negatives": int(len(Xn)),
         "cv_auc": float(auc),
-        "threshold": float(args.threshold or chosen["threshold"]),
+        "threshold": float(args.threshold or final_threshold),
         "cv": chosen,
         "cross_corpus_auc": float(cross_auc),
         "cross_corpus": cross,
         "max_fpr": args.max_fpr,
         "negatives_source": "ESC-50 fold shard 0, excluding crying_baby",
+        "mic_recordings": int(len({g for g in gm})),
+        "mic_samples": int(len(Xm)),
+        "mic_weight": args.mic_weight,
+        "real_mic": real_chosen,
     }
     with open(os.path.join(os.path.dirname(args.out), "cry_gate.json"), "w") as f:
         json.dump(meta, f, indent=2)

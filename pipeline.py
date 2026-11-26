@@ -88,7 +88,7 @@ class CryAgentPipeline:
         self.low_trust_min_confidence = float(
             ood_gate.get("low_trust_min_confidence", 0.25)
         )
-        self.audio_min_rms = float(ood_gate.get("min_rms", 0.005))
+        self.audio_min_rms = float(ood_gate.get("min_rms", 0.003))
         self.audio_noise_flatness = float(
             ood_gate.get("noise_flatness", 0.30)
         )

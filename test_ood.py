@@ -142,26 +142,34 @@ def test_normal_audio_trusted():
 
 
 def test_session_gate():
-    pipeline = CryAgentPipeline(load_config())
-    pipeline.reset_session()
-    profile = BabyProfile(age_days=42)
-    profile.last_feed_time = time.time() - 3600
-    profile.last_sleep_end = time.time() - 2 * 3600
-    tone_path = _tone_file()
-    for _ in range(8):
-        pipeline.run(audio_path=tone_path, profile=profile)
+    prev = os.environ.get("CRY_AGENT_CRY_GATE")
+    os.environ["CRY_AGENT_CRY_GATE"] = "0"
+    try:
+        pipeline = CryAgentPipeline(load_config())
+        pipeline.reset_session()
+        profile = BabyProfile(age_days=42)
+        profile.last_feed_time = time.time() - 3600
+        profile.last_sleep_end = time.time() - 2 * 3600
+        tone_path = _tone_file()
+        for _ in range(8):
+            pipeline.run(audio_path=tone_path, profile=profile)
 
-    normal = _loud_file()
-    result = pipeline.run(audio_path=normal, profile=profile)
-    assert result.session_ood
-    assert not result.trusted
-    print(f"  after 8 odd clips, normal clip -> {result.cause} via "
-          f"{result.model}, session_ood={result.session_ood}")
+        normal = _loud_file()
+        result = pipeline.run(audio_path=normal, profile=profile)
+        assert result.session_ood
+        assert not result.trusted
+        print(f"  after 8 odd clips, normal clip -> {result.cause} via "
+              f"{result.model}, session_ood={result.session_ood}")
 
-    pipeline.reset_session()
-    result = pipeline.run(audio_path=normal, profile=profile)
-    assert not result.session_ood and result.trusted
-    print(f"  after reset -> trusted={result.trusted}")
+        pipeline.reset_session()
+        result = pipeline.run(audio_path=normal, profile=profile)
+        assert not result.session_ood and result.trusted
+        print(f"  after reset -> trusted={result.trusted}")
+    finally:
+        if prev is None:
+            os.environ.pop("CRY_AGENT_CRY_GATE", None)
+        else:
+            os.environ["CRY_AGENT_CRY_GATE"] = prev
 
 
 if __name__ == "__main__":

@@ -95,7 +95,7 @@ fusion:
     min_margin: 0.30
     hard_factor: 1.6          # score > threshold * 1.6 → hard OOD
     low_trust_min_confidence: 0.25
-    min_rms: 0.005            # room noise here is ~0.0016 RMS
+    min_rms: 0.003            # room noise here is ~0.0012-0.0016 RMS
     noise_flatness: 0.30      # white noise ~0.56, cries ~0.002-0.01
     session_min_samples: 8
     session_ood_threshold: 0.40

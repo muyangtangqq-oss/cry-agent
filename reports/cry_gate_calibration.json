@@ -1,0 +1,20 @@
+{
+  "device": "UGREEN Camera 2K",
+  "default": {
+    "threshold": 0.09,
+    "tpr": 0.9166666666666666,
+    "fpr": 0.19047619047619047,
+    "n_pos": 12,
+    "n_neg": 21
+  },
+  "devices": {
+    "UGREEN Camera 2K": {
+      "threshold": 0.09,
+      "tpr": 0.9166666666666666,
+      "fpr": 0.19047619047619047,
+      "n_pos": 12,
+      "n_neg": 21
+    }
+  },
+  "source": "grouped OOF over gate_mic recordings"
+}

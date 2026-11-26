@@ -3,13 +3,13 @@
   "features": 95,
   "positives": 2943,
   "negatives": 1962,
-  "cv_auc": 0.9963544518810162,
+  "cv_auc": 0.9933448264362634,
   "threshold": 0.07,
   "cv": {
     "threshold": 0.07,
-    "tpr": 0.9959225280326198,
-    "fpr": 0.12028542303771661,
-    "accuracy": 0.9494393476044852
+    "tpr": 0.9913419913419913,
+    "fpr": 0.14175133043057572,
+    "accuracy": 0.9370808678500986
   },
   "cross_corpus_auc": 0.8612755773801144,
   "cross_corpus": {
@@ -19,5 +19,14 @@
     "accuracy": 0.6654320987654321
   },
   "max_fpr": 0.05,
-  "negatives_source": "ESC-50 fold shard 0, excluding crying_baby"
+  "negatives_source": "ESC-50 fold shard 0, excluding crying_baby",
+  "mic_recordings": 33,
+  "mic_samples": 165,
+  "mic_weight": 8.0,
+  "real_mic": {
+    "threshold": 0.07,
+    "tpr": 0.7333333333333333,
+    "fpr": 0.2,
+    "accuracy": 0.7757575757575758
+  }
 }

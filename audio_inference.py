@@ -103,6 +103,7 @@ class CryAudioClassifier:
 
         self.cry_gate = None
         self.cry_gate_threshold = 0.10
+        self.cry_gate_device = None
         gate_enabled = os.environ.get(
             "CRY_AGENT_CRY_GATE", "1"
         ).strip().lower() not in ("0", "false", "no")
@@ -128,6 +129,30 @@ class CryAudioClassifier:
                         meta.get("threshold")
                         or (meta.get("cv") or {}).get("threshold", 0.10)
                     )
+                calib_path = os.environ.get(
+                    "CRY_AGENT_CRY_GATE_CALIBRATION",
+                    os.path.expanduser(
+                        "~/.config/cry-agent/cry_gate_calibration.json"
+                    ),
+                )
+                if os.path.exists(calib_path):
+                    with open(calib_path) as f:
+                        calib = json.load(f)
+                    device = os.environ.get("CRY_AGENT_CRY_GATE_DEVICE")
+                    if not device:
+                        try:
+                            import sounddevice as sd
+
+                            device = sd.query_devices(kind="input")["name"]
+                        except Exception:
+                            device = None
+                    self.cry_gate_device = device
+                    entry = (
+                        (calib.get("devices") or {}).get(device)
+                        or calib.get("default")
+                    )
+                    if entry and entry.get("threshold") is not None:
+                        self.cry_gate_threshold = float(entry["threshold"])
         env_threshold = os.environ.get("CRY_AGENT_CRY_GATE_THRESHOLD")
         if env_threshold:
             self.cry_gate_threshold = float(env_threshold)
@@ -237,6 +262,7 @@ class CryAudioClassifier:
                     "session_norm": self.session_norm,
                     "session_norm_warmup": bool(self.session_norm),
                     "cry_probability": round(cry_probability, 3),
+                    "cry_gate_threshold": self.cry_gate_threshold,
                     "cry_gate": True,
                 }
 
@@ -283,6 +309,7 @@ class CryAudioClassifier:
                 if cry_probability is not None else None
             ),
             "cry_gate": False,
+            "cry_gate_threshold": self.cry_gate_threshold,
         }
         if self.ood is not None and features_all:
             ood_feats = raw_features if self.ood_on_raw else features_all
