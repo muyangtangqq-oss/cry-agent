@@ -112,7 +112,8 @@ class ReplayAudioStream:
 
 def run_live(camera_index=0, mic_device=None, replay_audio=None,
              postures=None, room_temp=None, noise_db=None,
-             interval=3.0, feed_gap=2.0, sleep_gap=3.0, age_days=42):
+             interval=3.0, feed_gap=2.0, sleep_gap=3.0, age_days=42,
+             audio_only=False):
     """Run the live multimodal demo."""
     cfg = load_config()
     pipeline = CryAgentPipeline(cfg)
@@ -121,9 +122,9 @@ def run_live(camera_index=0, mic_device=None, replay_audio=None,
     profile.last_sleep_end = time.time() - sleep_gap * 3600
 
     # Init vision
-    vision = create_vision_detector()
+    vision = None if audio_only else create_vision_detector()
     camera = None
-    if HAS_MEDIAPIPE and replay_audio is None:
+    if HAS_MEDIAPIPE and replay_audio is None and not audio_only:
         try:
             camera = CameraStream(camera_index=camera_index)
             print(f"[camera] Opened camera {camera_index}")
@@ -150,7 +151,10 @@ def run_live(camera_index=0, mic_device=None, replay_audio=None,
     print("=" * 70)
     print("LIVE MULTIMODAL DEMO")
     print("=" * 70)
-    print(f"Vision: {'MediaPipe BlazePose' if HAS_MEDIAPIPE else 'annotation fallback'}")
+    if audio_only:
+        print("Vision: disabled (audio-only)")
+    else:
+        print(f"Vision: {'MediaPipe BlazePose' if HAS_MEDIAPIPE else 'annotation fallback'}")
     audio_mode = 'microphone' if hasattr(audio_stream, 'has_mic') and audio_stream.has_mic else ('replay' if replay_audio else 'none')
     print(f"Audio:  {audio_mode}")
     print(f"Context: feed={feed_gap}h ago, sleep={sleep_gap}h ago, age={age_days}d")
@@ -206,6 +210,28 @@ def run_live(camera_index=0, mic_device=None, replay_audio=None,
             print(f"  Audio:   {result.audio_cause:>12s} ({result.audio_confidence:.0%})")
             print(f"  Vision:  {posture_str}{face_str}")
             print(f"  Fused:   {result.fused_cause:>12s} ({result.fused_confidence:.0%})")
+            details = []
+            if result.cry_probability is not None:
+                details.append(f"cry_p={result.cry_probability:.3f}")
+            if result.audio_ood or result.session_ood:
+                threshold = getattr(
+                    getattr(pipeline.audio_clf, "ood", None),
+                    "threshold", 0.0,
+                )
+                factor = (
+                    pipeline.ood_cry_gate_hard_factor
+                    if (result.cry_probability or 0.0)
+                    >= pipeline.ood_cry_gate_high
+                    else pipeline.ood_hard_factor
+                )
+                details.append(
+                    f"ood={result.audio_ood_score:.1f} "
+                    f"thr={threshold:.1f} hard={threshold * factor:.1f}"
+                )
+            details.append(
+                f"rms={result.audio_rms:.4f} flat={result.audio_flatness:.3f}"
+            )
+            print(f"  Detail:  {' '.join(details)}")
             override = " [OVR]" if result.critical_override else ""
             escalate = " [ESC]" if result.escalated else ""
             ood = " [OOD]" if (result.audio_ood or result.session_ood) else ""
@@ -232,7 +258,7 @@ def run_live(camera_index=0, mic_device=None, replay_audio=None,
             camera.release()
         if hasattr(audio_stream, 'stop'):
             audio_stream.stop()
-        if hasattr(vision, 'close'):
+        if vision is not None and hasattr(vision, 'close'):
             vision.close()
         print("Stopped.")
 
@@ -254,6 +280,8 @@ if __name__ == "__main__":
     parser.add_argument("--feed-gap", type=float, default=2.0)
     parser.add_argument("--sleep-gap", type=float, default=3.0)
     parser.add_argument("--age", type=int, default=42)
+    parser.add_argument("--audio-only", action="store_true",
+                        help="Skip camera/vision (audio-only test)")
     args = parser.parse_args()
 
     postures = [p.strip() for p in args.postures.split(",") if p.strip()]
@@ -269,4 +297,5 @@ if __name__ == "__main__":
         feed_gap=args.feed_gap,
         sleep_gap=args.sleep_gap,
         age_days=args.age,
+        audio_only=args.audio_only,
     )

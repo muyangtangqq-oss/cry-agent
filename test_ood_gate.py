@@ -87,6 +87,30 @@ def main():
     )
 
     run_case(
+        "cry-gate-ood", FakeAudio(
+            cause="hungry", confidence=0.55,
+            probabilities={"hungry": 0.55, "sleepy": 0.40,
+                           "pain": 0.05},
+            cry_probability=0.98,
+            ood=True, ood_score=20.0, ood_threshold=12.0,
+        ),
+        loud, ood_decision="low_trust", low_trust=True,
+        cause="hungry", model="fusion-low-trust",
+    )
+
+    run_case(
+        "cry-gate-vhard", FakeAudio(
+            cause="hungry", confidence=0.55,
+            probabilities={"hungry": 0.55, "sleepy": 0.40,
+                           "pain": 0.05},
+            cry_probability=0.98,
+            ood=True, ood_score=30.0, ood_threshold=12.0,
+        ),
+        loud, ood_decision="blocked", cause="unknown",
+        model="ood-gate",
+    )
+
+    run_case(
         "noise", FakeAudio(
             cause="hungry", confidence=0.90,
             probabilities={"hungry": 0.90, "sleepy": 0.05,

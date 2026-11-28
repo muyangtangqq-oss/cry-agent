@@ -93,7 +93,13 @@ fusion:
     policy: confidence_aware
     high_confidence: 0.60
     min_margin: 0.30
-    hard_factor: 1.6          # score > threshold * 1.6 → hard OOD
+    # A very confident cry-gate result is direct evidence that the clip is a
+    # cry, not an unfamiliar sound.  Real microphone playback scores 11-22 on
+    # this device while the corpus OOD threshold is ~12, so the class margin
+    # alone must not veto it.
+    cry_gate_high: 0.90
+    cry_gate_hard_factor: 2.0 # ...and allow a wider OOD margin for those
+    hard_factor: 1.6          # otherwise score > threshold * 1.6 → hard OOD
     low_trust_min_confidence: 0.25
     min_rms: 0.003            # room noise here is ~0.0012-0.0016 RMS
     noise_flatness: 0.30      # white noise ~0.56, cries ~0.002-0.01

@@ -84,7 +84,13 @@ class CryAgentPipeline:
             ood_gate.get("high_confidence", 0.60)
         )
         self.ood_min_margin = float(ood_gate.get("min_margin", 0.30))
+        self.ood_cry_gate_high = float(
+            ood_gate.get("cry_gate_high", 0.90)
+        )
         self.ood_hard_factor = float(ood_gate.get("hard_factor", 1.6))
+        self.ood_cry_gate_hard_factor = float(
+            ood_gate.get("cry_gate_hard_factor", 2.0)
+        )
         self.low_trust_min_confidence = float(
             ood_gate.get("low_trust_min_confidence", 0.25)
         )
@@ -237,15 +243,24 @@ class CryAgentPipeline:
                 threshold = float(
                     audio_result.get("ood_threshold") or 0.0
                 )
+                gate_confident = (
+                    cry_probability is not None
+                    and float(cry_probability) >= self.ood_cry_gate_high
+                )
+                hard_factor = (
+                    self.ood_cry_gate_hard_factor
+                    if gate_confident else self.ood_hard_factor
+                )
                 mild_ood = (
                     threshold <= 0
-                    or audio_ood_score <= threshold * self.ood_hard_factor
+                    or audio_ood_score <= threshold * hard_factor
                 )
                 confident = (
                     audio_raw_cause != "unknown"
                     and audio_raw_conf >= self.ood_high_confidence
                     and margin >= self.ood_min_margin
                 )
+                confident = confident or gate_confident
 
                 audio_raw = {
                     "probabilities": probabilities,
