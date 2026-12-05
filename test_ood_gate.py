@@ -99,12 +99,24 @@ def main():
     )
 
     run_case(
-        "cry-gate-vhard", FakeAudio(
+        "cry-gate-far", FakeAudio(
             cause="hungry", confidence=0.55,
             probabilities={"hungry": 0.55, "sleepy": 0.40,
                            "pain": 0.05},
             cry_probability=0.98,
             ood=True, ood_score=30.0, ood_threshold=12.0,
+        ),
+        loud, ood_decision="low_trust", low_trust=True,
+        cause="hungry", model="fusion-low-trust",
+    )
+
+    run_case(
+        "ambiguous-gate", FakeAudio(
+            cause="hungry", confidence=0.55,
+            probabilities={"hungry": 0.55, "sleepy": 0.40,
+                           "pain": 0.05},
+            cry_probability=0.70,
+            ood=True, ood_score=20.0, ood_threshold=12.0,
         ),
         loud, ood_decision="blocked", cause="unknown",
         model="ood-gate",
@@ -141,6 +153,15 @@ def main():
         ),
         loud, ood_decision="ok", low_trust=False, cause="hungry",
     )
+
+    fast = make_pipeline(FakeAudio(
+        cause="hungry", confidence=0.55,
+        probabilities={"hungry": 0.55, "sleepy": 0.30, "pain": 0.15},
+        ood=False, ood_score=8.0, ood_threshold=12.0,
+    )).run(audio_array=loud, sr=16000, judge=False)
+    print(f"{'fast-path':10s} -> {fast.cause:10s} "
+          f"{fast.confidence:.2f} via {fast.model}")
+    assert fast.cause == "hungry" and fast.model == "fusion-fast"
 
     print("all ood-gate tests passed")
 

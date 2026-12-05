@@ -110,6 +110,7 @@ python test_fusion.py           # confidence calibration: vote share × evidence
 python calibrate_fusion_threshold.py  # threshold sweep -> reports/fusion_threshold.md
 python test_full_pipeline.py    # 6 scenarios, real audio
 python test_ood.py              # gate: normal vs noise vs session shift
+python test_alert.py            # always-on alert state machine
 python live_replay.py <wav> --postures rooting  # streaming simulation
 ```
 
@@ -122,16 +123,25 @@ python live_replay.py <wav> --postures rooting  # streaming simulation
 # Run live
 python live_camera.py --camera 0 --mic-device 0 --temp 22 --interval 3
 
+# Always-on cry alert (1 s step, one notification per episode)
+python live_camera.py --audio-only --mic-device 0 --alert --quiet
+
 # Or replay mode (no camera needed)
 python live_camera.py --replay-audio <wav> --postures rooting
 ```
+
+`--alert` triggers when `P(cry) >= 0.5` for 2 consecutive windows. After an
+alert it waits 30 s and 5 quiet windows before re-arming. Events are appended
+to `~/.cache/cry-agent/alerts.jsonl` and shown as a silent desktop
+notification (`osascript` on macOS, `notify-send` on Linux).
 
 ### On Mac mini (headless, launchd)
 
 `deploy_mac.sh` is the one-command install for an Apple Silicon Mac. It
 installs Homebrew packages and Python dependencies, clones or pulls the repo,
 copies trained models from another Mac, writes `~/.config/cry-agent/env`, and
-registers a launchd service that keeps Tachyone + the API running.
+registers a launchd service that keeps Tachyone + the API running. Pass
+`--alert-mic-device N` to also register the always-on cry-alert loop.
 
 ```bash
 # Copy the script over first if the mini does not have the repo yet
@@ -141,6 +151,9 @@ ssh mini 'chmod +x ~/deploy_mac.sh && ~/deploy_mac.sh --models-from kl@macbook.l
 # Optional: replay/retraining data (~685 MB)
 ssh mini '~/deploy_mac.sh --models-from kl@macbook.local \
   --data-from kl@macbook.local:/Users/kl/cry-agent/data'
+
+# Optional: always-on cry alert on microphone index 0
+ssh mini '~/deploy_mac.sh --models-from kl@macbook.local --alert-mic-device 0'
 ```
 
 Models are deliberately outside git (`~/.config/cry-agent/models`), so a fresh
@@ -150,7 +163,7 @@ existing models and is safe to rerun: it pulls the branch, re-syncs models, and
 restarts the service.
 
 Common options: `--judge-provider deepseek`, `--port 8000`,
-`--no-live-deps`, `--no-launchd`, `--skip-deps`. Run
+`--alert-mic-device 0`, `--no-live-deps`, `--no-launchd`, `--skip-deps`. Run
 `./deploy_mac.sh --help` for the full list.
 
 ```bash
@@ -158,6 +171,10 @@ Common options: `--judge-provider deepseek`, `--port 8000`,
 curl -fsS http://127.0.0.1:8000/ >/dev/null && echo API_OK
 tail -f ~/Library/Logs/cry-agent/api.log
 launchctl kickstart -k gui/$(id -u)/com.cryagent.api
+
+# Only if the alert service was installed
+tail -f ~/Library/Logs/cry-agent/alert.log
+launchctl kickstart -k gui/$(id -u)/com.cryagent.alert
 ```
 
 Camera and microphone permissions must be granted once from a Terminal on the
@@ -199,6 +216,7 @@ mini's desktop; launchd cannot show the macOS privacy prompt:
 | `audit_dunstan.py` | Dunstan label-semantics and DBL tier audit |
 | `typesafe_protocol.py` | Shared v1 request/response helpers and choice rubrics |
 | `baby_profile.py` | Personal profile + Bandit self-learning |
+| `alert_state.py` | Always-on alert state machine (episode/cooldown) |
 | `live_camera.py` | Real-time camera + mic demo |
 | `live_replay.py` | File-based streaming simulation |
 | `deploy_jetson.sh` | Jetson deployment script |

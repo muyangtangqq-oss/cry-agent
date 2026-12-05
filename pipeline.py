@@ -85,12 +85,9 @@ class CryAgentPipeline:
         )
         self.ood_min_margin = float(ood_gate.get("min_margin", 0.30))
         self.ood_cry_gate_high = float(
-            ood_gate.get("cry_gate_high", 0.90)
+            ood_gate.get("cry_gate_high", 0.75)
         )
         self.ood_hard_factor = float(ood_gate.get("hard_factor", 1.6))
-        self.ood_cry_gate_hard_factor = float(
-            ood_gate.get("cry_gate_hard_factor", 2.0)
-        )
         self.low_trust_min_confidence = float(
             ood_gate.get("low_trust_min_confidence", 0.25)
         )
@@ -150,6 +147,7 @@ class CryAgentPipeline:
         profile: BabyProfile = None,
         context_values: dict = None,
         env_values: dict = None,
+        judge: bool = True,
     ) -> PipelineResult:
         """Run the full pipeline.
 
@@ -162,6 +160,7 @@ class CryAgentPipeline:
             profile: baby profile with context timings
             context_values: extra context fields declared in the scenario
             env_values: extra sensor fields declared in the scenario
+            judge: set False for a local-only fast path (skip Tachyone/Jev)
         """
         audio_clf = (
             self._audio() if (audio_path or audio_array is not None) else None
@@ -247,13 +246,10 @@ class CryAgentPipeline:
                     cry_probability is not None
                     and float(cry_probability) >= self.ood_cry_gate_high
                 )
-                hard_factor = (
-                    self.ood_cry_gate_hard_factor
-                    if gate_confident else self.ood_hard_factor
-                )
                 mild_ood = (
-                    threshold <= 0
-                    or audio_ood_score <= threshold * hard_factor
+                    gate_confident
+                    or threshold <= 0
+                    or audio_ood_score <= threshold * self.ood_hard_factor
                 )
                 confident = (
                     audio_raw_cause != "unknown"
@@ -387,60 +383,66 @@ class CryAgentPipeline:
             final_conf = fused_conf
             model = "fusion"
         else:
-            # Build question for Tachyone/Jev
-            causes = self.scenario.classes or self.cfg.cry_causes
-            question = (
-                f"Fused analysis: {fused_cause} ({fused_conf:.0%}). "
-                f"Audio: {audio_sig.value} ({audio_sig.confidence:.0%})"
-                + (f" [OOD score={audio_ood_score:.1f}]"
-                   if (audio_ood or session_ood) else "")
-                + ". "
-                f"Vision: {vision_sig.value} ({vision_sig.confidence:.0%}). "
-                f"Context: {context_sig.value} ({context_sig.confidence:.0%}). "
-                f"Env: {env_sig.value} ({env_sig.confidence:.0%}). "
-                f"Feed gap: {profile.hours_since_feed():.1f}h. "
-                f"Sleep gap: {profile.hours_since_sleep():.1f}h. "
-                f"What is the cause?"
-            )
-
-            # Tachyone
-            t_result = self.tachyone.judge(question, causes, {
-                "fused": fused, "profile": profile.to_context(),
-            })
-            t_conf = t_result.get("confidence", 0.0)
-            t_answer = t_result.get("answer")
-
-            if t_conf >= self.tachyone_high and not escalate:
-                final_cause = t_answer
-                final_conf = t_conf
-                model = "tachyone"
-                judge_model = t_result.get("model", "")
+            if not judge:
+                final_cause = fused_cause
+                final_conf = fused_conf
+                model = "fusion-fast"
+                judge_model = ""
             else:
-                # Jev
-                j_result = self.jev.judge(question, causes, {
-                    "fused": fused,
-                    "profile": profile.to_context(),
-                    "misjudgment_hints": profile.to_context().get("misjudgment_hints", []),
-                })
-                j_conf = j_result.get("confidence", 0.0)
-                j_answer = j_result.get("answer")
+                # Build question for Tachyone/Jev
+                causes = self.scenario.classes or self.cfg.cry_causes
+                question = (
+                    f"Fused analysis: {fused_cause} ({fused_conf:.0%}). "
+                    f"Audio: {audio_sig.value} ({audio_sig.confidence:.0%})"
+                    + (f" [OOD score={audio_ood_score:.1f}]"
+                       if (audio_ood or session_ood) else "")
+                    + ". "
+                    f"Vision: {vision_sig.value} ({vision_sig.confidence:.0%}). "
+                    f"Context: {context_sig.value} ({context_sig.confidence:.0%}). "
+                    f"Env: {env_sig.value} ({env_sig.confidence:.0%}). "
+                    f"Feed gap: {profile.hours_since_feed():.1f}h. "
+                    f"Sleep gap: {profile.hours_since_sleep():.1f}h. "
+                    f"What is the cause?"
+                )
 
-                # Tiered arbitration: the highest tier that produced a
-                # confident answer wins. The engines are not calibrated
-                # against each other, so taking a raw max() would let the
-                # heuristic Tachyone outvote a calibrated Jev.
-                if j_answer and j_conf > 0:
-                    final_cause, final_conf, model = (
-                        j_answer, j_conf, self.cloud_tier
-                    )
-                    judge_model = j_result.get("model", "")
-                    if j_answer == fused_cause and fused_conf > final_conf:
-                        final_conf = fused_conf
-                elif t_answer and t_conf > 0:
-                    final_cause, final_conf, model = t_answer, t_conf, "tachyone"
+                # Tachyone
+                t_result = self.tachyone.judge(question, causes, {
+                    "fused": fused, "profile": profile.to_context(),
+                })
+                t_conf = t_result.get("confidence", 0.0)
+                t_answer = t_result.get("answer")
+
+                if t_conf >= self.tachyone_high and not escalate:
+                    final_cause = t_answer
+                    final_conf = t_conf
+                    model = "tachyone"
                     judge_model = t_result.get("model", "")
                 else:
-                    final_cause, final_conf, model = fused_cause, fused_conf, "fusion"
+                    # Jev
+                    j_result = self.jev.judge(question, causes, {
+                        "fused": fused,
+                        "profile": profile.to_context(),
+                        "misjudgment_hints": profile.to_context().get("misjudgment_hints", []),
+                    })
+                    j_conf = j_result.get("confidence", 0.0)
+                    j_answer = j_result.get("answer")
+
+                    # Tiered arbitration: the highest tier that produced a
+                    # confident answer wins. The engines are not calibrated
+                    # against each other, so taking a raw max() would let the
+                    # heuristic Tachyone outvote a calibrated Jev.
+                    if j_answer and j_conf > 0:
+                        final_cause, final_conf, model = (
+                            j_answer, j_conf, self.cloud_tier
+                        )
+                        judge_model = j_result.get("model", "")
+                        if j_answer == fused_cause and fused_conf > final_conf:
+                            final_conf = fused_conf
+                    elif t_answer and t_conf > 0:
+                        final_cause, final_conf, model = t_answer, t_conf, "tachyone"
+                        judge_model = t_result.get("model", "")
+                    else:
+                        final_cause, final_conf, model = fused_cause, fused_conf, "fusion"
 
         latency = (time.perf_counter() - t0) * 1000
 

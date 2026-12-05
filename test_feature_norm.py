@@ -61,6 +61,10 @@ def test_classify_array_normalizes_before_predicting():
     clf._cmvn_buffer = deque(maxlen=8)
     clf.family_adapter = None
     clf.ood = None
+    clf.ood_on_raw = False
+    clf.cry_gate = None
+    clf.cry_gate_threshold = 0.10
+    clf.session_norm = False
     clf.classes = ["hungry", "pain"]
     clf._segments = lambda y, sr: [np.zeros(2), np.zeros(2)]
     feats = iter([np.array([1.0, 2.0]), np.array([3.0, 4.0])])
@@ -88,6 +92,9 @@ def test_ood_scores_raw_features_when_configured():
     clf.cmvn_min_segments = 2
     clf._cmvn_buffer = deque(maxlen=8)
     clf.family_adapter = None
+    clf.cry_gate = None
+    clf.cry_gate_threshold = 0.10
+    clf.session_norm = False
     clf.classes = ["hungry", "pain"]
     clf._segments = lambda y, sr: [np.zeros(2), np.zeros(2)]
     feats = iter([np.array([1.0, 2.0]), np.array([3.0, 4.0])])
