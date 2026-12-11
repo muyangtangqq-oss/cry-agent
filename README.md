@@ -104,6 +104,14 @@ python train_augmented.py --extra-data pilot_training_set
 # Optional: fit the out-of-distribution gate
 python train_ood.py
 
+# Optional but enabled by default: train the independent non-cry veto gate
+python train_non_cry_gate.py
+
+# Optional: train the OOD-only cause model with household-noise augmentation
+python train_noise_robust_cause.py
+# The training run writes the runtime-loadable model contract to
+# ~/.config/cry-agent/models/noise_robust_cause/
+
 # Test without hardware
 python tachyone_server.py 8901 &
 python test_fusion.py           # confidence calibration: vote share × evidence
@@ -111,8 +119,21 @@ python calibrate_fusion_threshold.py  # threshold sweep -> reports/fusion_thresh
 python test_full_pipeline.py    # 6 scenarios, real audio
 python test_ood.py              # gate: normal vs noise vs session shift
 python test_alert.py            # always-on alert state machine
+python test_environment_audio.py  # generate + test household audio; no playback
+python test_non_cry_gate.py     # fan/TV/door veto + high-confidence cry preservation
+python test_model_identity.py   # secondary artifacts and thresholds enter fingerprints
+python test_training_contracts.py # exclusions and runtime artifact contract
+python test_noise_robust_cause.py       # raw vs harmonic noisy-cause validation
+python test_noise_robust_integration.py # OOD routing + environment regression
 python live_replay.py <wav> --postures rooting  # streaming simulation
 ```
+
+`test_environment_audio.py` writes deterministic WAV files under
+`test_audio/environment/` and evaluation reports under
+`reports/environment_audio.{json,md}`. It combines deterministic synthetic
+beds and a local ESC-50 field-recording subset with real Donate-a-Cry
+recordings. The command performs no audio playback and does not open an output
+device.
 
 ### On Jetson Orin Nano (with camera + mic)
 
@@ -200,6 +221,8 @@ mini's desktop; launchd cannot show the macOS privacy prompt:
 | `test_loco_robust.py` | LOCO comparison of loudness, CMVN, and channel augmentation |
 | `ood.py` | Per-class Mahalanobis OOD detector |
 | `train_ood.py` | Fit + calibrate OOD gate; LOCO detection report |
+| `train_non_cry_gate.py` | Train the independent ExtraTrees non-cry veto gate |
+| `train_noise_robust_cause.py` | Train the OOD-only household-noise cause model |
 | `adapt.py` | CORAL, prior correction, nearest-centroid, family calibrator |
 | `test_adaptation.py` | Few-shot LOCO experiment → `reports/adaptation.md` |
 | `make_source_stats.py` | Backfill CORAL source moments for an existing model |
@@ -279,6 +302,12 @@ python pilot.py report
 python pilot.py export --out pilot_export_week1
 python pilot.py export-training --out pilot_training_set
 ```
+
+After the macOS service is running, parents can open
+`http://<mini-ip>:8000/parent` on a phone. The page lists active pseudonymous
+families and recent events, and records “correct”, the parent-confirmed cause,
+or “uncertain”. Feedback is written to the same local pilot SQLite database;
+raw audio is never returned by these browser endpoints.
 
 Audio retention is opt-in, family IDs are pseudonymous, exports are
 HMAC-pseudonymized, and `withdraw` deletes that family's audio. The full
@@ -375,6 +404,102 @@ OOD, the whole session is marked untrusted. Gated audio is removed from
 fusion; vision/context/env can still produce a result, otherwise the output is
 `unknown`. See [`reports/ood_gate.md`](reports/ood_gate.md).
 
+The cry gate has a low threshold for detecting quiet cries. That threshold is
+not trusted as evidence for a cause when audio is the only input. If the cry
+probability is below `fusion.ood_gate.audio_only_cause_certainty` (0.75 by
+default), the pipeline returns `unknown` through `cry-certainty-gate` and
+requires posture, context, or environment evidence before naming a likely
+cause.
+
+An independent ExtraTrees classifier adds a second household-sound veto after
+the SVM Cry Gate. It is trained on public cries and ESC-50 sounds, plus
+device-recorded noise, speech and ambient clips; real cry files used by the
+external environment challenge are excluded from training. Grouped 5-fold
+validation reports non-cry AUC `0.9898`, cry rejection `0.96%`, and non-cry
+recall `81.28%`. The selected operating point vetoes only when
+`P(non-cry) >= 0.575` **and** primary `P(cry) < 0.60`; high-confidence cries
+therefore remain eligible. A veto returns `unknown` through `non-cry-gate`,
+sets `trusted=false`, and removes audio evidence from cause fusion.
+
+The gate is enabled by default when `non_cry_gate.joblib` is next to the
+primary model. Operational overrides are:
+
+```bash
+CRY_AGENT_NON_CRY_GATE=0              # disable the secondary gate
+CRY_AGENT_NON_CRY_GATE_PATH=/path/to/non_cry_gate.joblib
+CRY_AGENT_NON_CRY_THRESHOLD=0.575     # P(non-cry) veto threshold
+CRY_AGENT_NON_CRY_PRIMARY_MAX=0.60    # only veto below this P(cry)
+python train_non_cry_gate.py          # model, metadata and validation report
+```
+
+The validation set combines grouped public/device audio with synthetic and
+ESC-50 environment mixtures. It is useful evidence for regression testing,
+not proof of performance in an unseen home.
+
+When the OOD detector flags an unfamiliar or device-noisy channel, the audio
+classifier can route the segment features through a separate SVM trained with
+clean cries plus real/synthetic household mixtures. The primary clean model
+still handles in-distribution audio. On eight classes, grouped validation rose
+from `57.1% / 22.2%` to `71.4% / 26.2%` accuracy / balanced accuracy for noisy
+training mixtures; the independent background fold reported `63.6% / 26.2%`.
+Challenge-source recordings were excluded from training, and the external
+12-mixture direct-cause result improved from `3/12` to `5/12`.
+
+The production candidate now also includes 1,002 deduplicated
+InfantCry-DBL Tier-2 recordings as auxiliary domain data. They add 107 pain
+segments and expand the clean cache to 6,261 challenge-disjoint segments.
+Noise augmentation covers 3–15 dB. On the fold-3 background bank the expanded
+model reaches `63.4% / 33.2%` accuracy / balanced accuracy, with pain recall
+rising from about `35.9%` to `44.0%`.
+
+For pain specifically, five grouped folds compare the original core data with
+the expanded data at 3, 5, 8 and 10 dB:
+
+| Training strategy | 3 dB | 5 dB | 8 dB | 10 dB | Overall |
+|---|---:|---:|---:|---:|---:|
+| Core data | 27.5% | 30.2% | 34.1% | 33.5% | 31.3% |
+| Core + Tier-2 | 31.3% | 40.7% | 42.3% | 41.2% | 38.9% |
+| Core + Tier-2, core pain 2× | **37.4%** | **44.5%** | **46.2%** | **45.6%** | **43.4%** |
+
+The final fit repeats pain rows from confirmed/core sources. This keeps Donate
+low-SNR pain accuracy above baseline and raises Dynamic pain accuracy from
+19.1% to 29.4%. Tier-2 labels are unconfirmed auxiliary labels, not verified
+causes; details are in
+[`reports/low_snr_pain.md`](reports/low_snr_pain.md).
+
+The two external 10 dB pain mixtures remain unresolved and are still predicted
+as `hungry`. Donate-source pain specialists, lower SVM C and file-centered
+features did not transfer to those recordings. Forcing a pain override would
+require tuning on the external tests and raise independent false-pain rates;
+see
+[`reports/external_pain_analysis.md`](reports/external_pain_analysis.md).
+
+An independent binary pain specialist reached AUC 0.831 and 42.9% recall at
+95% specificity on grouped fold-3 mixtures, but returned near-zero pain
+probability on both external pain mixtures. It is not connected to
+production; see
+[`reports/pain_binary_specialist.md`](reports/pain_binary_specialist.md).
+
+The noise-adapted path is accepted only for OOD audio with confidence
+`>= 0.70`; it remains `trusted=false`. A confident primary `pain` result is
+preserved instead of being replaced by a lower-margin noisy `hungry` result.
+With the surrounding OOD and cause-certainty gates, the end-to-end external
+mixture result is `4/12`, up from `3/12`, while environment rejection remains
+`16/16`. Harmonic separation was evaluated but is disabled because its
+independent balanced accuracy was materially worse.
+
+```bash
+CRY_AGENT_NOISE_ROBUST_CAUSE=0                     # disable the OOD cause path
+# Path overrides are a complete contract: set all three or none.
+CRY_AGENT_NOISE_ROBUST_CAUSE_PATH=/path/to/model.joblib
+CRY_AGENT_NOISE_ROBUST_LABEL_PATH=/path/to/label_encoder.joblib
+CRY_AGENT_NOISE_ROBUST_CONFIG_PATH=/path/to/model_config.json
+python build_expanded_clean_cache.py
+python train_noise_robust_cause.py --skip-cv --mode noise_aug
+python test_low_snr_pain.py
+python test_noise_robust_cause.py
+```
+
 ### Dunstan labels: what the five sounds mean
 
 InfantCry-DBL labels come from Dunstan's five reflex sounds. The audit in
@@ -401,10 +526,12 @@ mapping is not the main bottleneck. The bigger caveat is semantic: these are
 five *reflex sounds*, not five verified causes. A perfect DBL classifier is
 still not a cause diagnosis.
 
-Only the 337 `source_confirmed=TRUE` studio clips were used before. The other
-1,214 clips are unconfirmed and 746 have `source=unknown`; adding them raises
-Tier-1 test accuracy from 20.3% to 70.5%, but they should be treated as
-domain-shift data, not clean ground truth.
+The 337 `source_confirmed=TRUE` studio clips remain the trusted core. The
+1,214 Tier-2 clips are unconfirmed and 746 have `source=unknown`. In the new
+noise model they are used as deduplicated auxiliary domain data, not clean
+ground truth. They raise Tier-1 test accuracy from 20.3% to 70.5%, but model
+cards and reports must retain the unconfirmed-label caveat. See
+[`reports/tier2_data_expansion.md`](reports/tier2_data_expansion.md).
 
 ## Family Calibration (few-shot)
 

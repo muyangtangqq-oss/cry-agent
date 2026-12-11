@@ -98,6 +98,15 @@ fusion:
     # this device while the corpus OOD threshold is ~12, so the class margin
     # alone must not veto it.
     cry_gate_high: 0.75       # direct cry evidence; OOD cannot hard-veto it
+    # A low cry-gate threshold detects quiet cries, but is too permissive for
+    # choosing a cause from audio alone. Below this value, wait for posture,
+    # context or environment evidence instead of returning "pain" or "hungry".
+    audio_only_cause_certainty: 0.75
+    # The noise-adapted cause model can still identify a likely cause when a
+    # quiet cry is mixed with device noise. Pain keeps the stricter safety
+    # threshold; other causes may pass at 0.50 for a low-trust result.
+    # Output from this path remains trusted=false.
+    noise_robust_ood_min_confidence: 0.70
     hard_factor: 1.6          # otherwise score > threshold * 1.6 → hard OOD
     low_trust_min_confidence: 0.25
     min_rms: 0.003            # room noise here is ~0.0012-0.0016 RMS

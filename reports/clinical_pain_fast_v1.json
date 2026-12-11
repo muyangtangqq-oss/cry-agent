@@ -1,0 +1,588 @@
+{
+  "schema": "cry-agent-clinical-pain-fast-v1",
+  "playback": "none",
+  "protocol": {
+    "folds": 5,
+    "case_disjoint_ifpalvd": true,
+    "mode": "noise_aug_clean2",
+    "core_pain_multiplier": 2,
+    "estimator_output": "Uncalibrated SVC class scores."
+  },
+  "variants": {
+    "painanchor25": {
+      "clean": {
+        "segments": 189,
+        "recordings": 21,
+        "segment_accuracy": 0.2328,
+        "segment_pain_recall": 0.2328,
+        "recording_accuracy": 0.2857,
+        "recording_pain_recall": 0.2857,
+        "mean_recording_pain_score": 5.425,
+        "recording_predictions": {
+          "hungry": 12,
+          "pain": 6,
+          "sleepy": 3
+        },
+        "rows": [
+          {
+            "file": "kasus 10_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 3.9727
+          },
+          {
+            "file": "kasus 10_PRE_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.2607
+          },
+          {
+            "file": "kasus 11_POST_3.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.5948
+          },
+          {
+            "file": "kasus 13_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 4.0185
+          },
+          {
+            "file": "kasus 14_POST_1.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 4.9187
+          },
+          {
+            "file": "kasus 15_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.2194
+          },
+          {
+            "file": "kasus 17_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 3.8085
+          },
+          {
+            "file": "kasus 18_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.2948
+          },
+          {
+            "file": "kasus 19_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.1519
+          },
+          {
+            "file": "kasus 1_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.1401
+          },
+          {
+            "file": "kasus 23_POST_3.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 4.8588
+          },
+          {
+            "file": "kasus 24_POST_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.1585
+          },
+          {
+            "file": "kasus 25_POST_2.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 5.0384
+          },
+          {
+            "file": "kasus 26_POST_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 5.9427
+          },
+          {
+            "file": "kasus 27_POST_2.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.6168
+          },
+          {
+            "file": "kasus 3_PRE_3.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 6.2829
+          },
+          {
+            "file": "kasus 6_POST_2.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 5.8948
+          },
+          {
+            "file": "kasus 7_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.2523
+          },
+          {
+            "file": "kasus 7_PRE_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 6.1707
+          },
+          {
+            "file": "kasus 8_POST_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.3827
+          },
+          {
+            "file": "kasus 9_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.9456
+          }
+        ]
+      },
+      "noisy": {
+        "segments": 252,
+        "recordings": 21,
+        "segment_accuracy": 0.1865,
+        "segment_pain_recall": 0.1865,
+        "recording_accuracy": 0.1905,
+        "recording_pain_recall": 0.1905,
+        "mean_recording_pain_score": 5.2888,
+        "recording_predictions": {
+          "hungry": 12,
+          "sleepy": 5,
+          "pain": 4
+        },
+        "rows": [
+          {
+            "file": "kasus 10_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 4.567
+          },
+          {
+            "file": "kasus 10_PRE_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 4.4714
+          },
+          {
+            "file": "kasus 11_POST_3.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 4.5713
+          },
+          {
+            "file": "kasus 13_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 4.0095
+          },
+          {
+            "file": "kasus 14_POST_1.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 5.0563
+          },
+          {
+            "file": "kasus 15_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 3.9677
+          },
+          {
+            "file": "kasus 17_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 4.9002
+          },
+          {
+            "file": "kasus 18_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.5111
+          },
+          {
+            "file": "kasus 19_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.0468
+          },
+          {
+            "file": "kasus 1_POST_1.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 5.7613
+          },
+          {
+            "file": "kasus 23_POST_3.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 5.4394
+          },
+          {
+            "file": "kasus 24_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 4.2201
+          },
+          {
+            "file": "kasus 25_POST_2.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 5.4239
+          },
+          {
+            "file": "kasus 26_POST_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.1925
+          },
+          {
+            "file": "kasus 27_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 6.0299
+          },
+          {
+            "file": "kasus 3_PRE_3.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 5.2162
+          },
+          {
+            "file": "kasus 6_POST_2.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 5.9198
+          },
+          {
+            "file": "kasus 7_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 6.1855
+          },
+          {
+            "file": "kasus 7_PRE_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.1785
+          },
+          {
+            "file": "kasus 8_POST_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.6986
+          },
+          {
+            "file": "kasus 9_POST_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.6982
+          }
+        ]
+      },
+      "combined_recording_pain_recall": 0.2381
+    },
+    "painanchor10": {
+      "clean": {
+        "segments": 189,
+        "recordings": 21,
+        "segment_accuracy": 0.2328,
+        "segment_pain_recall": 0.2328,
+        "recording_accuracy": 0.2857,
+        "recording_pain_recall": 0.2857,
+        "mean_recording_pain_score": 5.6129,
+        "recording_predictions": {
+          "hungry": 12,
+          "pain": 6,
+          "sleepy": 3
+        },
+        "rows": [
+          {
+            "file": "kasus 10_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 4.2391
+          },
+          {
+            "file": "kasus 10_PRE_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.2733
+          },
+          {
+            "file": "kasus 11_POST_3.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.8262
+          },
+          {
+            "file": "kasus 13_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 4.2632
+          },
+          {
+            "file": "kasus 14_POST_1.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 4.9194
+          },
+          {
+            "file": "kasus 15_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.3303
+          },
+          {
+            "file": "kasus 17_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 4.1502
+          },
+          {
+            "file": "kasus 18_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.4046
+          },
+          {
+            "file": "kasus 19_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.7133
+          },
+          {
+            "file": "kasus 1_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.4806
+          },
+          {
+            "file": "kasus 23_POST_3.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.2089
+          },
+          {
+            "file": "kasus 24_POST_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.1619
+          },
+          {
+            "file": "kasus 25_POST_2.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 5.2615
+          },
+          {
+            "file": "kasus 26_POST_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.059
+          },
+          {
+            "file": "kasus 27_POST_2.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.6225
+          },
+          {
+            "file": "kasus 3_PRE_3.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 6.2834
+          },
+          {
+            "file": "kasus 6_POST_2.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.0211
+          },
+          {
+            "file": "kasus 7_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.5908
+          },
+          {
+            "file": "kasus 7_PRE_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 6.5078
+          },
+          {
+            "file": "kasus 8_POST_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.3838
+          },
+          {
+            "file": "kasus 9_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 6.1698
+          }
+        ]
+      },
+      "noisy": {
+        "segments": 252,
+        "recordings": 21,
+        "segment_accuracy": 0.2302,
+        "segment_pain_recall": 0.2302,
+        "recording_accuracy": 0.2381,
+        "recording_pain_recall": 0.2381,
+        "mean_recording_pain_score": 5.5693,
+        "recording_predictions": {
+          "hungry": 12,
+          "sleepy": 4,
+          "pain": 5
+        },
+        "rows": [
+          {
+            "file": "kasus 10_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.014
+          },
+          {
+            "file": "kasus 10_PRE_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.0075
+          },
+          {
+            "file": "kasus 11_POST_3.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.1651
+          },
+          {
+            "file": "kasus 13_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 3.758
+          },
+          {
+            "file": "kasus 14_POST_1.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 4.9743
+          },
+          {
+            "file": "kasus 15_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 3.8166
+          },
+          {
+            "file": "kasus 17_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.5006
+          },
+          {
+            "file": "kasus 18_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.5086
+          },
+          {
+            "file": "kasus 19_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.8161
+          },
+          {
+            "file": "kasus 1_POST_1.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 5.592
+          },
+          {
+            "file": "kasus 23_POST_3.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.7793
+          },
+          {
+            "file": "kasus 24_POST_1.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 4.7319
+          },
+          {
+            "file": "kasus 25_POST_2.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 5.7603
+          },
+          {
+            "file": "kasus 26_POST_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.7867
+          },
+          {
+            "file": "kasus 27_POST_2.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.6195
+          },
+          {
+            "file": "kasus 3_PRE_3.wav",
+            "expected": "pain",
+            "predicted": "sleepy",
+            "pain_score": 5.5719
+          },
+          {
+            "file": "kasus 6_POST_2.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 5.8482
+          },
+          {
+            "file": "kasus 7_POST_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 6.3621
+          },
+          {
+            "file": "kasus 7_PRE_2.wav",
+            "expected": "pain",
+            "predicted": "hungry",
+            "pain_score": 5.7759
+          },
+          {
+            "file": "kasus 8_POST_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.7815
+          },
+          {
+            "file": "kasus 9_POST_1.wav",
+            "expected": "pain",
+            "predicted": "pain",
+            "pain_score": 6.7847
+          }
+        ]
+      },
+      "combined_recording_pain_recall": 0.2619
+    }
+  },
+  "elapsed_seconds": 625.8
+}

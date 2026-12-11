@@ -1,0 +1,1031 @@
+{
+  "schema": "cry-agent-independent-source-search-v1",
+  "playback": "none",
+  "scope": "Metadata, file hashes, decoded-PCM hashes, and model acoustic features only. No output audio device was opened.",
+  "reference": {
+    "cache": "/Users/mubao/.cache/cry-agent/train8_peak_pain_v3_capped4.npz",
+    "segments": 9565,
+    "unique_recordings": 2993
+  },
+  "give_public_examples": {
+    "inventory": {
+      "files": 36,
+      "segments": 36,
+      "speakers": 16,
+      "age_ranges": {
+        "0-3": 9,
+        "3-6": 9,
+        "6-9": 9,
+        "9-12": 9
+      },
+      "valences": {
+        "Negative": 12,
+        "Neutral": 12,
+        "Positive": 12
+      },
+      "source_types": {
+        "babble": 3,
+        "cry": 11,
+        "growl": 3,
+        "laugh": 2,
+        "squeal": 4,
+        "vls": 13
+      },
+      "corpora": {
+        "EVOC": 18,
+        "IreneLorenzini_7m_10m": 10,
+        "_7m_10m": 8
+      }
+    },
+    "metadata_conflict": "The paper says duration filtering restricted stimuli to non-cry and non-laughter vocalizations, while the public sample metadata marks 11/36 as cry and 2/36 as laugh.",
+    "duplicate_checks": {
+      "byte_duplicate_groups": 0,
+      "byte_duplicate_files": 0,
+      "pcm_duplicate_groups": 0,
+      "pcm_duplicate_files": 0,
+      "largest_byte_duplicate_group": 1,
+      "largest_pcm_duplicate_group": 1,
+      "failed_candidate_hashes": 0,
+      "failed_training_hashes": 0,
+      "exact_training_byte_matches": 0,
+      "exact_training_pcm_matches": 0,
+      "candidate_segments_at_feature_threshold": {
+        "0.999": 0,
+        "0.995": 0,
+        "0.99": 0,
+        "0.98": 0,
+        "0.95": 0
+      },
+      "internal_segments_at_feature_threshold": {
+        "0.999": 0,
+        "0.995": 0,
+        "0.99": 0,
+        "0.98": 0,
+        "0.95": 0
+      },
+      "top_training_matches": [
+        {
+          "file": "GIVE_FRA_6-9_Positive_V2.wav",
+          "segment_index": 0,
+          "valence": "Positive",
+          "type": "babble",
+          "speaker": "AR",
+          "age_range": "6-9",
+          "corpus": "_7m_10m",
+          "duration": 0.985563,
+          "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/3223_M_owh.wav",
+          "reference_labels": [
+            "sleepy"
+          ],
+          "reference_sources": [
+            "dbl_tier2"
+          ],
+          "similarity": 0.801835
+        },
+        {
+          "file": "GIVE_FRA_9-12_Positive_V3.wav",
+          "segment_index": 0,
+          "valence": "Positive",
+          "type": "babble",
+          "speaker": "CA2005",
+          "age_range": "9-12",
+          "corpus": "IreneLorenzini_7m_10m",
+          "duration": 1.041429,
+          "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/1903_M_owh.wav",
+          "reference_labels": [
+            "sleepy"
+          ],
+          "reference_sources": [
+            "dbl_tier2"
+          ],
+          "similarity": 0.788716
+        },
+        {
+          "file": "GIVE_FRA_6-9_Neutral_V1.wav",
+          "segment_index": 0,
+          "valence": "Neutral",
+          "type": "babble",
+          "speaker": "MJ",
+          "age_range": "6-9",
+          "corpus": "_7m_10m",
+          "duration": 1.440562,
+          "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/3046_M_owh.wav",
+          "reference_labels": [
+            "sleepy"
+          ],
+          "reference_sources": [
+            "dbl_tier2"
+          ],
+          "similarity": 0.780361
+        },
+        {
+          "file": "GIVE_FRA_0-3_Neutral_V1.wav",
+          "segment_index": 0,
+          "valence": "Neutral",
+          "type": "vls",
+          "speaker": "AD",
+          "age_range": "0-3",
+          "corpus": "EVOC",
+          "duration": 0.967823,
+          "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/eh/2546_F_eh.wav",
+          "reference_labels": [
+            "burp"
+          ],
+          "reference_sources": [
+            "dbl_tier2"
+          ],
+          "similarity": 0.780348
+        },
+        {
+          "file": "GIVE_FRA_9-12_Neutral_V3.wav",
+          "segment_index": 0,
+          "valence": "Neutral",
+          "type": "vls",
+          "speaker": "AT2306",
+          "age_range": "9-12",
+          "corpus": "IreneLorenzini_7m_10m",
+          "duration": 1.069909,
+          "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/neh/4055_M_neh.wav",
+          "reference_labels": [
+            "hungry"
+          ],
+          "reference_sources": [
+            "dbl_tier2"
+          ],
+          "similarity": 0.771241
+        },
+        {
+          "file": "GIVE_FRA_9-12_Negative_V2.wav",
+          "segment_index": 0,
+          "valence": "Negative",
+          "type": "cry",
+          "speaker": "AR0605",
+          "age_range": "9-12",
+          "corpus": "IreneLorenzini_7m_10m",
+          "duration": 1.448345,
+          "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/2716_M_owh.wav",
+          "reference_labels": [
+            "sleepy"
+          ],
+          "reference_sources": [
+            "dbl_tier2"
+          ],
+          "similarity": 0.758536
+        },
+        {
+          "file": "GIVE_FRA_6-9_Positive_V1.wav",
+          "segment_index": 0,
+          "valence": "Positive",
+          "type": "squeal",
+          "speaker": "AR",
+          "age_range": "6-9",
+          "corpus": "_7m_10m",
+          "duration": 1.308437,
+          "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/4178_M_owh.wav",
+          "reference_labels": [
+            "sleepy"
+          ],
+          "reference_sources": [
+            "dbl_tier2"
+          ],
+          "similarity": 0.757325
+        },
+        {
+          "file": "GIVE_FRA_3-6_Positive_V1.wav",
+          "segment_index": 0,
+          "valence": "Positive",
+          "type": "laugh",
+          "speaker": "UC",
+          "age_range": "3-6",
+          "corpus": "EVOC",
+          "duration": 0.877483,
+          "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/eh/2793_M_eh.wav",
+          "reference_labels": [
+            "burp"
+          ],
+          "reference_sources": [
+            "dbl_tier2"
+          ],
+          "similarity": 0.757088
+        },
+        {
+          "file": "GIVE_FRA_0-3_Negative_V1.wav",
+          "segment_index": 0,
+          "valence": "Negative",
+          "type": "cry",
+          "speaker": "AD",
+          "age_range": "0-3",
+          "corpus": "EVOC",
+          "duration": 1.423696,
+          "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/neh/1269_M_neh.wav",
+          "reference_labels": [
+            "hungry"
+          ],
+          "reference_sources": [
+            "dbl_tier2"
+          ],
+          "similarity": 0.756319
+        },
+        {
+          "file": "GIVE_FRA_9-12_Neutral_V1.wav",
+          "segment_index": 0,
+          "valence": "Neutral",
+          "type": "vls",
+          "speaker": "AT2306",
+          "age_range": "9-12",
+          "corpus": "IreneLorenzini_7m_10m",
+          "duration": 1.030045,
+          "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/heh/4247_M_heh.wav",
+          "reference_labels": [
+            "discomfort"
+          ],
+          "reference_sources": [
+            "dbl_tier2"
+          ],
+          "similarity": 0.754003
+        }
+      ],
+      "top_internal_matches": [
+        {
+          "left": "GIVE_FRA_0-3_Negative_V1.wav",
+          "right": "GIVE_FRA_0-3_Negative_V3.wav",
+          "similarity": 0.637846
+        },
+        {
+          "left": "GIVE_FRA_0-3_Neutral_V2.wav",
+          "right": "GIVE_FRA_0-3_Neutral_V3.wav",
+          "similarity": 0.631605
+        },
+        {
+          "left": "GIVE_FRA_3-6_Negative_V3.wav",
+          "right": "GIVE_FRA_3-6_Neutral_V1.wav",
+          "similarity": 0.602469
+        },
+        {
+          "left": "GIVE_FRA_0-3_Positive_V3.wav",
+          "right": "GIVE_FRA_3-6_Neutral_V1.wav",
+          "similarity": 0.585992
+        },
+        {
+          "left": "GIVE_FRA_3-6_Negative_V2.wav",
+          "right": "GIVE_FRA_0-3_Negative_V3.wav",
+          "similarity": 0.488895
+        },
+        {
+          "left": "GIVE_FRA_3-6_Negative_V1.wav",
+          "right": "GIVE_FRA_3-6_Negative_V2.wav",
+          "similarity": 0.480901
+        },
+        {
+          "left": "GIVE_FRA_6-9_Neutral_V3.wav",
+          "right": "GIVE_FRA_3-6_Neutral_V2.wav",
+          "similarity": 0.462172
+        },
+        {
+          "left": "GIVE_FRA_6-9_Positive_V3.wav",
+          "right": "GIVE_FRA_6-9_Positive_V1.wav",
+          "similarity": 0.42976
+        },
+        {
+          "left": "GIVE_FRA_0-3_Negative_V1.wav",
+          "right": "GIVE_FRA_0-3_Negative_V2.wav",
+          "similarity": 0.423333
+        },
+        {
+          "left": "GIVE_FRA_0-3_Positive_V1.wav",
+          "right": "GIVE_FRA_3-6_Neutral_V1.wav",
+          "similarity": 0.411846
+        }
+      ]
+    },
+    "sample_hashes": [
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_0-3_Positive_V2.wav",
+        "sha256": "3f0ac8a75b99990c68a2e53a0d120398cf78fc1b145c82baa2925abcd2722f0e",
+        "pcm_sha256": "483b2207b5499451fd0fb49d42a90b171192a6fc7b0c9c9489235c586112fc8e"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_3-6_Negative_V1.wav",
+        "sha256": "2787454fd92e14ebe0ba8178a449788f27be661b571b74511657d5770737b76c",
+        "pcm_sha256": "0f6b8917b00401e8c370dba2863a82c2e1013d8c94156382ea5f24501fd34f4a"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_3-6_Negative_V3.wav",
+        "sha256": "3ba4197e04224a4ee5031e28f2ca44e3bd9ad044f570920b60662e44621fe9b6",
+        "pcm_sha256": "9d74e9fe256699d34f487e1e0e6f46372869d44c0a18b9ce540915c22a33df35"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_6-9_Positive_V2.wav",
+        "sha256": "8e044ad72d2feb5031800674739a9339c1aaa7087af6263d80dcdf20b0ced389",
+        "pcm_sha256": "5b0dbd939b29e6c2c9723f2b5fc7ca26b925d38cdd662e7cac8ee07b382c8263"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_0-3_Positive_V1.wav",
+        "sha256": "f4bab95e65d5f268706c4d26ea08200686fdbe969a5bd115833ae63c118cfc98",
+        "pcm_sha256": "9e8d005e09a9c9cd797e87a65dbdabcf3a1afac5b13c82de3172aa1ee4c8eac7"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_0-3_Positive_V3.wav",
+        "sha256": "2ea0c88ba205b5ec191235922ab147ff9a49d57b86eaba2991ac8cc6398ac71d",
+        "pcm_sha256": "76be5e5fca27abed4500a5e3fdeb11c8b163a6e1cd9b49bcf042ac0f67f087f4"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_3-6_Negative_V2.wav",
+        "sha256": "bdac032090f346d37d1fe9c6ddc51f9a20bd01f1871b7271dfd42495a75b4b9f",
+        "pcm_sha256": "f16a6bce2402ef7a21f274c09f7d33a3ca9a4dfe5bf4a9cc1a185b38ca17f220"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_3-6_Neutral_V3.wav",
+        "sha256": "ebbb11dd1556880c8e6c50a074bee73e4d5c2b2c1d67f12f9ee58d9ee4429f03",
+        "pcm_sha256": "694dbafc63260a6868578453fd302c12069857c201e804bb236c5d7ddfb5e886"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_3-6_Positive_V3.wav",
+        "sha256": "e5ec8e87e2865674b378c02fde27125ae975a0d4d7adf044493eef9637b049e0",
+        "pcm_sha256": "c2678eff0e674e5b36885d6eb68ab20baaecd17142c64bafc7e867572941f709"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_9-12_Negative_V1.wav",
+        "sha256": "f5e643689d19af6913872ecc9c281b0e22c915bdd9515eb6530036eeff4ca500",
+        "pcm_sha256": "b31036dd76953bfab2ab4791995747c8a2cf0d839a7f8cfe96fddb0033ad0a64"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_3-6_Positive_V2.wav",
+        "sha256": "e890a1ee116a7874027b82aa286729560a1c1430803ce1a2ae648c66fdb40cc4",
+        "pcm_sha256": "2ccb1e67527dbea18c7603fd132897b17f714e0270e9382e81f285e1f52af183"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_9-12_Neutral_V3.wav",
+        "sha256": "54eed600448951f56978b93daab041462ddc34970ccf7468b71af0629bf047e4",
+        "pcm_sha256": "b6273c897e70649b25e57d76779f7e2f8f6bfa58b71c533ff1380ced7f385966"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_6-9_Negative_V1.wav",
+        "sha256": "c742ecfaf7426700314d07383fffcb64e65932d00b2d3035fed3e3a217e374c9",
+        "pcm_sha256": "b639948e6cb33561a23a1b1c8083d1af17795461cf71481c2a56f5068d4f4145"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_9-12_Neutral_V1.wav",
+        "sha256": "82fcdb1f0010a99786c01ef651343142bc9df941b2631ab5c7b6e268ae99bd8b",
+        "pcm_sha256": "a11b83b8812aa6998e7677ccfea05d5a01aa52ecc2dd926920ee8a977fe65e33"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_6-9_Positive_V3.wav",
+        "sha256": "bc0c0ac179ca499f1690fc17363cdce3ca219d07d171510a39d4923082f0132e",
+        "pcm_sha256": "054bc9d1b5744d3e26e0cf9f5aa75d9f909997d740b3b4a99c3b869cd0bbe438"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_9-12_Positive_V1.wav",
+        "sha256": "764a2be36524c72a8f9e781bed44097bbff4700a2b8b95106f56f98f080ba1c7",
+        "pcm_sha256": "4de6d16d16855f294040fea9fb9d678e1306be090f85f8f69b86868e287342fe"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_6-9_Neutral_V2.wav",
+        "sha256": "bf2eb1448715f2745f9bc9e3a31661a975bf3f43346f16d44f395b2e68a9f137",
+        "pcm_sha256": "30dd53eea7cfcb33923032fac2b7d1566acc696d853621d2fb21ec40569eac7a"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_9-12_Positive_V3.wav",
+        "sha256": "4247c25826943704f084d9b0b333f04053ca7f119bb0aef372aa1343f30139fb",
+        "pcm_sha256": "bec8a28adc74204332b176cabba18728fdf4bcb06c5b30880657c28111d23254"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_6-9_Neutral_V3.wav",
+        "sha256": "e2bcd59b94ec489cbc78cc3847e3bfa8e519e536b663aedc6081760f6ec34acd",
+        "pcm_sha256": "ece8c604e76eed2837a6abb44c114ce8ffabf1063e513e4e539ec30fadea545b"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_3-6_Neutral_V1.wav",
+        "sha256": "378e10fd19ac14b33b8ab88af9befe0be62e8a7e8894db3dd853d3b68a7cad1b",
+        "pcm_sha256": "a767a2f2605de25594e618e74afe8818c36622c43ee72c6bde58133bd5e59c0e"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_3-6_Positive_V1.wav",
+        "sha256": "3f3cc1e36bc03123b20c3d2f77e186b0a43f83fb927a1fe606e5bbf68f1034aa",
+        "pcm_sha256": "f4df0b635ac072dd2525484aca7a3361d2b57a799af955feb7d40866ae2d21e6"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_9-12_Negative_V3.wav",
+        "sha256": "a94d6a2c65fa46e3d5eed55afec1a2b0ba425b3fee02519dd448ed7d8d13f70d",
+        "pcm_sha256": "13609b245a1bb4a09d1c62ad3116b1de3807e2615fb2116fcdb3616e84ff7678"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_9-12_Negative_V2.wav",
+        "sha256": "29b021f32761df712c468d9a3873aaf1bb29db669fa10108a0847cccfb95a71e",
+        "pcm_sha256": "4b0cf6a3d1371bc9634e03fa6bdcdf98e4b9013f744e4f7212fc2648e68b3c8d"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_6-9_Negative_V2.wav",
+        "sha256": "3137d70fabfae4df7eb0a168dac279493bac3a24fb8c17c7a5c59c741ec7e839",
+        "pcm_sha256": "eb323cb6272da50c7eb2df34111159b635aa82b15a088d8f968e903b9f1571e8"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_6-9_Negative_V3.wav",
+        "sha256": "482ec390452f0c4c33fb57de461e5487b1e942c069fec08c032be92a19f4856f",
+        "pcm_sha256": "437786738978b6e608ea292dc072f78e9f284677496e37a33d02d0f086edabe4"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_0-3_Negative_V1.wav",
+        "sha256": "ddeded7f0d305278b2b02b97aa2ccd3393f73a046f52a8ea769865dee13a5526",
+        "pcm_sha256": "2ff05dc983c77b78b592008be796e9ba839aaa962b6d13ba05f6aca33ad18513"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_3-6_Neutral_V2.wav",
+        "sha256": "4ae30dd6a84c4d192b37c393fa926347058efb3904dce4117d34e57360a6b127",
+        "pcm_sha256": "875efd91187d90270ed152c348fdd5529edd94122d96734a077e4f4cc4cd516e"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_6-9_Neutral_V1.wav",
+        "sha256": "a240c4c54b5278cc891dc9cf53181d3d87e14678b202b8aa4270ad0ea1c08d5e",
+        "pcm_sha256": "6c0c4353f55df1fd95e869e864cc4970f39ad65900c0642f28ab388b0360a6e0"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_6-9_Positive_V1.wav",
+        "sha256": "583ac7e66bfa45ebc2e2fa02703b584105121ea5ae819ba9805c99e43318d9b4",
+        "pcm_sha256": "909f2428b0c9bd44194957a6edc5bf3d0bce2050e9ce2bb25287beecf6d8678e"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_0-3_Neutral_V2.wav",
+        "sha256": "8b838e7fae3bcbb83950a6bfcbad49371642b3f7a03f7de54d103cd628cde167",
+        "pcm_sha256": "89dad267621090b318a05d15ba2349a83c22e7da4c38f688fdd9c4f4d497b890"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_0-3_Negative_V3.wav",
+        "sha256": "a8820522671f9ebcd25e4df9c8a01177cd6cbfc66931141d2c42eececc0cfea8",
+        "pcm_sha256": "0fe6b7054e8ff326c1f7c5394c924665054dcf2bb00b295aa7906884315410ce"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_0-3_Negative_V2.wav",
+        "sha256": "555366aa452c4a9638677eaa7af36ccc17619b2abae3be54cb9ca53eff3e6576",
+        "pcm_sha256": "14abd055a146e875ccc9ec4302658d18ba74b31ca0fb4e8f37629902cac7b670"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_0-3_Neutral_V1.wav",
+        "sha256": "bbd40eb20bdcf7417cf3161ba8345ce938fc20c2d7966b66bb640e4e41ccc0a6",
+        "pcm_sha256": "2e46c2946f74e080c18fb14c046dee54060ccb79c2c683e8c976669d130ded1b"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_0-3_Neutral_V3.wav",
+        "sha256": "afd93f11e772e140d38a48709ef9cfb0d222048b258e1011684bc685f647942f",
+        "pcm_sha256": "648670e6292eb8603e6a301845185c00f3fa3c756186795f8d3741c4f53eee72"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_9-12_Neutral_V2.wav",
+        "sha256": "127533bce0db85914fafa5b29ee474a0cf2fcb8a50576a94ce322ec53f544d17",
+        "pcm_sha256": "352ed0e2a87c74520917f6eb519a5f421d1fa5775428d1e4fe12a6a90e7c1298"
+      },
+      {
+        "path": "/Users/mubao/cry-data/audit/give/examples/GIVE_FRA_9-12_Positive_V2.wav",
+        "sha256": "9cca9aebed4028c492c5a25b1ac991da0c754287f8633be84e37198b9ccaaeed",
+        "pcm_sha256": "eb6a9dc38d7943f16fe18f1483b80742701a9293986bdc1ad572dd106d80c876"
+      }
+    ],
+    "source": {
+      "name": "GIVE database public examples",
+      "osf": "https://osf.io/nd894",
+      "doi": "https://doi.org/10.1111/desc.70304",
+      "sample_folder": "https://api.osf.io/v2/nodes/nd894/files/osfstorage/69c3bb04444774c4ab1d2528/",
+      "license": "No raw-audio license is stated on the OSF project. The article is CC BY, but the full database is academic-access by request from CISA.",
+      "label_semantics": "Positive, Neutral, or Negative valence from perceptual validation. The metadata also carries a six-way source Type, but neither field is an event-level cry-cause or clinical pain diagnosis.",
+      "grouping": "The validated core set has 120 vocalizations from 30 infants; the public folder contains 36 stratified examples from 16 speaker codes."
+    },
+    "decision": {
+      "cause_training_candidate": false,
+      "pain_training_candidate": false,
+      "independent_noncause_candidate": false,
+      "reason": "No event-level cause/pain labels or clear audio reuse license, and the public subset is too small for model fitting. The metadata/paper type conflict also prevents treating it as a clean non-cry gate set."
+    }
+  },
+  "source_candidates": [
+    {
+      "id": "enes_babycries",
+      "name": "ENESBabyCries",
+      "url": "https://doi.org/10.17605/OSF.IO/RU7NA",
+      "labels": "Parent and stopping-action causes; the primary everyday set has loneliness, hunger, and discomfort",
+      "groups": "44,605 cry events from 24 infants and 674 sessions; primary three-cause set has 39,201 events in 612 sessions",
+      "license": "OSF node license not declared; article CC BY 4.0 does not automatically license raw audio for redistribution",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "New strongest independent three-cause validation candidate. A dedicated offline audit checks the audio hashes, duplicate structure, training overlap, and frozen-model metrics."
+    },
+    {
+      "id": "babblecor",
+      "name": "BabbleCor",
+      "url": "https://doi.org/10.17605/osf.io/rz4tx",
+      "labels": "Canonical, non-canonical, junk, crying, and laughing vocalization categories; no cry cause or clinical-pain label",
+      "groups": "65,091 annotations for 14,982 clips, with 52 child/session identifiers and 48 distinct child IDs",
+      "license": "Public project currently exposes annotation CSVs, processing scripts, and rater survey data; no raw-audio license is stated",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Not auditable as independent audio evidence. The original data endpoint currently returns 401, while the public project contains metadata and labels but no source recordings. Its 8,106 disputed clips make the annotation distribution useful for protocol design, but no waveform, source hash, or frozen-model result can be produced from the public package alone."
+    },
+    {
+      "id": "speech_maturity",
+      "name": "SpeechMaturity",
+      "url": "https://osf.io/tf3hq",
+      "labels": "Canonical, non-canonical, junk, crying, and laughing vocalization categories; no cry cause or clinical-pain label",
+      "groups": "Full release describes more than 1 million annotations and roughly 250,000 clips from over 400 children; the 2025 analysis uses 242,004 annotations for 64,636 balanced clips from 222 children and exposes a child_ID field",
+      "license": "OSF README and annotation schema are public; audio is held in private submodules that currently return 401, and no raw-audio license is stated",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Strong pending independent sound-type pressure-set lead, but not yet auditable. Its child-disjunct protocol is appropriate for grouped evaluation, while the unpublished audio and possible child overlap with BabbleCor prevent a claim of source independence. Any future audit must access lawfully obtainable audio and exclude overlapping child IDs before computing hashes or frozen-model metrics."
+    },
+    {
+      "id": "cryceleb",
+      "name": "Ubenwa CryCeleb",
+      "url": "https://huggingface.co/datasets/Ubenwa/CryCeleb2023",
+      "labels": "Manually segmented newborn cries for speaker verification; baby identity is available, but no cry cause or clinical-pain outcome",
+      "groups": "More than six hours from 786 newborns; metadata schema includes baby_id, period, chronological_index, file_name, and train/validation/test split",
+      "license": "Code repository is Apache-2.0, but that does not establish a license for the gated audio; dataset access requires a Hugging Face login",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": true,
+      "decision": "Strong speaker-grouped cry-domain stress candidate, but not yet auditable for cause or pain. Audio is gated and its reuse license was not verified. It is also an Ubenwa dataset, so child overlap with the separately described Ubenwa trigger cohort must be ruled out before claiming source independence."
+    },
+    {
+      "id": "osf_melodic_interval_stimuli",
+      "name": "OSF melodic-interval infant cry and babble examples",
+      "url": "https://osf.io/vfzh9/",
+      "labels": "Five Freesound clips titled as crying and five titled as babble or cooing; the associated study measures melodic interval structure",
+      "groups": "10 public WAV files, one source recording per file; no child or session identifier",
+      "license": "Mixed per-file Freesound licenses: six CC0, one CC BY 3.0, one CC BY 4.0, and two CC BY-NC 4.0; no separate OSF project license",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Offline audit verified 10 files and 350 two-second model segments. Internal and training exact byte/PCM overlap were zero, no segment reached 0.95 training similarity, and the highest training similarity was 0.841457. The balanced cry/babble sample is useful only for exploratory false-trigger stress because the labels are source titles, the recordings have no child key, and two files are non-commercial."
+    },
+    {
+      "id": "osf_feedback_learning_cries",
+      "name": "OSF feedback-learning infant cry clips",
+      "url": "https://osf.io/kqzcm/",
+      "labels": "Thirty files supplied as infant-cry stimuli for a feedback-learning study; no event-level cause or clinical label",
+      "groups": "30 public WAV files numbered 01-30; no child, session, recording source, or upstream file identifier",
+      "license": "No project-level or per-file raw-audio license stated",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Offline audit verified 30 files and found zero internal byte/PCM duplicates and zero exact training overlap. The highest training feature similarity was 0.841457 across the combined 40-file OSF audit. It remains exploratory only: the package has no child grouping, no non-cry controls, no causes, and no reusable audio license."
+    },
+    {
+      "id": "give_public_examples",
+      "name": "GIVE infant emotion vocalization examples",
+      "url": "https://osf.io/nd894/",
+      "labels": "Positive, Neutral, or Negative audio-context valence plus babble, cry, growl, laugh, squeal, or vocalization type; no cry cause or clinical-pain outcome",
+      "groups": "36 public examples from 16 speaker IDs and 26 source recordings; the validated metadata describes 120 core items from 30 speakers, and the complete database requires a CISA academic request",
+      "license": "No OSF project-level raw-audio reuse license is declared; the article's CC BY 4.0 license does not by itself license audio",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": true,
+      "decision": "Exploratory speaker-aware vocal-type pressure set only. The 36 selected examples have zero exact training overlap and no training feature match at 0.95 or above; the highest training similarity is 0.801835. The frozen primary/secondary gate accepts 10/11 cry files but also 13/25 non-cry vocalizations, including all four squeals. The public examples are not a population sample, the valence labels are context-derived rather than cry causes, and audio reuse terms remain unresolved. They cannot support formal cause, pain, or non-cry evaluation."
+    },
+    {
+      "id": "cried_challenge",
+      "name": "CRIED infant vocalization challenge corpus",
+      "url": "https://doi.org/10.21437/Interspeech.2018-51",
+      "labels": "Neutral/positive mood vocalization, fussing, and crying; no cry cause or clinical-pain outcome",
+      "groups": "5,587 vocalizations from 20 healthy infants recorded at seven bi-weekly sessions from 4 to 16 weeks; official leave-one-subject-out training and subject-independent test split",
+      "license": "Challenge participants received an End User License Agreement. The official ComParE data page states that use outside the challenge must be negotiated with the data owner; no public raw-audio download or reuse grant is exposed.",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": true,
+      "decision": "Strong closed lead for cry/fuss/non-positive-vocalization pressure testing and speaker/session generalization. The audio cannot be audited from a public artifact under the current access terms. It has no cry-cause or clinical-pain label, so even lawful access would support only a vocalization-state stress set."
+    },
+    {
+      "id": "splan_hospital",
+      "name": "SPLAN hospital infant cry database",
+      "url": "https://doi.org/10.1109/SPed.2015.7343077",
+      "labels": "Hungry, pain, colic, and eructation; a hospital-collected everyday-cause and pain classification set",
+      "groups": "13,373 recordings reported from Sf. Pantelimon Hospital, Romania, for infants aged 0-3 months; no public file manifest or verified infant/session key was located",
+      "license": "No public raw-audio download, reuse grant, or repository DOI was located for the database",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Strong closed three-cause plus pain-validation lead: the 2026 survey reports 5,536 hungry, 4,404 pain, 505 eructation, and 225 colic recordings. It is not auditable until a lawfully obtained local package exposes source hashing, infant/session grouping, and reuse terms."
+    },
+    {
+      "id": "osf_father_anger_stimuli",
+      "name": "OSF father-anger cry and babble stimuli",
+      "url": "https://osf.io/x24az/",
+      "labels": "One cry-condition and one babble-condition audio file sourced from Barr et al. (2014); no event-level cause or pain label",
+      "groups": "Two long composite WAV stimuli; no child, session, or source-recording manifest",
+      "license": "No OSF project-level raw-audio license stated",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Useful as a false-trigger lead because both cry and babble conditions are downloadable, but not audited or promoted: the two files are long composites with no child or upstream source mapping, and the OSF project states no raw-audio reuse license."
+    },
+    {
+      "id": "debarbaro_fuss_cry",
+      "name": "deBarbaroFussCry naturalistic distress corpus",
+      "url": "https://doi.org/10.21415/e2cw-me19",
+      "labels": "Binary cry/no-cry in the 44,129-clip predecessor and cry/fuss/non-distress in the newer daylong corpus",
+      "groups": "21 participants; 44,129 five-second binary clips and 174 recordings with the newer ternary annotations",
+      "license": "TalkBank membership, citation, deletion, and publication notification conditions apply",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": true,
+      "decision": "Strong new independent fuss/cry/non-distress candidate for testing false-trigger behavior and graded distress. The predecessor also provides 44,129 binary five-second clips. Neither has cry-cause labels, and downloading requires the site's authenticated member flow and data-use conditions. The related HomeBank DOIs are the 2021 cry corpus `10.21415/y4j3-qg85` and the 2026 fuss/cry corpus `10.21415/e2cw-me19`; they are not an additional independent source."
+    },
+    {
+      "id": "notunkuribd",
+      "name": "NotunKuriBD",
+      "url": "https://doi.org/10.7910/DVN/A24KZU",
+      "labels": "Binary uploader-provided birth asphyxia positive/negative",
+      "groups": "28,104 WAV files in 18 folds; no infant, session, or upstream source key",
+      "license": "CC0 distribution metadata; upstream rights are not documented for every constituent recording",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Rejected. A full offline audit found 763 exact byte/PCM files already represented in training, including all 457 Donate-a-Cry-pattern filenames and 306 other files. V1 is content-contained in the full archive, and mixed filename families show that this is a repackage. Asphyxia negative is an undefined mixture rather than a validated non-cry set."
+    },
+    {
+      "id": "baidu_hf_baby_cry",
+      "name": "Baidu baby-cry Hugging Face repackage",
+      "url": "https://huggingface.co/datasets/p-j-r-1-2-3/Baby-Cry-Classification-Baidu",
+      "labels": "Folder labels for awake, diaper, hug, hungry, sleepy, and uncomfortable; the 228 test files are unlabeled",
+      "groups": "1,146 WAV files; no infant, session, source-recording, device, or upstream URL field",
+      "license": "Apache-2.0 uploader card; upstream audio rights and provenance are unspecified",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Rejected for independent evaluation and training. A full offline audit found 468 exact byte-and-PCM training overlaps among 918 labeled files, covering all 160 hungry, all 160 uncomfortable, and all 144 sleepy files. Four unlabeled test files also match training. The archive has no grouping key or documented event protocol, and twelve files use an implausible 1.6 kHz sample rate."
+    },
+    {
+      "id": "autism_cry_2020",
+      "name": "Early autism screening infant cry corpus",
+      "url": "https://doi.org/10.7910/DVN/LSTBQW",
+      "labels": "Clinician-confirmed ASD versus typically developing; no cry-cause or pain-event labels",
+      "groups": "62 children aged 18-53 months, 31 ASD and 31 TD, with originally reported subject-level train/test splits",
+      "license": "CC0 1.0",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": true,
+      "decision": "Accepted only as an independent subject-grouped domain stress set. The archive has 62 children and 550 files with zero exact training overlap; all 15 exact internal duplicate groups stay within one subject. It has no cause, non-cry, or pain-event labels, and its 18-53 month age range is far above the newborn target, so it cannot measure cause or clinical-pain accuracy."
+    },
+    {
+      "id": "warlaumont_home_vocalizations",
+      "name": "Warlaumont home vocalization public slice",
+      "url": "https://doi.org/10.6084/m9.figshare.6108392",
+      "labels": "Event-level canonical, non-canonical non-reflexive, reflexive, and vegetative infant vocalizations plus adult utterance direction; no cry cause or clinical-pain label",
+      "groups": "10 detached five-minute sections from 4 anonymized children; 476 infant and 783 adult annotated events",
+      "license": "CC BY 4.0",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": true,
+      "decision": "Accepted only as an independent subject-grouped domain stress set. The verified archive has zero exact training overlap and no candidate segment reaches 0.95 feature similarity to training. It labels vocalization classes, not cry events or causes; 16 malformed ELAN ranges are excluded from duration summaries."
+    },
+    {
+      "id": "bouchet_dryad",
+      "name": "Bouchet et al. newborn cry recognition",
+      "url": "https://doi.org/10.5061/dryad.83bk3j9n2",
+      "labels": "Participant responses about own, assigned, or stranger baby; not event-level cry-cause labels",
+      "groups": "Three experiments with participant and baby IDs",
+      "license": "CC0 1.0",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Rejected for audio work. The 182 KB Dryad package contains only three Excel response files and no recordings or source-to-file audio manifest."
+    },
+    {
+      "id": "nonlinear_acoustic_2025",
+      "name": "Nonlinear acoustic baby-cry thermal-response stimuli",
+      "url": "https://doi.org/10.5281/zenodo.15340602",
+      "labels": "Adult facial thermal response to cry acoustic properties",
+      "groups": "23 cry sequences and 41 adult participants; source is stated as the ENES recording database",
+      "license": "CC BY 4.0",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Not independent. The raw stimuli are derived from the ENES recording database, duplicate the same research source, and have no new event-level cause label."
+    },
+    {
+      "id": "ifpalvd",
+      "name": "IFPaLVD infant pain vocalization data",
+      "url": "https://doi.org/10.6084/m9.figshare.21422054",
+      "labels": "Clinical pre/post-procedure pain and cry labels",
+      "groups": "21 pain-and-cry recordings with audio in the archive",
+      "license": "raw-audio reuse rights unresolved",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Not independent: the current training cache already contains all 21 pain-and-cry recordings as 189 labeled segments. Keep it in grouped source-held-out training experiments only."
+    },
+    {
+      "id": "infantcry_dbl",
+      "name": "InfantCry-DBL",
+      "url": "https://doi.org/10.17632/x493z8nmwc.2",
+      "labels": "Dunstan Baby Language `eairh`, `eh`, `heh`, `neh`, and `owh` categories",
+      "groups": "1,551 WAV clips: 337 canonical instructional clips and 1,214 in-the-wild clips; no published infant identity",
+      "license": "CC BY 4.0",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Not independent. The current training cache already uses this exact corpus under sources `dbl` and `dbl_tier2`: 337 Tier-1 recordings (482 segments) and 1,002 Tier-2 recordings (1,235 segments). The five Dunstan categories are parent/annotator state descriptions rather than validated clinical outcomes, and the public manifest does not expose an infant ID."
+    },
+    {
+      "id": "usf_mnpad_i",
+      "name": "USF-MNPAD-I neonatal procedural/postoperative pain dataset",
+      "url": "https://doi.org/10.1016/j.dib.2021.106796",
+      "labels": "NIPS and N-PASS clinical pain scores",
+      "groups": "58 neonates; behavioral/video-audio subset covers 45",
+      "license": "signed research agreement; no public redistribution",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Strongest clinical lead. Eligible only if the user already has a legally obtained local copy under the data agreement."
+    },
+    {
+      "id": "ubenwa",
+      "name": "Ubenwa five-hospital newborn cry cohort",
+      "url": "https://doi.org/10.1109/icasspw59220.2023.10193421",
+      "labels": "Staff-assigned pain, hunger, and discomfort triggers in a cause subset; neurological outcomes in a separate subset",
+      "groups": "4,312 recordings from 2,631 patients; cause subset reports 267 discomfort, 200 hunger, and 682 pain recordings",
+      "license": "labeled set used under license and not publicly available",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Excellent future external-validation cohort, but no public download or reuse grant. Do not request access without explicit user authorization."
+    },
+    {
+      "id": "babycry_ujm_axa",
+      "name": "BABYCRY-UJM-AXA",
+      "url": "https://doi.org/10.5281/zenodo.19205929",
+      "labels": "Automatically detected cry sequences plus anthropometric, pregnancy, and delivery metadata",
+      "groups": "107,312 cry sequences from 1,000 newborns with baby IDs",
+      "license": "CC BY 4.0",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": true,
+      "decision": "Independent grouped cry-domain stress candidate for adaptive pretraining or robustness tests. It has no pain-event or cry-cause labels. A remote content audit found 260 exact CRC duplicate groups: 151 same-baby pairs separated by exactly 151 sequence numbers and 109 cross-baby pairs. It had zero exact filename overlap with the current training cache."
+    },
+    {
+      "id": "lindova_dryad",
+      "name": "Lindova et al. infant eliciting-situation recordings",
+      "url": "https://doi.org/10.5061/dryad.qc431",
+      "labels": "Pain, isolation, demand for food, play, reunion, and after feeding",
+      "groups": "19 infants aged 5-10 months",
+      "license": "CC0 metadata archive",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "The Dryad archive contains only two Excel metadata/rating files and no recordings, so it cannot enter audio training or evaluation."
+    },
+    {
+      "id": "chatterbaby",
+      "name": "ChatterBaby pain/hunger/fussy corpus",
+      "url": "https://doi.org/10.1038/s41390-019-0592-4",
+      "labels": "Pain, hunger, and fussy states; parent-reported colic",
+      "groups": "691 infants in the primary pain/hunger/fussy cohort",
+      "license": "no public dataset artifact or reuse grant located",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "App-collected recordings are described in the paper but no public audio package, source-to-file manifest, or license was found."
+    },
+    {
+      "id": "owlgebra_babycry",
+      "name": "owlgebra-ai/babycry",
+      "url": "https://huggingface.co/datasets/owlgebra-ai/babycry",
+      "labels": "Positive versus distress valence",
+      "groups": "Per-clip Donate-a-Cry speaker IDs; ReCANVo speakers are ages 6-23 rather than infants",
+      "license": "dataset card license; source corpus terms still apply",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Merges ReCANVo, existing Donate-a-Cry, and ESC-50. It has no cry-cause labels, includes non-infant speakers, and its Donate-a-Cry IDs do not establish true infant grouping."
+    },
+    {
+      "id": "axondata_infant_cry",
+      "name": "AxonData infant cry detection dataset",
+      "url": "https://huggingface.co/datasets/AxonData/infant-cry-detection-dataset",
+      "labels": "Cry versus non-cry detection",
+      "groups": "No verified infant/session mapping in the public sample",
+      "license": "CC BY public sample; paid full version",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "The public sample supports cry detection only. It has no cause labels or visible infant grouping, so it cannot support an independent cause or pain evaluation."
+    },
+    {
+      "id": "kaggle_tinytalks",
+      "name": "Kaggle TinyTalks infant cry reasons",
+      "url": "https://www.kaggle.com/datasets/nimrahhhhhhhh/tinytalks-infant-cry-reasons-3-classes",
+      "labels": "Three advertised cry-reason classes",
+      "groups": "No reliable infant/session mapping",
+      "license": "Kaggle-derived dataset terms; upstream provenance mixed",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "The file listing contains existing donateacry__ recordings and train/test folders with likely leakage. It is not new independent data."
+    },
+    {
+      "id": "kaggle_karim_four_class",
+      "name": "Kaggle four-class infant cry dataset",
+      "url": "https://www.kaggle.com/datasets/karimeletriby/infant-cry-classification-4-classes",
+      "labels": "Four advertised cry/classification classes",
+      "groups": "No reliable infant/session mapping",
+      "license": "CC BY-NC-SA-like terms; upstream provenance mixed",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Derived from Donate-a-Cry and other Kaggle data. The noncommercial license and lack of reliable speaker grouping rule it out for this production research path."
+    },
+    {
+      "id": "kaggle_uac_butembo",
+      "name": "Kaggle UAC Butembo infant cry dataset",
+      "url": "https://www.kaggle.com/datasets/staniherstaniher/uac-butembo-infant-cry",
+      "labels": "Cry versus non-cry detection",
+      "groups": "No reliable independent infant/session mapping",
+      "license": "Kaggle-derived dataset terms; upstream provenance mixed",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Explicitly mixes Donate-a-Cry, ICSD, Sanmitha, and other Kaggle sources. It overlaps known training data and is detection-only."
+    },
+    {
+      "id": "listener_classification_stimuli",
+      "name": "Listener Classification Stimuli",
+      "url": "https://doi.org/10.6084/m9.figshare.7461989",
+      "labels": "Vocal type labels including vowel, growl, squeal, raspberry, whisper, laugh, and cry",
+      "groups": "10 infants aged 4-12 months",
+      "license": "CC BY 4.0",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": true,
+      "decision": "Potential independent non-cause or vocal-type stress set. The OpenAlex/OAI record exposes 237 WAV links even though the Figshare download endpoint returns WAF/403. Labels are vocal types and the file-to-infant grouping remains unclear, so deduplication cannot yet qualify it for evaluation."
+    },
+    {
+      "id": "dynamic_superb_parquet",
+      "name": "Hugging Face DynamicSuperb infant-cry parquet",
+      "url": "https://huggingface.co/datasets/DynamicSuperb/Infant_Crying_Classification_Dataset",
+      "labels": "Hungry, needs burping, belly pain, discomfort, tired, lonely, cold/hot, scared, and don't know",
+      "groups": "414 embedded CAF files; no infant, session, upstream-source, or clinical outcome field",
+      "license": "no license in the dataset card or mirror metadata",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Rejected as independent evidence. The current training cache already has 354 DynamicSuperb recordings with 2,079 segments under source `dynamic`. The parquet has exactly 354 labeled rows after removing 60 `don't know` rows. All 2,079 labeled segments reach >=0.999 feature similarity to those cached recordings, and 353 unique labeled files have exact decoded-PCM matches (one additional row is an internal duplicate)."
+    },
+    {
+      "id": "fusscry_github_sample",
+      "name": "Public fuss/cry event-label sample",
+      "url": "https://github.com/longhornyash/fusscry-sample-dataset",
+      "labels": "Event intervals for fuss, cry, scream, and laugh; the README describes a separate non-distress class",
+      "groups": "Label archive exposes nine participant directories; no age, recording protocol, upstream source, or license",
+      "license": "none stated",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Not auditable. The repository publishes small event-label CSVs, but its only linked sample-audio Drive file returns `the owner hasn't given you permission to download this file`. Raw audio rights, infant ages, and source provenance are also unstated."
+    },
+    {
+      "id": "ntu_neonate_three_cause",
+      "name": "NTU neonatal sleep/hunger/discomfort corpus",
+      "url": "https://doi.org/10.1155/2021/7517313",
+      "labels": "Sleepy, hunger, and discomfort cries; the paper describes the third group as pain-induced in the acquisition section",
+      "groups": "29 neonates aged 1-10 days and 1,002 cries from a National Taiwan University Hospital Yunlin Branch study",
+      "license": "no public audio artifact or reuse grant located",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "A meaningful independent cause-labelled clinical lead, but only the article and aggregate tables are public. No dataset DOI, download, infant-to-file manifest, or audio license was found, so it cannot be downloaded or audited."
+    },
+    {
+      "id": "brown_pain_poster",
+      "name": "Brown pain versus non-pain infant-cry poster",
+      "url": "https://doi.org/10.7301/Z0J67DWC",
+      "labels": "Poster reports pain-induced versus non-pain-induced cry work",
+      "groups": "No public recordings or file manifest",
+      "license": "poster record only",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Rejected for audio evaluation. The Brown repository item is a single PDF poster and exposes no audio datastream."
+    },
+    {
+      "id": "baby2020",
+      "name": "Baby2020 infant-cry database",
+      "url": "https://doi.org/10.1109/ICCCS52626.2021.9449246",
+      "labels": "Hungry, sleepy, and wakeup cries, with parent or clinical staff labels",
+      "groups": "5,540 clips from over 100 healthy infants aged 0-3 months; structured filenames retain infant and segment information",
+      "license": "no public audio artifact or reuse grant located",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "A strong independent everyday-cause lead, but the authors describe it as a developing private database. No public download, file manifest, or audio license was located. The later 2,190-clip 0-3 month subset is a source-selection question, not a new independent corpus."
+    },
+    {
+      "id": "baby_chillanto",
+      "name": "Baby Chillanto clinical cry database",
+      "url": "https://doi.org/10.1109/MICAI.2008.73",
+      "labels": "Medical-doctor labels for asphyxia, deafness, hunger, normal, and pain cries",
+      "groups": "2,267 one-second cries from newborn to nine-month-old infants in the published experimental subset",
+      "license": "access provided by the originating researchers",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "A clinically important pain-validation lead if a legally obtained local copy appears. Mirrors and pipeline repositories do not provide a public license or an infant/session manifest, so no download was attempted."
+    },
+    {
+      "id": "jbpe_512_repackage",
+      "name": "J-BPE 512-recording infant-cry benchmark",
+      "url": "https://doi.org/10.18287/JBPE26.12.030305",
+      "labels": "Hungry, needs burping, belly pain, discomfort, tired, lonely, cold/hot, and scared",
+      "groups": "512 recordings attributed to the Baby Cry Sense mirror; no infant, session, upstream-recording, or clinical field",
+      "license": "paper does not establish raw-audio reuse rights",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Rejected as independent evidence. Its eight labels and files trace to the already audited Kaggle `mennaahmed23/baby-cry-dataset` mirror, which is a repackage with no upstream grouping or clinical validation."
+    },
+    {
+      "id": "crystal_reanalysis",
+      "name": "CRYSTAL infant-grouped Donate-a-Cry reanalysis",
+      "url": "https://doi.org/10.5281/zenodo.24523535",
+      "labels": "Five parent-tagged Donate-a-Cry reasons with grouped folds, calibration, and abstention outputs",
+      "groups": "Existing Donate-a-Cry recordings grouped by its app-instance identifier; no new independent audio",
+      "license": "code, folds, and outputs CC BY 4.0; Donate-a-Cry source terms continue to apply",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Not a new data source. It is a useful grouped-evaluation reference on Donate-a-Cry, which already contributes 2,492 training segments under source `donate`. Its reported weak macro-F1 does not establish external performance for this system."
+    },
+    {
+      "id": "dryad_caregiver_infant",
+      "name": "Dryad caregiver-infant naturalistic recordings",
+      "url": "https://doi.org/10.5061/dryad.612jm6473",
+      "labels": "Event-level cry, laugh, squeal, growl, vowel, and syllable annotations plus caregiver vocal type; no cry-cause label",
+      "groups": "91 recruited infant-caregiver dyads, 74 with paired autonomic data; event and arousal tables only",
+      "license": "CC0 1.0",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Not auditable as an independent audio corpus. The verified CC0 package contains arousal, GPS, accelerometer, and vocal event tables but no microphone recordings. Its event timings could support future stress analysis only if raw audio is lawfully obtained separately."
+    },
+    {
+      "id": "pandia",
+      "name": "PANDIA public subset",
+      "url": "https://doi.org/10.5281/zenodo.19727881",
+      "labels": "Face-derived features and model split labels",
+      "groups": "No verified infant/session IDs in the public subset",
+      "license": "public record; does not supply raw audio",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "The public subset has 3,360 adult or synthetic/processed samples, no audio, and no usable event grouping."
+    },
+    {
+      "id": "icsd_mmsp",
+      "name": "ICSD / MMSP infant cry detection dataset",
+      "url": "https://huggingface.co/datasets/hoyyu1/infant-cry-detection",
+      "labels": "Cry versus non-cry detection",
+      "groups": "No reliable infant/session mapping",
+      "license": "mixed upstream sources; provenance unresolved",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Mixed CryCeleb, iFLYTEK, VoxCeleb, ESC-50, Cat Meowing, and DASEE sources; detection only and unusable for independent cause or pain labels."
+    },
+    {
+      "id": "siccd",
+      "name": "SICCD three-class infant-cry archive",
+      "url": "https://doi.org/10.5281/zenodo.24964265",
+      "labels": "Uploader-provided Need Attention, Physical Pains, and Scared",
+      "groups": "2,248 recordings with train/validation/test split but no infant, session, upstream-source, or source-hash field",
+      "license": "CC BY 4.0",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Rejected for independent evidence. There is no grouping key and no upstream mapping. Acoustic fingerprinting found 352 files at similarity >=0.95 against training and six at >=0.999."
+    },
+    {
+      "id": "fauchon",
+      "name": "Fauchon pain-expression stimuli",
+      "url": "https://doi.org/10.5281/zenodo.12517397",
+      "labels": "Adult-perceived pain expression, not clinical diagnosis",
+      "groups": "80 resynthesized stimuli from 40 infant-context groups",
+      "license": "public research package with reported reuse terms",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Keep as exploratory external evidence only. Resynthesized adult-rated cues do not equal event-level clinical pain."
+    },
+    {
+      "id": "web_typology",
+      "name": "Web-video cry typology corpus",
+      "url": "https://doi.org/10.18653/2026.wac-1.29",
+      "labels": "Vaccination, discomfort, fussiness, colic, hunger, birth, sleepiness, overstimulation, other pain",
+      "groups": "256 public web videos; 226 validated cases",
+      "license": "paper CC BY; source media not redistributed",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Public URLs do not establish reusable audio rights or stable source-to-file provenance."
+    }
+  ],
+  "conclusion": "ENESBabyCries is the strongest newly found independent three-cause validation source, subject to its raw-audio license. Its dedicated audit found zero exact overlap with training but also exposed a major generalization gap: candidate v2 scored 7.59%, the existing production SVC 25.57%, and the majority baseline 39.82%. IFPaLVD is not independent because it is already represented in the training cache. USF-MNPAD-I and the Ubenwa trigger subset remain stronger clinical validation leads but are access-controlled. deBarbaroFussCry is the strongest new independent fuss/cry/non-distress candidate for false-trigger testing, pending authenticated access. BABYCRY-UJM-AXA has substantial duplicate structure and is only a detection/domain-stress source. NotunKuriBD is rejected as a repackaged collection with 763 exact training overlaps, no infant/session grouping, and an undefined negative class. The Hugging Face Baidu repackage is also rejected: 468 of its 918 labeled files are exact training-cache copies, including all hungry, uncomfortable, and sleepy samples, and it has no infant/session key. The early-autism corpus is accepted only as a subject-grouped domain stress set: it has zero exact training overlap and its internal duplicates remain within subjects, but it has no cause or clinical-pain event labels. The public Warlaumont home-vocalization slice is accepted only as another subject-grouped non-cause stress set: its labels cover vocalization types and adult utterance direction, not cry cause or pain. Baby2020 and Baby Chillanto remain potentially useful cause and clinical-pain leads, but neither now exposes an auditable public audio package with grouping and reuse terms. The J-BPE benchmark is another repackage of a previously audited Kaggle mirror, while CRYSTAL adds grouped methods and outputs on the existing Donate-a-Cry source rather than new independent audio. InfantCry-DBL is also source-contained: the active cache already holds 1,339 recordings and 1,717 segments from its Tier-1 and Tier-2 directories. The public Dryad caregiver-infant package contains arousal, sensor, and vocal-event tables but no microphone recordings, so it cannot support audio evaluation by itself. BabbleCor currently exposes labels but no source audio, while SpeechMaturity is a larger child-disjunct sound-type lead whose audio submodules remain private and whose child overlap with BabbleCor may have to be excluded. A separate offline audit of two public OSF stimulus projects verified 40 WAV files with zero exact training overlap, but neither exposes child/session IDs or cause/pain labels and one project states no audio license. CryCeleb is another strong speaker-grouped stress lead, pending gated access, license verification, and an overlap check against the Ubenwa trigger cohort. GIVE adds the first newly found public infant set in this pass with speaker and source-recording IDs: 36 selected public examples have zero exact training overlap and no training feature match at 0.95 or above, but the frozen cry gate accepts 13/25 non-cry vocalizations, including all four squeals. That pressure result is exploratory because the examples are selected, the full audio remains gated, and reuse terms are unresolved. CRIED is now the strongest closed pressure-set lead for cry/fuss/non-positive vocalizations, with 20 infants and seven longitudinal sessions under leave-one-subject-out evaluation, while SPLAN is the strongest newly identified closed cause-and-pain lead at a reported 13,373 recordings. Neither currently exposes original audio under a public reuse grant, so neither can be treated as audited data.",
+  "elapsed_seconds": 3.3
+}

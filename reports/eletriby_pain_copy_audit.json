@@ -1,0 +1,30 @@
+{
+  "schema": "cry-agent-acoustic-copy-audit-v1",
+  "playback": "none",
+  "source": {
+    "dataset": "karimeletriby/infant-cry-classification-4-classes",
+    "class": "physical_pain",
+    "license": "CC-BY-NC-SA-4.0",
+    "clinical_label_confirmation": false
+  },
+  "candidate_recordings": 774,
+  "reference_recordings": 2993,
+  "fingerprint": "MFCC and log-mel mean/variance after VAD trimming",
+  "matches_at_threshold": {
+    "0.999": 12,
+    "0.995": 55,
+    "0.99": 86,
+    "0.98": 123,
+    "0.95": 254,
+    "0.90": 407
+  },
+  "highest_similarity": 0.9998,
+  "conflicting_example": {
+    "candidate": "5be4e4d390be.wav",
+    "candidate_label": "physical_pain",
+    "existing_file": "ae5a462b-5424-4b5b-82d5-07ccb61654ab-1431155960186-1.7-f-48-hu.wav",
+    "existing_label": "hungry",
+    "similarity": 0.9998
+  },
+  "conclusion": "The source reuses existing recordings with conflicting inherited labels and is excluded as new pain data."
+}

@@ -1,0 +1,811 @@
+{
+  "schema": "cry-agent-public-cry-candidates-audit-v1",
+  "playback": "none",
+  "scope": "Metadata, byte hashes, decoded-PCM hashes, and acoustic fingerprints only. No output audio device was opened.",
+  "reference": {
+    "cache": "/Users/mubao/.cache/cry-agent/train8_peak_pain_v3_capped4.npz",
+    "segments": 9565,
+    "unique_recordings": 2993,
+    "valid_hash_recordings": 2993,
+    "valid_fingerprints": 2991
+  },
+  "candidates": {
+    "baidu_84370": {
+      "source": {
+        "name": "Baidu AI Studio Baby_Crying dataset 84370",
+        "url": "https://aistudio.baidu.com/datasetdetail/84370",
+        "archive": "/Users/mubao/cry-data/baidu_candidate/Baby Cry Classification.zip",
+        "archive_sha256": "eb189444b203afb2700b86e3d40e44e39e8fa8b1bf87d684245b3c6c543a6edc",
+        "archive_md5": "307608f983d26e668d1972aa66e15525",
+        "license": null,
+        "license_evidence": "No license file, README, source list, or grouping metadata was present in the downloaded archive; no explicit reuse license was found in the public page metadata inspected.",
+        "label_semantics": "Directory names on 918 train clips: awake, diaper, hug, hungry, sleepy, uncomfortable. The 228 test clips have no labels."
+      },
+      "inventory": {
+        "recordings": 1146,
+        "classes": {
+          "<unlabeled>": 228,
+          "awake": 160,
+          "diaper": 134,
+          "hug": 160,
+          "hungry": 160,
+          "sleepy": 144,
+          "uncomfortable": 160
+        },
+        "splits": {
+          "test": 228,
+          "train": 918
+        },
+        "parsed_filename_metadata": 0,
+        "app_instance_groups": 0,
+        "failed_hashes": 0,
+        "failed_fingerprints": 0
+      },
+      "grouping": {
+        "available_fields": [],
+        "notes": "No infant, app instance, recording session, source, or content key is supplied."
+      },
+      "duplicate_checks": {
+        "internal_byte_duplicate_groups": 18,
+        "internal_byte_duplicate_files": 36,
+        "internal_pcm_duplicate_groups": 18,
+        "internal_pcm_duplicate_files": 36,
+        "largest_byte_duplicate_group": 2,
+        "largest_pcm_duplicate_group": 2,
+        "exact_filename_matches_to_training_cache": 454,
+        "exact_training_cache_byte_hashes": 454,
+        "exact_training_cache_pcm_hashes": 454,
+        "candidate_files_at_fingerprint_threshold": {
+          "0.999": 468,
+          "0.995": 468,
+          "0.99": 469,
+          "0.98": 473,
+          "0.95": 493
+        },
+        "internal_files_at_fingerprint_threshold": {
+          "0.999": 36,
+          "0.995": 38,
+          "0.99": 46,
+          "0.98": 55,
+          "0.95": 95
+        },
+        "top_training_cache_matches": [
+          {
+            "candidate": "/Users/mubao/cry-data/baidu_candidate/extracted/train/sleepy/sleepy_92.wav",
+            "candidate_class": "sleepy",
+            "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/tired/sleepy_92.wav",
+            "reference_labels": [
+              "sleepy"
+            ],
+            "reference_sources": [
+              "ccbysa4_fiveclass"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/baidu_candidate/extracted/train/sleepy/sleepy_77.wav",
+            "candidate_class": "sleepy",
+            "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/tired/sleepy_77.wav",
+            "reference_labels": [
+              "sleepy"
+            ],
+            "reference_sources": [
+              "ccbysa4_fiveclass"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/baidu_candidate/extracted/train/hungry/hungry_82.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/hungry/hungry_82.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "ccbysa4_fiveclass"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_54.wav",
+            "candidate_class": "uncomfortable",
+            "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/discomfort/uncomfortable_36.wav",
+            "reference_labels": [
+              "discomfort"
+            ],
+            "reference_sources": [
+              "ccbysa4_fiveclass"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_36.wav",
+            "candidate_class": "uncomfortable",
+            "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/discomfort/uncomfortable_36.wav",
+            "reference_labels": [
+              "discomfort"
+            ],
+            "reference_sources": [
+              "ccbysa4_fiveclass"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/baidu_candidate/extracted/train/hungry/hungry_7.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/hungry/hungry_7.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "ccbysa4_fiveclass"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/baidu_candidate/extracted/train/hungry/hungry_133.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/hungry/hungry_133.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "ccbysa4_fiveclass"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/baidu_candidate/extracted/train/hungry/hungry_128.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/hungry/hungry_128.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "ccbysa4_fiveclass"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_38.wav",
+            "candidate_class": "uncomfortable",
+            "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/discomfort/uncomfortable_38.wav",
+            "reference_labels": [
+              "discomfort"
+            ],
+            "reference_sources": [
+              "ccbysa4_fiveclass"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/baidu_candidate/extracted/train/sleepy/sleepy_43.wav",
+            "candidate_class": "sleepy",
+            "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/tired/sleepy_43.wav",
+            "reference_labels": [
+              "sleepy"
+            ],
+            "reference_sources": [
+              "ccbysa4_fiveclass"
+            ],
+            "similarity": 1.0
+          }
+        ],
+        "top_internal_matches": [
+          {
+            "left": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_21.wav",
+            "left_class": "uncomfortable",
+            "right": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_56.wav",
+            "right_class": "uncomfortable",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_119.wav",
+            "left_class": "uncomfortable",
+            "right": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_134.wav",
+            "right_class": "uncomfortable",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_123.wav",
+            "left_class": "uncomfortable",
+            "right": "/Users/mubao/cry-data/baidu_candidate/extracted/test/test_106.wav",
+            "right_class": null,
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_94.wav",
+            "left_class": "uncomfortable",
+            "right": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_85.wav",
+            "right_class": "uncomfortable",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_55.wav",
+            "left_class": "uncomfortable",
+            "right": "/Users/mubao/cry-data/baidu_candidate/extracted/test/test_20.wav",
+            "right_class": null,
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_16.wav",
+            "left_class": "uncomfortable",
+            "right": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_152.wav",
+            "right_class": "uncomfortable",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_73.wav",
+            "left_class": "uncomfortable",
+            "right": "/Users/mubao/cry-data/baidu_candidate/extracted/test/test_81.wav",
+            "right_class": null,
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/baidu_candidate/extracted/test/test_93.wav",
+            "left_class": null,
+            "right": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_111.wav",
+            "right_class": "uncomfortable",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_116.wav",
+            "left_class": "uncomfortable",
+            "right": "/Users/mubao/cry-data/baidu_candidate/extracted/train/uncomfortable/uncomfortable_103.wav",
+            "right_class": "uncomfortable",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/baidu_candidate/extracted/train/sleepy/sleepy_82.wav",
+            "left_class": "sleepy",
+            "right": "/Users/mubao/cry-data/baidu_candidate/extracted/train/sleepy/sleepy_67.wav",
+            "right_class": "sleepy",
+            "similarity": 1.0
+          }
+        ]
+      },
+      "decision": {
+        "training_candidate": false,
+        "external_test_candidate": false,
+        "reason": "Reuse rights, upstream provenance, and infant/session groups are unverified. The unlabeled test split also cannot measure cause accuracy."
+      },
+      "limitations": [
+        "The archive has no metadata file, README, or license.",
+        "The test directory contains only generic test_N.wav names.",
+        "The training names are class_N.wav and carry no source or session key.",
+        "Public research reuse does not establish that redistribution rights were granted."
+      ]
+    },
+    "deepinfant": {
+      "source": {
+        "name": "DeepInfant public repository Data directory",
+        "url": "https://github.com/skytells-research/DeepInfant",
+        "commit": "7526568d4bfe21613d41218014c87d5714f9ebf2",
+        "license": "Apache-2.0",
+        "license_evidence": "The repository includes an Apache-2.0 LICENSE file. The README separately says V2 combines private and published datasets, so the repository license does not establish that every bundled recording is independent.",
+        "label_semantics": "Directory cause labels plus filename tags for app instance, timestamp, gender, age band, and reason. The labels are contributor supplied rather than clinical."
+      },
+      "inventory": {
+        "recordings": 1054,
+        "classes": {
+          "belly_pain": 32,
+          "burping": 26,
+          "cold_hot": 7,
+          "discomfort": 57,
+          "hungry": 764,
+          "lonely": 11,
+          "scared": 20,
+          "tired": 52,
+          "unknown": 85
+        },
+        "splits": {
+          "unspecified": 1054
+        },
+        "parsed_filename_metadata": 1030,
+        "app_instance_groups": 243,
+        "failed_hashes": 0,
+        "failed_fingerprints": 0
+      },
+      "grouping": {
+        "available_fields": [
+          "app_instance_uuid",
+          "timestamp",
+          "gender",
+          "age_code",
+          "reason_code"
+        ],
+        "notes": "An app-instance UUID can group repeated submissions, but it is not necessarily a unique infant ID."
+      },
+      "duplicate_checks": {
+        "internal_byte_duplicate_groups": 431,
+        "internal_byte_duplicate_files": 862,
+        "internal_pcm_duplicate_groups": 437,
+        "internal_pcm_duplicate_files": 874,
+        "largest_byte_duplicate_group": 2,
+        "largest_pcm_duplicate_group": 2,
+        "exact_filename_matches_to_training_cache": 945,
+        "exact_training_cache_byte_hashes": 487,
+        "exact_training_cache_pcm_hashes": 487,
+        "candidate_files_at_fingerprint_threshold": {
+          "0.999": 924,
+          "0.995": 928,
+          "0.99": 931,
+          "0.98": 938,
+          "0.95": 950
+        },
+        "internal_files_at_fingerprint_threshold": {
+          "0.999": 875,
+          "0.995": 876,
+          "0.99": 879,
+          "0.98": 883,
+          "0.95": 906
+        },
+        "top_training_cache_matches": [
+          {
+            "candidate": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/5afc6a14-a9d8-45f8-b31d-c79dd87cc8c6-1430757081034-1.7-m-48-hu.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/donate/hungry/5afc6a14-a9d8-45f8-b31d-c79dd87cc8c6-1430757081034-1.7-m-48-hu.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "donate"
+            ],
+            "similarity": 1.000001
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/hungry/5afc6a14-a9d8-45f8-b31d-c79dd87cc8c6-1430757081034-1.7-m-48-hu.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/donate/hungry/5afc6a14-a9d8-45f8-b31d-c79dd87cc8c6-1430757081034-1.7-m-48-hu.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "donate"
+            ],
+            "similarity": 1.000001
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/090C15A8-5406-4EA5-97A3-81F6527227C0-1430147582-1.0-m-72-hu.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/donate/hungry/090C15A8-5406-4EA5-97A3-81F6527227C0-1430147582-1.0-m-72-hu.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "donate"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/hungry/090C15A8-5406-4EA5-97A3-81F6527227C0-1430147582-1.0-m-72-hu.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/donate/hungry/090C15A8-5406-4EA5-97A3-81F6527227C0-1430147582-1.0-m-72-hu.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "donate"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/hungry/2602b7c2-e96d-42f6-9767-f1ae74925ef8-1431376228657-1.7-f-22-hu.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/donate/hungry/2602b7c2-e96d-42f6-9767-f1ae74925ef8-1431376228657-1.7-f-22-hu.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "donate"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/1f40790f-68f2-4e7e-845e-715bd97c82d0-1429979568422-1.7-m-04-hu.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/donate/hungry/1f40790f-68f2-4e7e-845e-715bd97c82d0-1429979568422-1.7-m-04-hu.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "donate"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/2602b7c2-e96d-42f6-9767-f1ae74925ef8-1431376228657-1.7-f-22-hu.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/donate/hungry/2602b7c2-e96d-42f6-9767-f1ae74925ef8-1431376228657-1.7-f-22-hu.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "donate"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/hungry/1f40790f-68f2-4e7e-845e-715bd97c82d0-1429979568422-1.7-m-04-hu.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/donate/hungry/1f40790f-68f2-4e7e-845e-715bd97c82d0-1429979568422-1.7-m-04-hu.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "donate"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/lonely/d1e236a0-e030-4137-9030-5625026cd098-1430390498353-1.2-m-04-lo.wav",
+            "candidate_class": "lonely",
+            "reference": "/Users/mubao/cry-data/baby_cry_sense_ccbysa4/Baby Cry Dataset/lonely/d1e236a0-e030-4137-9030-5625026cd098-1430390498353-1.2-m-04-lo.wav",
+            "reference_labels": [
+              "lonely"
+            ],
+            "reference_sources": [
+              "ccbysa4_aux"
+            ],
+            "similarity": 1.0
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/bb2bdafb-0477-4be4-8c41-1a6192e8c6d4-1430637736064-1.7-m-72-hu.wav",
+            "candidate_class": "hungry",
+            "reference": "/Users/mubao/cry-data/donate/hungry/bb2bdafb-0477-4be4-8c41-1a6192e8c6d4-1430637736064-1.7-m-72-hu.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "donate"
+            ],
+            "similarity": 1.0
+          }
+        ],
+        "top_internal_matches": [
+          {
+            "left": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/hungry/36f1b3ec-3d2a-470e-af6f-0a8cc11b2723-1430237012976-1.7-m-04-hu.wav",
+            "left_class": "hungry",
+            "right": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/36f1b3ec-3d2a-470e-af6f-0a8cc11b2723-1430237012976-1.7-m-04-hu.wav",
+            "right_class": "hungry",
+            "similarity": 1.000001
+          },
+          {
+            "left": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/scared/generated2_d6cda191-4962-4308-9a36-46d5648a95ed-1431700349754-1.7-m-04-sc.wav",
+            "left_class": "scared",
+            "right": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/scared/d6cda191-4962-4308-9a36-46d5648a95ed-1431700349754-1.7-m-04-sc.wav",
+            "right_class": "scared",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/c10e2b0f-0cb8-4485-b82f-d453edf97db7-1430739158854-1.7-f-26-hu.wav",
+            "left_class": "hungry",
+            "right": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/hungry/c10e2b0f-0cb8-4485-b82f-d453edf97db7-1430739158854-1.7-f-26-hu.wav",
+            "right_class": "hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/hungry/ad7fd28b-3e85-4e9b-9e18-af4bda64c60f-1430756389867-1.7-m-72-hu.wav",
+            "left_class": "hungry",
+            "right": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/ad7fd28b-3e85-4e9b-9e18-af4bda64c60f-1430756389867-1.7-m-72-hu.wav",
+            "right_class": "hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/8f4dbf5a-b504-4452-b6ac-94e646a6a052-1430727806162-1.7-f-72-hu.wav",
+            "left_class": "hungry",
+            "right": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/hungry/8f4dbf5a-b504-4452-b6ac-94e646a6a052-1430727806162-1.7-f-72-hu.wav",
+            "right_class": "hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/4CD5903D-E2CE-401E-B898-D873C763F44B-1430727644-1.0-m-26-hu.wav",
+            "left_class": "hungry",
+            "right": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/hungry/4CD5903D-E2CE-401E-B898-D873C763F44B-1430727644-1.0-m-26-hu.wav",
+            "right_class": "hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/tired/C5127741-5897-468C-A543-7F1B72569F0E-1428333964-1.0-m-26-ti.wav",
+            "left_class": "tired",
+            "right": "/Users/mubao/cry-data/deepinfant_candidate/Data/tired/C5127741-5897-468C-A543-7F1B72569F0E-1428333964-1.0-m-26-ti.wav",
+            "right_class": "tired",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/hungry/818A32F4-D5D8-426C-B88C-81A8154AC81A-1430093571-1.0-m-26-hu.wav",
+            "left_class": "hungry",
+            "right": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/818A32F4-D5D8-426C-B88C-81A8154AC81A-1430093571-1.0-m-26-hu.wav",
+            "right_class": "hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/8c920fd0-fa9f-4926-bcac-074767dcbfcd-1436856363348-1.7-f-04-hu.wav",
+            "left_class": "hungry",
+            "right": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/hungry/8c920fd0-fa9f-4926-bcac-074767dcbfcd-1436856363348-1.7-f-04-hu.wav",
+            "right_class": "hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/deepinfant_candidate/Data/hungry/ae5a462b-5424-4b5b-82d5-07ccb61654ab-1430405436291-1.7-f-04-hu.wav",
+            "left_class": "hungry",
+            "right": "/Users/mubao/cry-data/deepinfant_candidate/Data/v2/hungry/ae5a462b-5424-4b5b-82d5-07ccb61654ab-1430405436291-1.7-f-04-hu.wav",
+            "right_class": "hungry",
+            "similarity": 1.0
+          }
+        ]
+      },
+      "decision": {
+        "training_candidate": false,
+        "external_test_candidate": false,
+        "reason": "The bundled data materially overlaps the current training corpus by filename and audio content. It cannot be treated as a newly independent population."
+      },
+      "limitations": [
+        "The README states that V2 combines private and published datasets.",
+        "Filename tags identify the app instance, not a verified infant identity.",
+        "Cause labels are app-contributor supplied rather than clinically confirmed.",
+        "The repository includes augmented or duplicated source recordings."
+      ]
+    },
+    "cryclass": {
+      "source": {
+        "name": "CryClass public repository recordings",
+        "url": "https://github.com/ThomasAbdAlKarim/CryClass",
+        "commit": "5d93430b870075e6b46c240fc86ac7b49bad098e",
+        "license": null,
+        "license_evidence": "No license file was present in the repository. The README lists donateacry-corpus, Chillanto, YouTube, and personal recordings as sources.",
+        "label_semantics": "Three directory classes: Hungry, Pain, and Uncomfortable. No clinical labeling protocol is given."
+      },
+      "inventory": {
+        "recordings": 786,
+        "classes": {
+          "Hungry": 498,
+          "Pain": 128,
+          "Uncomfortable": 160
+        },
+        "splits": {
+          "unspecified": 786
+        },
+        "parsed_filename_metadata": 0,
+        "app_instance_groups": 0,
+        "failed_hashes": 0,
+        "failed_fingerprints": 0
+      },
+      "grouping": {
+        "available_fields": [],
+        "notes": "No infant, source, session, content hash, date, or upstream filename is supplied."
+      },
+      "duplicate_checks": {
+        "internal_byte_duplicate_groups": 0,
+        "internal_byte_duplicate_files": 0,
+        "internal_pcm_duplicate_groups": 0,
+        "internal_pcm_duplicate_files": 0,
+        "largest_byte_duplicate_group": 1,
+        "largest_pcm_duplicate_group": 1,
+        "exact_filename_matches_to_training_cache": 0,
+        "exact_training_cache_byte_hashes": 0,
+        "exact_training_cache_pcm_hashes": 0,
+        "candidate_files_at_fingerprint_threshold": {
+          "0.999": 0,
+          "0.995": 0,
+          "0.99": 0,
+          "0.98": 2,
+          "0.95": 26
+        },
+        "internal_files_at_fingerprint_threshold": {
+          "0.999": 38,
+          "0.995": 70,
+          "0.99": 94,
+          "0.98": 136,
+          "0.95": 224
+        },
+        "top_training_cache_matches": [
+          {
+            "candidate": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Uncomfortable/Uncom_Rev_Discomfort (25).wav",
+            "candidate_class": "Uncomfortable",
+            "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/temperature/clip_0142.wav",
+            "reference_labels": [
+              "temperature"
+            ],
+            "reference_sources": [
+              "dynamic"
+            ],
+            "similarity": 0.98347
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (462).wav",
+            "candidate_class": "Hungry",
+            "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/neh/2514_M_neh.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "dbl_tier2"
+            ],
+            "similarity": 0.981743
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (483).wav",
+            "candidate_class": "Hungry",
+            "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/2308_M_owh.wav",
+            "reference_labels": [
+              "sleepy"
+            ],
+            "reference_sources": [
+              "dbl_tier2"
+            ],
+            "similarity": 0.979828
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Pain/Pain (103).wav",
+            "candidate_class": "Pain",
+            "reference": "/Users/mubao/cry-data/donate/belly_pain/643D64AD-B711-469A-AF69-55C0D5D3E30F-1430138591-1.0-m-72-bp.wav",
+            "reference_labels": [
+              "pain"
+            ],
+            "reference_sources": [
+              "donate"
+            ],
+            "similarity": 0.978559
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (481).wav",
+            "candidate_class": "Hungry",
+            "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/neh/3146_F_neh.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "dbl_tier2"
+            ],
+            "similarity": 0.977448
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (480).wav",
+            "candidate_class": "Hungry",
+            "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/neh/3541_M_neh.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "dbl_tier2"
+            ],
+            "similarity": 0.97506
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Uncomfortable/Discomfort (57).wav",
+            "candidate_class": "Uncomfortable",
+            "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/neh/4019_M_neh.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "dbl_tier2"
+            ],
+            "similarity": 0.974412
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Uncomfortable/Discomfort (56).wav",
+            "candidate_class": "Uncomfortable",
+            "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/neh/658_M_neh.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "dbl_tier2"
+            ],
+            "similarity": 0.974049
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Uncomfortable/Discomfort (54).wav",
+            "candidate_class": "Uncomfortable",
+            "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/neh/1620_M_neh.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "dbl_tier2"
+            ],
+            "similarity": 0.97048
+          },
+          {
+            "candidate": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (319).wav",
+            "candidate_class": "Hungry",
+            "reference": "/Users/mubao/cry-data/donate/hungry/b8fe4527-5e46-437f-897d-be32112bc1c8-1430166086647-1.7-f-48-hu.wav",
+            "reference_labels": [
+              "hungry"
+            ],
+            "reference_sources": [
+              "donate"
+            ],
+            "similarity": 0.96799
+          }
+        ],
+        "top_internal_matches": [
+          {
+            "left": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (62).wav",
+            "left_class": "Hungry",
+            "right": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (12).wav",
+            "right_class": "Hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (61).wav",
+            "left_class": "Hungry",
+            "right": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (11).wav",
+            "right_class": "Hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (4).wav",
+            "left_class": "Hungry",
+            "right": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (54).wav",
+            "right_class": "Hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (3).wav",
+            "left_class": "Hungry",
+            "right": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (53).wav",
+            "right_class": "Hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (489).wav",
+            "left_class": "Hungry",
+            "right": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (49).wav",
+            "right_class": "Hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (14).wav",
+            "left_class": "Hungry",
+            "right": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (64).wav",
+            "right_class": "Hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (16).wav",
+            "left_class": "Hungry",
+            "right": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (66).wav",
+            "right_class": "Hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (69).wav",
+            "left_class": "Hungry",
+            "right": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (19).wav",
+            "right_class": "Hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (5).wav",
+            "left_class": "Hungry",
+            "right": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (55).wav",
+            "right_class": "Hungry",
+            "similarity": 1.0
+          },
+          {
+            "left": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (488).wav",
+            "left_class": "Hungry",
+            "right": "/Users/mubao/cry-data/cryclass_candidate/Model/Recordings/Hungry/Hungry (48).wav",
+            "right_class": "Hungry",
+            "similarity": 1.0
+          }
+        ]
+      },
+      "decision": {
+        "training_candidate": false,
+        "external_test_candidate": false,
+        "reason": "There is no license, no source-to-file mapping, and no infant/session grouping. The documented sources also overlap known training corpora."
+      },
+      "limitations": [
+        "The repository has no license file.",
+        "The README names four heterogeneous source channels without mapping files to them.",
+        "YouTube recordings do not carry verified redistribution rights.",
+        "The repository applies reverb augmentation to recordings without recording groups."
+      ]
+    }
+  },
+  "elapsed_seconds": 15.4
+}

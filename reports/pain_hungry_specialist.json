@@ -1,0 +1,138 @@
+{
+  "schema": "cry-agent-pain-hungry-specialist-v1",
+  "playback": "none",
+  "selection": "highest recall at >=95% specificity on fold 3",
+  "selected": "pain_hungry_hist",
+  "selected_threshold": 0.027644,
+  "validation": {
+    "all_rest_C0.5": {
+      "samples": 452,
+      "pain_support": 15,
+      "roc_auc": 0.6564,
+      "average_precision": 0.0682,
+      "threshold": 0.231623,
+      "pain_recall": 0.2,
+      "specificity": 0.9634
+    },
+    "all_rest_C2": {
+      "samples": 452,
+      "pain_support": 15,
+      "roc_auc": 0.6214,
+      "average_precision": 0.0597,
+      "threshold": 0.192978,
+      "pain_recall": 0.2,
+      "specificity": 0.9611
+    },
+    "all_rest_hist": {
+      "samples": 452,
+      "pain_support": 15,
+      "roc_auc": 0.6575,
+      "average_precision": 0.0617,
+      "threshold": 0.014232,
+      "pain_recall": 0.1333,
+      "specificity": 0.9565
+    },
+    "pain_hungry_C0.5": {
+      "samples": 396,
+      "pain_support": 15,
+      "roc_auc": 0.6705,
+      "average_precision": 0.0823,
+      "threshold": 0.259289,
+      "pain_recall": 0.2,
+      "specificity": 0.9633
+    },
+    "pain_hungry_C2": {
+      "samples": 396,
+      "pain_support": 15,
+      "roc_auc": 0.6177,
+      "average_precision": 0.0661,
+      "threshold": 0.240179,
+      "pain_recall": 0.2,
+      "specificity": 0.9606
+    },
+    "pain_hungry_hist": {
+      "samples": 396,
+      "pain_support": 15,
+      "roc_auc": 0.6733,
+      "average_precision": 0.0869,
+      "threshold": 0.027644,
+      "pain_recall": 0.2,
+      "specificity": 0.9685
+    }
+  },
+  "external": [
+    {
+      "file": "mix_01_hungry_quiet_nursery_20db.wav",
+      "expected": "hungry",
+      "pain_probability": 0.0011,
+      "would_override_to_pain": false
+    },
+    {
+      "file": "mix_02_sleepy_air_conditioner_15db.wav",
+      "expected": "sleepy",
+      "pain_probability": 0.0007,
+      "would_override_to_pain": false
+    },
+    {
+      "file": "mix_03_pain_ceiling_fan_10db.wav",
+      "expected": "pain",
+      "pain_probability": 0.0008,
+      "would_override_to_pain": false
+    },
+    {
+      "file": "mix_04_burp_plastic_wrapper_10db.wav",
+      "expected": "burp",
+      "pain_probability": 0.0177,
+      "would_override_to_pain": false
+    },
+    {
+      "file": "mix_05_discomfort_tv_murmur_8db.wav",
+      "expected": "discomfort",
+      "pain_probability": 0.0017,
+      "would_override_to_pain": false
+    },
+    {
+      "file": "mix_06_hungry_air_conditioner_5db.wav",
+      "expected": "hungry",
+      "pain_probability": 0.0044,
+      "would_override_to_pain": false
+    },
+    {
+      "file": "realmix_01_hungry_vacuum_cleaner_10db.wav",
+      "expected": "hungry",
+      "pain_probability": 0.0036,
+      "would_override_to_pain": false
+    },
+    {
+      "file": "realmix_02_sleepy_rain_8db.wav",
+      "expected": "sleepy",
+      "pain_probability": 0.0002,
+      "would_override_to_pain": false
+    },
+    {
+      "file": "realmix_03_pain_washing_machine_10db.wav",
+      "expected": "pain",
+      "pain_probability": 0.0061,
+      "would_override_to_pain": false
+    },
+    {
+      "file": "realmix_04_burp_footsteps_8db.wav",
+      "expected": "burp",
+      "pain_probability": 0.0024,
+      "would_override_to_pain": false
+    },
+    {
+      "file": "realmix_05_discomfort_laughing_8db.wav",
+      "expected": "discomfort",
+      "pain_probability": 0.0022,
+      "would_override_to_pain": false
+    },
+    {
+      "file": "realmix_06_hungry_door_wood_creaks_8db.wav",
+      "expected": "hungry",
+      "pain_probability": 0.0005,
+      "would_override_to_pain": false
+    }
+  ],
+  "elapsed_seconds": 75.3
+}

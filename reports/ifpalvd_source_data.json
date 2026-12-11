@@ -1,0 +1,233 @@
+{
+  "schema": "cry-agent-ifpalvd-source-audit-v1",
+  "playback": "none",
+  "source": {
+    "dataset": "IFPaLVD",
+    "video_doi": "10.6084/m9.figshare.17913911.v1",
+    "labels_doi": "10.6084/m9.figshare.16910299.v1",
+    "pain_labels": "FLACC No Pain / Moderate Pain / Severe Pain",
+    "cry_labels": "Cry / No Cry",
+    "license": "not declared in original Figshare metadata"
+  },
+  "base_cache": "/Users/mubao/.cache/cry-agent/train8_peak_auxpain_v1.npz",
+  "output_cache": "/Users/mubao/.cache/cry-agent/train8_peak_pain_v2.npz",
+  "added_recordings": 21,
+  "added_cases": 19,
+  "added_segments": 189,
+  "pain_levels": {
+    "Severe Pain": 13,
+    "Moderate Pain": 8
+  },
+    "public_archive_completeness": {
+      "label_table_clip_entries": 253,
+      "video_clips_in_public_archive": 47,
+      "label_entries_with_matching_video": 47,
+      "pain_cry_label_entries": 113,
+      "pain_cry_entries_with_usable_video": 21,
+      "pain_cry_entries_missing_video": 92,
+      "cases_with_usable_pain_cry_videos": 19,
+      "cases_with_unavailable_pain_cry_labels": 18
+    },
+  "rejected": {
+    "not_pain_cry": 26
+  },
+  "extraction_errors": [],
+  "clips": [
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 10_POST_2.wav",
+      "video": "kasus 10_POST_2.avi",
+      "case_id": "10",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "b32c5dfb8d7148d348c7ed74431f1450233712e65edc51f66985b2221064f1c9",
+      "pcm_sha256": "ae5d87bbcfc1fbd3458044125f589bdf39391c72a27fbb3d961b98bd91e97885"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 10_PRE_1.wav",
+      "video": "kasus 10_PRE_1.avi",
+      "case_id": "10",
+      "pain_level": "Moderate Pain",
+      "cry_label": "Cry",
+      "sha256": "251284829db59c57767b31ce8e77563fe7f70e2816f40341ae18190e7c08e031",
+      "pcm_sha256": "c34a927c966d0971ef45cf8c8202baaff4587d081b71cbe92a19c4844f35b04b"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 11_POST_3.wav",
+      "video": "kasus 11_POST_3.avi",
+      "case_id": "11",
+      "pain_level": "Moderate Pain",
+      "cry_label": "Cry",
+      "sha256": "01de402e91e4415661e82fbbf72c8a332e27e559c3b8291a4553187b876d7f11",
+      "pcm_sha256": "eff18dca8b8be517d1d7cff7709c80d60a63be4e93eace3e510a249dfd6e31cd"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 13_POST_1.wav",
+      "video": "kasus 13_POST_1.avi",
+      "case_id": "13",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "d8fef95f1ba5f991565bc051e63ff3727cddb5a9f64fd8563a9a0391de78512c",
+      "pcm_sha256": "4a6cd978256ce3689563b6ca2478d1203b13807133997c30d96d30b69c32b11a"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 14_POST_1.wav",
+      "video": "kasus 14_POST_1.avi",
+      "case_id": "14",
+      "pain_level": "Moderate Pain",
+      "cry_label": "Cry",
+      "sha256": "e6896a13c50f159e591c62d710f0a453eb932ac781eb445323ed60819c61444a",
+      "pcm_sha256": "e1a31f8dbe52367e10d001013c02f9d16b938ead5d116843c17081ec6d0e306f"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 15_POST_2.wav",
+      "video": "kasus 15_POST_2.avi",
+      "case_id": "15",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "41affac9cd463d7a659a3e880a0803f213b63ac0cedebfa49ef21643fd8b8ab3",
+      "pcm_sha256": "f88bed06c59c8b219b736180876735cc5810b086d09df2be945659eb846913a4"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 17_POST_2.wav",
+      "video": "kasus 17_POST_2.avi",
+      "case_id": "17",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "a6a07709a5db5d6a85581f4273b4d228c0b8279de290b0dcd4f1f78ff70ff436",
+      "pcm_sha256": "d1183000e54e9f65af714c9cf009877792cc6a5c90fb45c01a38483099ffdc95"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 18_POST_1.wav",
+      "video": "kasus 18_POST_1.avi",
+      "case_id": "18",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "4f79b793976039ffd1f0ce268587ed029ebcbd09e66bab2d7196dfc8730c1093",
+      "pcm_sha256": "b56764320801a9912b752d8fb91f1f7a8e5405be9ea965934d58587beed9e733"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 19_POST_1.wav",
+      "video": "kasus 19_POST_1.avi",
+      "case_id": "19",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "2bda1485ba1a821454800ce8c1bad7b7797c119c2dd6420abb2a1eaead2749ee",
+      "pcm_sha256": "65ac9efd63113a152719e30cccfecebfed19f744503323224853c43527faa6b6"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 1_POST_1.wav",
+      "video": "kasus 1_POST_1.avi",
+      "case_id": "1",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "f93da5c27b83a24f679922fa9c794b311bd7f9b61ea754df238a90520c989d12",
+      "pcm_sha256": "9252bd7a718e05ac374f5c43f8aa74520ac27dd2a7fa6bb7cb69414a31d4faac"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 23_POST_3.wav",
+      "video": "kasus 23_POST_3.avi",
+      "case_id": "23",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "e48d14f63673834cfae64830e5250494bec3a9deb63498c7409ba6dabd79fb94",
+      "pcm_sha256": "b9ffe8319a941fd3c3af3cf6d4225a653d07c58f699be54714cd107891e4122b"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 24_POST_1.wav",
+      "video": "kasus 24_POST_1.avi",
+      "case_id": "24",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "bbf39e8574f7ecbf7e71acb1f7c230f0a5ab0e87e40d143f86d8d8f0716337b9",
+      "pcm_sha256": "23836fea598d73e231a1a98160fccd238cd2941ef1458b14e0fda8994a671bb6"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 25_POST_2.wav",
+      "video": "kasus 25_POST_2.avi",
+      "case_id": "25",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "b7a983a58c474a39ce8c6c6853e437c7d1264902f6ca69e782c2b7fda59d438b",
+      "pcm_sha256": "7fd21c4aca7133b9c8abac246bb7395d2edff25cec3ed108f41ead3765b92816"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 26_POST_1.wav",
+      "video": "kasus 26_POST_1.avi",
+      "case_id": "26",
+      "pain_level": "Moderate Pain",
+      "cry_label": "Cry",
+      "sha256": "94ec2daf39278bbeccf1123dceba016895a443be5e7dac1a1af4e317821492f9",
+      "pcm_sha256": "d4b2f583a86d04b7af81ca1eb8f6efae69f93e6a4a788b14804d3f2d2d761315"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 27_POST_2.wav",
+      "video": "kasus 27_POST_2.avi",
+      "case_id": "27",
+      "pain_level": "Moderate Pain",
+      "cry_label": "Cry",
+      "sha256": "f86cb0ad9368853e0fa4c40359bcc06d7f19042bd45421ba121cb23725f23215",
+      "pcm_sha256": "b654dc3edbb32a000701b63f1db29a9d5bca6b8171c77602e8593e24b60b40f7"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 3_PRE_3.wav",
+      "video": "kasus 3_PRE_3.avi",
+      "case_id": "3",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "27cca665915fba1f52fd7547e17048dfaae0899a8a4438fc9862bc2e9adc2fb2",
+      "pcm_sha256": "600acce65af80a2791476d4cb35f81539853d4ba8e89032a889b7e0c458bc40a"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 6_POST_2.wav",
+      "video": "kasus 6_POST_2.avi",
+      "case_id": "6",
+      "pain_level": "Moderate Pain",
+      "cry_label": "Cry",
+      "sha256": "47c5df19b6208fc175d3f56559d236e178c43fb0d83944f41f883b53557060d4",
+      "pcm_sha256": "011106f551bdbf53380409ef8fe6ca4e34d322de2ec9d2f544f1010737221539"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 7_POST_2.wav",
+      "video": "kasus 7_POST_2.avi",
+      "case_id": "7",
+      "pain_level": "Moderate Pain",
+      "cry_label": "Cry",
+      "sha256": "68d907bea1d013e7af4885dba777c2142619ea01b076c10dfd98630eafd2c7b4",
+      "pcm_sha256": "877bdd9dca10628c13299364ea999e0d78d8b4e784531ff2438061466a66c513"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 7_PRE_2.wav",
+      "video": "kasus 7_PRE_2.avi",
+      "case_id": "7",
+      "pain_level": "Moderate Pain",
+      "cry_label": "Cry",
+      "sha256": "1aec82345bdc141c2e357b9ba037c879fc93b5fdccdeb13537e05635863e9c4c",
+      "pcm_sha256": "ff3ff29494ffc9b1d3ceed8a84cb362639f64f9dd37fa58e0b05bfabdab14ec8"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 8_POST_1.wav",
+      "video": "kasus 8_POST_1.avi",
+      "case_id": "8",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "fe0d9b6f9653727a6d6feee144dd2d710903b8094d8baa87ecad67de07e1c657",
+      "pcm_sha256": "275a4ecdfbec1a26471840e4e661a4eb1199d884dbc51c13137f8da66d73d379"
+    },
+    {
+      "file": "/Users/mubao/cry-data/IFPaLVD_audio/kasus 9_POST_1.wav",
+      "video": "kasus 9_POST_1.avi",
+      "case_id": "9",
+      "pain_level": "Severe Pain",
+      "cry_label": "Cry",
+      "sha256": "ce66bc6ddb14dd0488b3b6cbc0f0d67c37bdfa69c29f9b43db197d482f50ae51",
+      "pcm_sha256": "d335229cca691c6b8938f2821d751f0e90bda603acd7d70695eb53609b964c77"
+    }
+  ],
+  "limitations": [
+    "Only clips labeled Cry and Moderate Pain or Severe Pain are included.",
+    "Case numbers are used for grouped validation so pre/post recordings from the same infant stay together.",
+    "The original Figshare records do not declare a license value.",
+    "The videos are decoded locally for research validation; no audio output device is opened."
+  ],
+  "elapsed_seconds": 26.0
+}

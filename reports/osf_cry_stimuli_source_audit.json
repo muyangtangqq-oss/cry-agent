@@ -1,0 +1,852 @@
+{
+  "schema": "cry-agent-osf-cry-stimuli-audit-v1",
+  "playback": "none",
+  "scope": "Public OSF WAV downloads, checksum validation, offline decoding, hashes, and frozen acoustic-feature comparison. No output audio device was opened.",
+  "download": {
+    "reused": 40
+  },
+  "inventory": {
+    "files": 40,
+    "bytes": 93956372,
+    "segments": 350,
+    "projects": {
+      "vfzh9": {
+        "title": "Melodic intervals in human infant cry",
+        "url": "https://osf.io/vfzh9/",
+        "article_doi": "10.1177/20416695221092471",
+        "file_count": 10,
+        "labels": {
+          "babble": 5,
+          "cry": 5
+        },
+        "duration_seconds": 300.0,
+        "sample_rates": {
+          "44100": 6,
+          "48000": 4
+        },
+        "files": [
+          {
+            "file": "A211527.wav",
+            "label": "cry",
+            "creator": "the_yura",
+            "file_license": "CC0",
+            "size": 10584088,
+            "sha256": "805e7f14b8fecd97e1471560e4a2d93e9e75f9d5c9b7247228e022405bce8fb0",
+            "duration_seconds": 30.0,
+            "original_sample_rate": 44100
+          },
+          {
+            "file": "A395198.wav",
+            "label": "babble",
+            "creator": "bvaudio",
+            "file_license": "CC0",
+            "size": 5292044,
+            "sha256": "c15c750824ee76d0c218c130bf920878a1abf0ba4cfa7c2a15f8b2a4027b5395",
+            "duration_seconds": 30.0,
+            "original_sample_rate": 44100
+          },
+          {
+            "file": "B144473.wav",
+            "label": "cry",
+            "creator": "panikko",
+            "file_license": "CC BY-NC 4.0",
+            "size": 5292080,
+            "sha256": "d2f697e337fdf25e64604da033bceded580c2e72a5971cc2cd9daa046ede3314",
+            "duration_seconds": 30.0,
+            "original_sample_rate": 44100
+          },
+          {
+            "file": "C152007.wav",
+            "label": "cry",
+            "creator": "winsx87",
+            "file_license": "CC0",
+            "size": 10584088,
+            "sha256": "2fa7bcf3938cbb9a525fbcc86114350eed4a38f155652a7ff59ce497391a1805",
+            "duration_seconds": 30.0,
+            "original_sample_rate": 44100
+          },
+          {
+            "file": "D391732.wav",
+            "label": "babble",
+            "creator": "anendel",
+            "file_license": "CC BY-NC 4.0",
+            "size": 5292044,
+            "sha256": "d6805bd4c23125faba8b3a0a321dfa6847dc97dbd5bdfb902f4f768b04d56a50",
+            "duration_seconds": 30.0,
+            "original_sample_rate": 44100
+          },
+          {
+            "file": "E442655.wav",
+            "label": "cry",
+            "creator": "josephvm",
+            "file_license": "CC0",
+            "size": 11520306,
+            "sha256": "f5df00af9b0135c1485ca9431c23c7460d57e4be079cd1346673063cdc975eb0",
+            "duration_seconds": 30.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "F244237.wav",
+            "label": "babble",
+            "creator": "Sauron974",
+            "file_license": "CC0",
+            "size": 5760044,
+            "sha256": "3900f1c452ef6858e945424259ff517440a1efa53293fe75729c81492d714b5a",
+            "duration_seconds": 30.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "G471060.wav",
+            "label": "babble",
+            "creator": "Islabonita",
+            "file_license": "CC0",
+            "size": 5760044,
+            "sha256": "fe883c364318a2c60ab906f291ff7a8bffc3a0250c1cb3ff0ae8434762e1fa78",
+            "duration_seconds": 30.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "H242119.wav",
+            "label": "cry",
+            "creator": "renatofarabeuf",
+            "file_license": "CC BY 3.0",
+            "size": 10584088,
+            "sha256": "69c7e4ea76b3aba640847378ee85f750ea99ff5c0a9454dfd47edaca8854d791",
+            "duration_seconds": 30.0,
+            "original_sample_rate": 44100
+          },
+          {
+            "file": "H271262.wav",
+            "label": "babble",
+            "creator": "YleArkisto",
+            "file_license": "CC BY 4.0",
+            "size": 5760044,
+            "sha256": "375bddaa3097e11424ce9eb86dca118ab049d92ffd25f241dfc505f1707c0764",
+            "duration_seconds": 30.0,
+            "original_sample_rate": 48000
+          }
+        ]
+      },
+      "kqzcm": {
+        "title": "The learning bias of infant cry is linked to neural activity related to feedback processing",
+        "url": "https://osf.io/kqzcm/",
+        "article_doi": null,
+        "file_count": 30,
+        "labels": {
+          "cry": 30
+        },
+        "duration_seconds": 90.0,
+        "sample_rates": {
+          "48000": 30
+        },
+        "files": [
+          {
+            "file": "01.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 587154,
+            "sha256": "5dc082812f67914769790d065f7bee44228ea470a7aecb861c6d66f950a59613",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "02.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 586280,
+            "sha256": "f0ad633168c34271c69526e90e96484c39683f8006916839f279e25ee3fd1caf",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "03.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 586280,
+            "sha256": "f391715d86d01937fea31306bec953db79583c92af417403546bf0717b17646e",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "04.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 587154,
+            "sha256": "ccaa4ed1311a442601a18c5c1a134809c803c80476eb056a075fd4ea769911f0",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "05.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 586280,
+            "sha256": "45f45eb3bc32da7cd5e16df1aa64399b0dfd5cc7c73b3eba4e46d1bd6ed75a3d",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "06.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 587154,
+            "sha256": "ec6a8ac82c908221c4be7f42a719e9dac8a757c0069d4b4cad361caea52b5996",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "07.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 587154,
+            "sha256": "7b7ddc2e7e5c0df4509f7b7566befe7b2584a3afbcf328be411db29b567d4a1c",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "08.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 587154,
+            "sha256": "e972ef3fa81b39a658bec3cd730128c4e5affc3e23c5176cecea5b2f4540c5dd",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "09.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 586272,
+            "sha256": "78183a1ba75a5ac673fff10532cda6b5c8dd38d7168eb2784911c3803c9d1031",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "10.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 587156,
+            "sha256": "a809acf389a4dc09198c8db4573b913b6f8de5f0c60d0b374bd52a1cc686d2af",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "11.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 587156,
+            "sha256": "8c422554ac2aece8ca3935e9b9997e45f8207b84a2ec8e8689317febb3b8e1c2",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "12.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 588030,
+            "sha256": "0e2de7a465973e4e3270c7ea1fa09a1c5bcd7eab09a69a9b08048843424dcb65",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "13.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 587156,
+            "sha256": "679a9a01b95d19e7c6691d9613e6e4f3157a12477b268f880a284fc5a326a339",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "14.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 587760,
+            "sha256": "433a94dd939c50492b0ab01020c52f771a76be5aaa435575d8dea38b23d0da51",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "15.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 580988,
+            "sha256": "0c988de20e9d0d9e928475d036bb6617c30f818c5ba147dc95872dce546735af",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "16.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 587156,
+            "sha256": "6c086c8bb964fa588061b6773c0a12180a5b62ce3d21e6b15171b16c721144c1",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "17.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 580988,
+            "sha256": "89a14e7e78c86066b7e5182ca20ed0c29de015d6d33643388472b1679e4a6309",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "18.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 587156,
+            "sha256": "8cf27f8a465fea8b74b17e9bf6c7f374b5c86c68b12560b77eb8e35df764fdb7",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "19.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 580988,
+            "sha256": "f722254818658b711c404d301aa17fb76f66a56fb9fb85006439ce4bbe748c67",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "20.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 580988,
+            "sha256": "92d40b5a4e90e983f933ecbcdc6db029f3d0891d1b5ab89851e644c661bbbb75",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "21.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 580988,
+            "sha256": "9f70894dd17f8dc6e52b6b7bc0a44a9e226dcccd0931f8644263ba663ed26e6b",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "22.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 580988,
+            "sha256": "180d3ae218e77330302cc1797525ef62f0b9d67aa83bf0ed4d46ce439a699fa5",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "23.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 581162,
+            "sha256": "98beee8bde89b8e34cd2a0e0dccb1df800b6fec2d99ddafbef08039c6ceead3e",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "24.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 580988,
+            "sha256": "d740b74f0736c4351120571e58d7157e8794a222037cff17e02f0b4fcb096ec0",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "25.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 581162,
+            "sha256": "14938587bdc8b3e6883cbbf68c06796d8fd1f9c012475c075a5b2c4f4729594f",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "26.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 581162,
+            "sha256": "3a26d06d472753840687fb9a137f7a842129a2ce5f37bf547341ca0f44da26ac",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "27.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 581162,
+            "sha256": "a2ae5a3bc442b775d0e39d2082d36e09ceff80eaf70b1a3d7cb62cf2d6ef6dca",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "28.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 581162,
+            "sha256": "7c53c80dbb9ea4ae57886417dd93ff6edcfdb74dbc7e1cf89c137d52702e9e8f",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "29.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 581162,
+            "sha256": "eba7e5dbcfec64c5cf3c26850c583c2fe92e3600e1314fca0c8dfa9c6c76c54e",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          },
+          {
+            "file": "30.wav",
+            "label": "cry",
+            "creator": null,
+            "file_license": null,
+            "size": 581162,
+            "sha256": "54dad5f77841bef1b2ef8cc8d0e26759cd154a32f54a43a7888a46f59cc3d7d2",
+            "duration_seconds": 3.0,
+            "original_sample_rate": 48000
+          }
+        ]
+      }
+    }
+  },
+  "training_overlap": {
+    "training_recordings": 2993,
+    "internal_byte_duplicate_groups": 0,
+    "internal_byte_duplicate_files": 0,
+    "internal_pcm_duplicate_groups": 0,
+    "internal_pcm_duplicate_files": 0,
+    "training_byte_matches": 0,
+    "training_pcm_matches": 0,
+    "training_filename_matches": 0,
+    "byte_match_examples": [],
+    "pcm_match_examples": []
+  },
+  "near_duplicates": {
+    "internal_matches_at_threshold": {
+      "0.999": 0,
+      "0.995": 0,
+      "0.99": 0,
+      "0.98": 0,
+      "0.95": 0
+    },
+    "training_matches_at_threshold": {
+      "0.999": 0,
+      "0.995": 0,
+      "0.99": 0,
+      "0.98": 0,
+      "0.95": 0
+    },
+    "highest_internal_similarity": 0.917717,
+    "highest_training_similarity": 0.841457,
+    "top_internal_matches": [
+      {
+        "left": "20.wav",
+        "left_project": "kqzcm",
+        "left_label": "cry",
+        "right": "C152007.wav",
+        "right_project": "vfzh9",
+        "right_label": "cry",
+        "similarity": 0.917717
+      },
+      {
+        "left": "D391732.wav",
+        "left_project": "vfzh9",
+        "left_label": "babble",
+        "right": "G471060.wav",
+        "right_project": "vfzh9",
+        "right_label": "babble",
+        "similarity": 0.801084
+      },
+      {
+        "left": "G471060.wav",
+        "left_project": "vfzh9",
+        "left_label": "babble",
+        "right": "H271262.wav",
+        "right_project": "vfzh9",
+        "right_label": "babble",
+        "similarity": 0.793566
+      },
+      {
+        "left": "G471060.wav",
+        "left_project": "vfzh9",
+        "left_label": "babble",
+        "right": "F244237.wav",
+        "right_project": "vfzh9",
+        "right_label": "babble",
+        "similarity": 0.721542
+      },
+      {
+        "left": "A395198.wav",
+        "left_project": "vfzh9",
+        "left_label": "babble",
+        "right": "F244237.wav",
+        "right_project": "vfzh9",
+        "right_label": "babble",
+        "similarity": 0.690585
+      },
+      {
+        "left": "02.wav",
+        "left_project": "kqzcm",
+        "left_label": "cry",
+        "right": "06.wav",
+        "right_project": "kqzcm",
+        "right_label": "cry",
+        "similarity": 0.652945
+      },
+      {
+        "left": "C152007.wav",
+        "left_project": "vfzh9",
+        "left_label": "cry",
+        "right": "12.wav",
+        "right_project": "kqzcm",
+        "right_label": "cry",
+        "similarity": 0.638694
+      },
+      {
+        "left": "10.wav",
+        "left_project": "kqzcm",
+        "left_label": "cry",
+        "right": "20.wav",
+        "right_project": "kqzcm",
+        "right_label": "cry",
+        "similarity": 0.626659
+      },
+      {
+        "left": "C152007.wav",
+        "left_project": "vfzh9",
+        "left_label": "cry",
+        "right": "10.wav",
+        "right_project": "kqzcm",
+        "right_label": "cry",
+        "similarity": 0.62285
+      },
+      {
+        "left": "18.wav",
+        "left_project": "kqzcm",
+        "left_label": "cry",
+        "right": "B144473.wav",
+        "right_project": "vfzh9",
+        "right_label": "cry",
+        "similarity": 0.617362
+      },
+      {
+        "left": "27.wav",
+        "left_project": "kqzcm",
+        "left_label": "cry",
+        "right": "26.wav",
+        "right_project": "kqzcm",
+        "right_label": "cry",
+        "similarity": 0.604019
+      },
+      {
+        "left": "F244237.wav",
+        "left_project": "vfzh9",
+        "left_label": "babble",
+        "right": "D391732.wav",
+        "right_project": "vfzh9",
+        "right_label": "babble",
+        "similarity": 0.60092
+      },
+      {
+        "left": "A395198.wav",
+        "left_project": "vfzh9",
+        "left_label": "babble",
+        "right": "H271262.wav",
+        "right_project": "vfzh9",
+        "right_label": "babble",
+        "similarity": 0.59255
+      },
+      {
+        "left": "24.wav",
+        "left_project": "kqzcm",
+        "left_label": "cry",
+        "right": "21.wav",
+        "right_project": "kqzcm",
+        "right_label": "cry",
+        "similarity": 0.582799
+      },
+      {
+        "left": "E442655.wav",
+        "left_project": "vfzh9",
+        "left_label": "cry",
+        "right": "04.wav",
+        "right_project": "kqzcm",
+        "right_label": "cry",
+        "similarity": 0.576851
+      },
+      {
+        "left": "B144473.wav",
+        "left_project": "vfzh9",
+        "left_label": "cry",
+        "right": "A211527.wav",
+        "right_project": "vfzh9",
+        "right_label": "cry",
+        "similarity": 0.568741
+      },
+      {
+        "left": "E442655.wav",
+        "left_project": "vfzh9",
+        "left_label": "cry",
+        "right": "B144473.wav",
+        "right_project": "vfzh9",
+        "right_label": "cry",
+        "similarity": 0.562655
+      },
+      {
+        "left": "19.wav",
+        "left_project": "kqzcm",
+        "left_label": "cry",
+        "right": "C152007.wav",
+        "right_project": "vfzh9",
+        "right_label": "cry",
+        "similarity": 0.560315
+      },
+      {
+        "left": "16.wav",
+        "left_project": "kqzcm",
+        "left_label": "cry",
+        "right": "H242119.wav",
+        "right_project": "vfzh9",
+        "right_label": "cry",
+        "similarity": 0.554645
+      },
+      {
+        "left": "A211527.wav",
+        "left_project": "vfzh9",
+        "left_label": "cry",
+        "right": "17.wav",
+        "right_project": "kqzcm",
+        "right_label": "cry",
+        "similarity": 0.539582
+      }
+    ],
+    "top_training_matches": [
+      {
+        "candidate": "G471060.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/hungry/hungry_81.wav",
+        "training_label": "hungry",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.841457
+      },
+      {
+        "candidate": "H271262.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/discomfort/uncomfortable_50.wav",
+        "training_label": "discomfort",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.837312
+      },
+      {
+        "candidate": "G471060.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/tired/sleepy_20.wav",
+        "training_label": "sleepy",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.835428
+      },
+      {
+        "candidate": "G471060.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/tired/sleepy_31.wav",
+        "training_label": "sleepy",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.827703
+      },
+      {
+        "candidate": "G471060.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/discomfort/uncomfortable_50.wav",
+        "training_label": "discomfort",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.81704
+      },
+      {
+        "candidate": "G471060.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/tired/sleepy_20.wav",
+        "training_label": "sleepy",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.811001
+      },
+      {
+        "candidate": "G471060.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/hungry/hungry_81.wav",
+        "training_label": "hungry",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.807233
+      },
+      {
+        "candidate": "G471060.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/tired/sleepy_31.wav",
+        "training_label": "sleepy",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.80476
+      },
+      {
+        "candidate": "G471060.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/hungry/hungry_97.wav",
+        "training_label": "hungry",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.777596
+      },
+      {
+        "candidate": "G471060.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/hungry/hungry_97.wav",
+        "training_label": "hungry",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.773362
+      },
+      {
+        "candidate": "E442655.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "cry",
+        "training_file": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/2321_M_owh.wav",
+        "training_label": "sleepy",
+        "training_source": "dbl_tier2",
+        "similarity": 0.763425
+      },
+      {
+        "candidate": "E442655.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "cry",
+        "training_file": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/4438_M_owh.wav",
+        "training_label": "sleepy",
+        "training_source": "dbl_tier2",
+        "similarity": 0.760762
+      },
+      {
+        "candidate": "B144473.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "cry",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/hungry/hungry_147.wav",
+        "training_label": "hungry",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.75741
+      },
+      {
+        "candidate": "B144473.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "cry",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/tired/sleepy_54.wav",
+        "training_label": "sleepy",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.751541
+      },
+      {
+        "candidate": "G471060.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/tired/sleepy_77.wav",
+        "training_label": "sleepy",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.751129
+      },
+      {
+        "candidate": "D391732.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/hungry/hungry_6.wav",
+        "training_label": "hungry",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.747604
+      },
+      {
+        "candidate": "E442655.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "cry",
+        "training_file": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/3693_F_owh.wav",
+        "training_label": "sleepy",
+        "training_source": "dbl_tier2",
+        "similarity": 0.741276
+      },
+      {
+        "candidate": "G471060.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/discomfort/uncomfortable_156.wav",
+        "training_label": "discomfort",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.739492
+      },
+      {
+        "candidate": "E442655.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "cry",
+        "training_file": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/4438_M_owh.wav",
+        "training_label": "sleepy",
+        "training_source": "dbl_tier2",
+        "similarity": 0.739446
+      },
+      {
+        "candidate": "G471060.wav",
+        "project_id": "vfzh9",
+        "candidate_label": "babble",
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/hungry/hungry_58.wav",
+        "training_label": "hungry",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.737842
+      }
+    ]
+  },
+  "decision": {
+    "public_audio": true,
+    "independent_grouping_available": false,
+    "cause_labels_available": false,
+    "clinical_pain_labels_available": false,
+    "production_training_candidate": false,
+    "formal_external_evaluation_candidate": false,
+    "exploratory_domain_stress_only": true,
+    "reason": "Neither project publishes infant/session identifiers or cause/pain labels. kqzcm has no raw-audio license; vfzh9 uses mixed per-file Freesound licenses, including non-commercial files, without a separate OSF project license."
+  },
+  "elapsed_seconds": 5.0
+}

@@ -1,0 +1,1078 @@
+{
+  "schema": "cry-agent-pain-specialist-grouped-v1",
+  "playback": "none",
+  "protocol": {
+    "folds": 5,
+    "groups": "Full recording files; IFPaLVD files are grouped by infant case.",
+    "threshold_selection": "Maximum pain recall on non-IFPaLVD fold-3 recording rows at specificity >= 97%.",
+    "external_challenge_used_for_selection": false
+  },
+  "data": {
+    "clean_cache": "/Users/mubao/.cache/cry-agent/train8_peak_pain_v3_capped4.npz",
+    "noise_cache": "/Users/mubao/.cache/cry-agent/noise_robust_cause_pain_v3.npz",
+    "clinical_noise_cache": "/Users/mubao/.cache/cry-agent/ifpalvd_noise_validation_v1.npz",
+    "rows": 19726,
+    "recordings": 2993,
+    "groups": 2742,
+    "pain_rows": 1745,
+    "sources": {
+      "ccbysa4_aux": 814,
+      "ccbysa4_fiveclass": 6056,
+      "dbl": 1299,
+      "dbl_tier2": 2458,
+      "donate": 4752,
+      "dynamic": 3822,
+      "ifpalvd": 525
+    }
+  },
+  "selected": "svc_2",
+  "results": {
+    "svc_0.5": {
+      "validation_auc": 0.7698,
+      "validation_average_precision": 0.2999,
+      "threshold": 0.645018,
+      "validation_pain_recall": 0.3571,
+      "validation_specificity": 0.9706,
+      "clean_clinical": {
+        "recordings": 21,
+        "pain_recordings": 21,
+        "pain_correct": 0,
+        "pain_recall": 0.0,
+        "nonpain_recordings": 0,
+        "nonpain_correct": 0,
+        "specificity": 0.0,
+        "rows": [
+          {
+            "file": "kasus 10_POST_2.wav",
+            "truth": 1,
+            "score": 0.28480061577034205
+          },
+          {
+            "file": "kasus 10_PRE_1.wav",
+            "truth": 1,
+            "score": 0.5969163669299599
+          },
+          {
+            "file": "kasus 11_POST_3.wav",
+            "truth": 1,
+            "score": 0.5003726745602051
+          },
+          {
+            "file": "kasus 13_POST_1.wav",
+            "truth": 1,
+            "score": 0.3664244319268313
+          },
+          {
+            "file": "kasus 14_POST_1.wav",
+            "truth": 1,
+            "score": 0.4437704385628265
+          },
+          {
+            "file": "kasus 15_POST_2.wav",
+            "truth": 1,
+            "score": 0.5106336280580793
+          },
+          {
+            "file": "kasus 17_POST_2.wav",
+            "truth": 1,
+            "score": 0.36000199954191203
+          },
+          {
+            "file": "kasus 18_POST_1.wav",
+            "truth": 1,
+            "score": 0.5234108202780123
+          },
+          {
+            "file": "kasus 19_POST_1.wav",
+            "truth": 1,
+            "score": 0.4391236085129266
+          },
+          {
+            "file": "kasus 1_POST_1.wav",
+            "truth": 1,
+            "score": 0.4000022200978997
+          },
+          {
+            "file": "kasus 23_POST_3.wav",
+            "truth": 1,
+            "score": 0.4164111011254746
+          },
+          {
+            "file": "kasus 24_POST_1.wav",
+            "truth": 1,
+            "score": 0.44736426909937027
+          },
+          {
+            "file": "kasus 25_POST_2.wav",
+            "truth": 1,
+            "score": 0.4476205018683623
+          },
+          {
+            "file": "kasus 26_POST_1.wav",
+            "truth": 1,
+            "score": 0.6322168865710308
+          },
+          {
+            "file": "kasus 27_POST_2.wav",
+            "truth": 1,
+            "score": 0.48261668398964097
+          },
+          {
+            "file": "kasus 3_PRE_3.wav",
+            "truth": 1,
+            "score": 0.5140795017310577
+          },
+          {
+            "file": "kasus 6_POST_2.wav",
+            "truth": 1,
+            "score": 0.635359741257796
+          },
+          {
+            "file": "kasus 7_POST_2.wav",
+            "truth": 1,
+            "score": 0.4438066175862622
+          },
+          {
+            "file": "kasus 7_PRE_2.wav",
+            "truth": 1,
+            "score": 0.5750978328594236
+          },
+          {
+            "file": "kasus 8_POST_1.wav",
+            "truth": 1,
+            "score": 0.4856594428648589
+          },
+          {
+            "file": "kasus 9_POST_1.wav",
+            "truth": 1,
+            "score": 0.5067858127286773
+          }
+        ]
+      },
+      "noisy_clinical": {
+        "recordings": 21,
+        "pain_recordings": 21,
+        "pain_correct": 0,
+        "pain_recall": 0.0,
+        "nonpain_recordings": 0,
+        "nonpain_correct": 0,
+        "specificity": 0.0,
+        "rows": [
+          {
+            "file": "kasus 10_POST_2.wav",
+            "truth": 1,
+            "score": 0.41576334862150904
+          },
+          {
+            "file": "kasus 10_PRE_1.wav",
+            "truth": 1,
+            "score": 0.34948861266607895
+          },
+          {
+            "file": "kasus 11_POST_3.wav",
+            "truth": 1,
+            "score": 0.4167070369017108
+          },
+          {
+            "file": "kasus 13_POST_1.wav",
+            "truth": 1,
+            "score": 0.3885894241570205
+          },
+          {
+            "file": "kasus 14_POST_1.wav",
+            "truth": 1,
+            "score": 0.43043122638715464
+          },
+          {
+            "file": "kasus 15_POST_2.wav",
+            "truth": 1,
+            "score": 0.3597372477339325
+          },
+          {
+            "file": "kasus 17_POST_2.wav",
+            "truth": 1,
+            "score": 0.4269025461590094
+          },
+          {
+            "file": "kasus 18_POST_1.wav",
+            "truth": 1,
+            "score": 0.526302680762783
+          },
+          {
+            "file": "kasus 19_POST_1.wav",
+            "truth": 1,
+            "score": 0.40434195493934094
+          },
+          {
+            "file": "kasus 1_POST_1.wav",
+            "truth": 1,
+            "score": 0.5101299957256021
+          },
+          {
+            "file": "kasus 23_POST_3.wav",
+            "truth": 1,
+            "score": 0.5292386686344069
+          },
+          {
+            "file": "kasus 24_POST_1.wav",
+            "truth": 1,
+            "score": 0.4224043551623418
+          },
+          {
+            "file": "kasus 25_POST_2.wav",
+            "truth": 1,
+            "score": 0.4351263826890748
+          },
+          {
+            "file": "kasus 26_POST_1.wav",
+            "truth": 1,
+            "score": 0.6209622586901179
+          },
+          {
+            "file": "kasus 27_POST_2.wav",
+            "truth": 1,
+            "score": 0.4960715135476044
+          },
+          {
+            "file": "kasus 3_PRE_3.wav",
+            "truth": 1,
+            "score": 0.43239012330272164
+          },
+          {
+            "file": "kasus 6_POST_2.wav",
+            "truth": 1,
+            "score": 0.6036304748094997
+          },
+          {
+            "file": "kasus 7_POST_2.wav",
+            "truth": 1,
+            "score": 0.5544452015216542
+          },
+          {
+            "file": "kasus 7_PRE_2.wav",
+            "truth": 1,
+            "score": 0.5287808153138517
+          },
+          {
+            "file": "kasus 8_POST_1.wav",
+            "truth": 1,
+            "score": 0.6141988698990947
+          },
+          {
+            "file": "kasus 9_POST_1.wav",
+            "truth": 1,
+            "score": 0.5124243714929456
+          }
+        ]
+      },
+      "combined_clinical_recall": 0.0
+    },
+    "svc_1": {
+      "validation_auc": 0.7966,
+      "validation_average_precision": 0.3523,
+      "threshold": 0.593559,
+      "validation_pain_recall": 0.3776,
+      "validation_specificity": 0.9706,
+      "clean_clinical": {
+        "recordings": 21,
+        "pain_recordings": 21,
+        "pain_correct": 0,
+        "pain_recall": 0.0,
+        "nonpain_recordings": 0,
+        "nonpain_correct": 0,
+        "specificity": 0.0,
+        "rows": [
+          {
+            "file": "kasus 10_POST_2.wav",
+            "truth": 1,
+            "score": 0.26777124369204974
+          },
+          {
+            "file": "kasus 10_PRE_1.wav",
+            "truth": 1,
+            "score": 0.5620839976033872
+          },
+          {
+            "file": "kasus 11_POST_3.wav",
+            "truth": 1,
+            "score": 0.4270598703595667
+          },
+          {
+            "file": "kasus 13_POST_1.wav",
+            "truth": 1,
+            "score": 0.35658625407775785
+          },
+          {
+            "file": "kasus 14_POST_1.wav",
+            "truth": 1,
+            "score": 0.3914039621139375
+          },
+          {
+            "file": "kasus 15_POST_2.wav",
+            "truth": 1,
+            "score": 0.4872156473696031
+          },
+          {
+            "file": "kasus 17_POST_2.wav",
+            "truth": 1,
+            "score": 0.3321904384784146
+          },
+          {
+            "file": "kasus 18_POST_1.wav",
+            "truth": 1,
+            "score": 0.47467806478547625
+          },
+          {
+            "file": "kasus 19_POST_1.wav",
+            "truth": 1,
+            "score": 0.3900406759743261
+          },
+          {
+            "file": "kasus 1_POST_1.wav",
+            "truth": 1,
+            "score": 0.33821441623575577
+          },
+          {
+            "file": "kasus 23_POST_3.wav",
+            "truth": 1,
+            "score": 0.3653840273634253
+          },
+          {
+            "file": "kasus 24_POST_1.wav",
+            "truth": 1,
+            "score": 0.41964862570037437
+          },
+          {
+            "file": "kasus 25_POST_2.wav",
+            "truth": 1,
+            "score": 0.39845960500539235
+          },
+          {
+            "file": "kasus 26_POST_1.wav",
+            "truth": 1,
+            "score": 0.5575029534531631
+          },
+          {
+            "file": "kasus 27_POST_2.wav",
+            "truth": 1,
+            "score": 0.45220342843705336
+          },
+          {
+            "file": "kasus 3_PRE_3.wav",
+            "truth": 1,
+            "score": 0.48065748451625506
+          },
+          {
+            "file": "kasus 6_POST_2.wav",
+            "truth": 1,
+            "score": 0.5730636918040224
+          },
+          {
+            "file": "kasus 7_POST_2.wav",
+            "truth": 1,
+            "score": 0.4020801740541869
+          },
+          {
+            "file": "kasus 7_PRE_2.wav",
+            "truth": 1,
+            "score": 0.532713225773723
+          },
+          {
+            "file": "kasus 8_POST_1.wav",
+            "truth": 1,
+            "score": 0.4484903813684874
+          },
+          {
+            "file": "kasus 9_POST_1.wav",
+            "truth": 1,
+            "score": 0.44443195150130427
+          }
+        ]
+      },
+      "noisy_clinical": {
+        "recordings": 21,
+        "pain_recordings": 21,
+        "pain_correct": 0,
+        "pain_recall": 0.0,
+        "nonpain_recordings": 0,
+        "nonpain_correct": 0,
+        "specificity": 0.0,
+        "rows": [
+          {
+            "file": "kasus 10_POST_2.wav",
+            "truth": 1,
+            "score": 0.3634336885730836
+          },
+          {
+            "file": "kasus 10_PRE_1.wav",
+            "truth": 1,
+            "score": 0.3308176863300439
+          },
+          {
+            "file": "kasus 11_POST_3.wav",
+            "truth": 1,
+            "score": 0.36492790133195346
+          },
+          {
+            "file": "kasus 13_POST_1.wav",
+            "truth": 1,
+            "score": 0.36760263565450085
+          },
+          {
+            "file": "kasus 14_POST_1.wav",
+            "truth": 1,
+            "score": 0.3797727638790969
+          },
+          {
+            "file": "kasus 15_POST_2.wav",
+            "truth": 1,
+            "score": 0.33774795459305024
+          },
+          {
+            "file": "kasus 17_POST_2.wav",
+            "truth": 1,
+            "score": 0.39767401865138147
+          },
+          {
+            "file": "kasus 18_POST_1.wav",
+            "truth": 1,
+            "score": 0.4622514647748992
+          },
+          {
+            "file": "kasus 19_POST_1.wav",
+            "truth": 1,
+            "score": 0.3703524220188649
+          },
+          {
+            "file": "kasus 1_POST_1.wav",
+            "truth": 1,
+            "score": 0.4388034060052564
+          },
+          {
+            "file": "kasus 23_POST_3.wav",
+            "truth": 1,
+            "score": 0.4647304859996555
+          },
+          {
+            "file": "kasus 24_POST_1.wav",
+            "truth": 1,
+            "score": 0.3910413536214075
+          },
+          {
+            "file": "kasus 25_POST_2.wav",
+            "truth": 1,
+            "score": 0.3740653877218636
+          },
+          {
+            "file": "kasus 26_POST_1.wav",
+            "truth": 1,
+            "score": 0.5771760296585339
+          },
+          {
+            "file": "kasus 27_POST_2.wav",
+            "truth": 1,
+            "score": 0.46012266837388244
+          },
+          {
+            "file": "kasus 3_PRE_3.wav",
+            "truth": 1,
+            "score": 0.43101297534130417
+          },
+          {
+            "file": "kasus 6_POST_2.wav",
+            "truth": 1,
+            "score": 0.5400510514317286
+          },
+          {
+            "file": "kasus 7_POST_2.wav",
+            "truth": 1,
+            "score": 0.5188149636358222
+          },
+          {
+            "file": "kasus 7_PRE_2.wav",
+            "truth": 1,
+            "score": 0.4875659954395659
+          },
+          {
+            "file": "kasus 8_POST_1.wav",
+            "truth": 1,
+            "score": 0.5808885235397766
+          },
+          {
+            "file": "kasus 9_POST_1.wav",
+            "truth": 1,
+            "score": 0.4449869797332197
+          }
+        ]
+      },
+      "combined_clinical_recall": 0.0
+    },
+    "svc_2": {
+      "validation_auc": 0.8137,
+      "validation_average_precision": 0.3958,
+      "threshold": 0.548994,
+      "validation_pain_recall": 0.3878,
+      "validation_specificity": 0.97,
+      "clean_clinical": {
+        "recordings": 21,
+        "pain_recordings": 21,
+        "pain_correct": 0,
+        "pain_recall": 0.0,
+        "nonpain_recordings": 0,
+        "nonpain_correct": 0,
+        "specificity": 0.0,
+        "rows": [
+          {
+            "file": "kasus 10_POST_2.wav",
+            "truth": 1,
+            "score": 0.25422933049579416
+          },
+          {
+            "file": "kasus 10_PRE_1.wav",
+            "truth": 1,
+            "score": 0.5170271662199717
+          },
+          {
+            "file": "kasus 11_POST_3.wav",
+            "truth": 1,
+            "score": 0.37436408839482166
+          },
+          {
+            "file": "kasus 13_POST_1.wav",
+            "truth": 1,
+            "score": 0.33650621544113624
+          },
+          {
+            "file": "kasus 14_POST_1.wav",
+            "truth": 1,
+            "score": 0.3496638717502396
+          },
+          {
+            "file": "kasus 15_POST_2.wav",
+            "truth": 1,
+            "score": 0.4749972752177829
+          },
+          {
+            "file": "kasus 17_POST_2.wav",
+            "truth": 1,
+            "score": 0.29759245602455847
+          },
+          {
+            "file": "kasus 18_POST_1.wav",
+            "truth": 1,
+            "score": 0.4143379583771077
+          },
+          {
+            "file": "kasus 19_POST_1.wav",
+            "truth": 1,
+            "score": 0.36301966297306765
+          },
+          {
+            "file": "kasus 1_POST_1.wav",
+            "truth": 1,
+            "score": 0.3009633582622837
+          },
+          {
+            "file": "kasus 23_POST_3.wav",
+            "truth": 1,
+            "score": 0.3369712334728725
+          },
+          {
+            "file": "kasus 24_POST_1.wav",
+            "truth": 1,
+            "score": 0.41113438941439895
+          },
+          {
+            "file": "kasus 25_POST_2.wav",
+            "truth": 1,
+            "score": 0.33210334190064905
+          },
+          {
+            "file": "kasus 26_POST_1.wav",
+            "truth": 1,
+            "score": 0.4849211002705453
+          },
+          {
+            "file": "kasus 27_POST_2.wav",
+            "truth": 1,
+            "score": 0.41510379187804103
+          },
+          {
+            "file": "kasus 3_PRE_3.wav",
+            "truth": 1,
+            "score": 0.4517117362696068
+          },
+          {
+            "file": "kasus 6_POST_2.wav",
+            "truth": 1,
+            "score": 0.4895741173840775
+          },
+          {
+            "file": "kasus 7_POST_2.wav",
+            "truth": 1,
+            "score": 0.3688620366472637
+          },
+          {
+            "file": "kasus 7_PRE_2.wav",
+            "truth": 1,
+            "score": 0.474454918865106
+          },
+          {
+            "file": "kasus 8_POST_1.wav",
+            "truth": 1,
+            "score": 0.4244880726934251
+          },
+          {
+            "file": "kasus 9_POST_1.wav",
+            "truth": 1,
+            "score": 0.39930299995486
+          }
+        ]
+      },
+      "noisy_clinical": {
+        "recordings": 21,
+        "pain_recordings": 21,
+        "pain_correct": 0,
+        "pain_recall": 0.0,
+        "nonpain_recordings": 0,
+        "nonpain_correct": 0,
+        "specificity": 0.0,
+        "rows": [
+          {
+            "file": "kasus 10_POST_2.wav",
+            "truth": 1,
+            "score": 0.3372604712966491
+          },
+          {
+            "file": "kasus 10_PRE_1.wav",
+            "truth": 1,
+            "score": 0.32387703833391907
+          },
+          {
+            "file": "kasus 11_POST_3.wav",
+            "truth": 1,
+            "score": 0.32213010300352246
+          },
+          {
+            "file": "kasus 13_POST_1.wav",
+            "truth": 1,
+            "score": 0.3243827811890185
+          },
+          {
+            "file": "kasus 14_POST_1.wav",
+            "truth": 1,
+            "score": 0.32927449854232155
+          },
+          {
+            "file": "kasus 15_POST_2.wav",
+            "truth": 1,
+            "score": 0.3147186187734612
+          },
+          {
+            "file": "kasus 17_POST_2.wav",
+            "truth": 1,
+            "score": 0.36716150079439297
+          },
+          {
+            "file": "kasus 18_POST_1.wav",
+            "truth": 1,
+            "score": 0.40110243138784524
+          },
+          {
+            "file": "kasus 19_POST_1.wav",
+            "truth": 1,
+            "score": 0.33165971755467855
+          },
+          {
+            "file": "kasus 1_POST_1.wav",
+            "truth": 1,
+            "score": 0.38081938212253513
+          },
+          {
+            "file": "kasus 23_POST_3.wav",
+            "truth": 1,
+            "score": 0.40617055961512966
+          },
+          {
+            "file": "kasus 24_POST_1.wav",
+            "truth": 1,
+            "score": 0.35567648779693134
+          },
+          {
+            "file": "kasus 25_POST_2.wav",
+            "truth": 1,
+            "score": 0.3030733591556997
+          },
+          {
+            "file": "kasus 26_POST_1.wav",
+            "truth": 1,
+            "score": 0.5174647722140319
+          },
+          {
+            "file": "kasus 27_POST_2.wav",
+            "truth": 1,
+            "score": 0.4284572020067862
+          },
+          {
+            "file": "kasus 3_PRE_3.wav",
+            "truth": 1,
+            "score": 0.40785637380411366
+          },
+          {
+            "file": "kasus 6_POST_2.wav",
+            "truth": 1,
+            "score": 0.4618727831512291
+          },
+          {
+            "file": "kasus 7_POST_2.wav",
+            "truth": 1,
+            "score": 0.4667303565685619
+          },
+          {
+            "file": "kasus 7_PRE_2.wav",
+            "truth": 1,
+            "score": 0.4238838193679711
+          },
+          {
+            "file": "kasus 8_POST_1.wav",
+            "truth": 1,
+            "score": 0.5392661337541479
+          },
+          {
+            "file": "kasus 9_POST_1.wav",
+            "truth": 1,
+            "score": 0.4027219015189553
+          }
+        ]
+      },
+      "combined_clinical_recall": 0.0
+    },
+    "hist": {
+      "validation_auc": 0.7224,
+      "validation_average_precision": 0.2151,
+      "threshold": 0.68892,
+      "validation_pain_recall": 0.2347,
+      "validation_specificity": 0.974,
+      "clean_clinical": {
+        "recordings": 21,
+        "pain_recordings": 21,
+        "pain_correct": 0,
+        "pain_recall": 0.0,
+        "nonpain_recordings": 0,
+        "nonpain_correct": 0,
+        "specificity": 0.0,
+        "rows": [
+          {
+            "file": "kasus 10_POST_2.wav",
+            "truth": 1,
+            "score": 0.09122960240619955
+          },
+          {
+            "file": "kasus 10_PRE_1.wav",
+            "truth": 1,
+            "score": 0.4544369710915583
+          },
+          {
+            "file": "kasus 11_POST_3.wav",
+            "truth": 1,
+            "score": 0.4960741369193811
+          },
+          {
+            "file": "kasus 13_POST_1.wav",
+            "truth": 1,
+            "score": 0.22888672399017823
+          },
+          {
+            "file": "kasus 14_POST_1.wav",
+            "truth": 1,
+            "score": 0.4423105336512778
+          },
+          {
+            "file": "kasus 15_POST_2.wav",
+            "truth": 1,
+            "score": 0.5759150992259079
+          },
+          {
+            "file": "kasus 17_POST_2.wav",
+            "truth": 1,
+            "score": 0.20337001526116674
+          },
+          {
+            "file": "kasus 18_POST_1.wav",
+            "truth": 1,
+            "score": 0.5807746328907356
+          },
+          {
+            "file": "kasus 19_POST_1.wav",
+            "truth": 1,
+            "score": 0.3152282715417769
+          },
+          {
+            "file": "kasus 1_POST_1.wav",
+            "truth": 1,
+            "score": 0.3702960888407778
+          },
+          {
+            "file": "kasus 23_POST_3.wav",
+            "truth": 1,
+            "score": 0.3069811041517755
+          },
+          {
+            "file": "kasus 24_POST_1.wav",
+            "truth": 1,
+            "score": 0.2900693181177797
+          },
+          {
+            "file": "kasus 25_POST_2.wav",
+            "truth": 1,
+            "score": 0.31428072637737037
+          },
+          {
+            "file": "kasus 26_POST_1.wav",
+            "truth": 1,
+            "score": 0.6799905852623775
+          },
+          {
+            "file": "kasus 27_POST_2.wav",
+            "truth": 1,
+            "score": 0.42426054358143517
+          },
+          {
+            "file": "kasus 3_PRE_3.wav",
+            "truth": 1,
+            "score": 0.32512392962344416
+          },
+          {
+            "file": "kasus 6_POST_2.wav",
+            "truth": 1,
+            "score": 0.5925791796113098
+          },
+          {
+            "file": "kasus 7_POST_2.wav",
+            "truth": 1,
+            "score": 0.4551889181065481
+          },
+          {
+            "file": "kasus 7_PRE_2.wav",
+            "truth": 1,
+            "score": 0.5685054607604737
+          },
+          {
+            "file": "kasus 8_POST_1.wav",
+            "truth": 1,
+            "score": 0.3140913758934388
+          },
+          {
+            "file": "kasus 9_POST_1.wav",
+            "truth": 1,
+            "score": 0.48502993710751596
+          }
+        ]
+      },
+      "noisy_clinical": {
+        "recordings": 21,
+        "pain_recordings": 21,
+        "pain_correct": 0,
+        "pain_recall": 0.0,
+        "nonpain_recordings": 0,
+        "nonpain_correct": 0,
+        "specificity": 0.0,
+        "rows": [
+          {
+            "file": "kasus 10_POST_2.wav",
+            "truth": 1,
+            "score": 0.27413572104665274
+          },
+          {
+            "file": "kasus 10_PRE_1.wav",
+            "truth": 1,
+            "score": 0.22700496225582803
+          },
+          {
+            "file": "kasus 11_POST_3.wav",
+            "truth": 1,
+            "score": 0.4568257366822117
+          },
+          {
+            "file": "kasus 13_POST_1.wav",
+            "truth": 1,
+            "score": 0.2525349188669625
+          },
+          {
+            "file": "kasus 14_POST_1.wav",
+            "truth": 1,
+            "score": 0.276612582656889
+          },
+          {
+            "file": "kasus 15_POST_2.wav",
+            "truth": 1,
+            "score": 0.16708680783976881
+          },
+          {
+            "file": "kasus 17_POST_2.wav",
+            "truth": 1,
+            "score": 0.3390648557517804
+          },
+          {
+            "file": "kasus 18_POST_1.wav",
+            "truth": 1,
+            "score": 0.4860384305221446
+          },
+          {
+            "file": "kasus 19_POST_1.wav",
+            "truth": 1,
+            "score": 0.21571522222418527
+          },
+          {
+            "file": "kasus 1_POST_1.wav",
+            "truth": 1,
+            "score": 0.5386054005191578
+          },
+          {
+            "file": "kasus 23_POST_3.wav",
+            "truth": 1,
+            "score": 0.42880326069816044
+          },
+          {
+            "file": "kasus 24_POST_1.wav",
+            "truth": 1,
+            "score": 0.3216634844185124
+          },
+          {
+            "file": "kasus 25_POST_2.wav",
+            "truth": 1,
+            "score": 0.3225163384343144
+          },
+          {
+            "file": "kasus 26_POST_1.wav",
+            "truth": 1,
+            "score": 0.5150609492360011
+          },
+          {
+            "file": "kasus 27_POST_2.wav",
+            "truth": 1,
+            "score": 0.37435036610372713
+          },
+          {
+            "file": "kasus 3_PRE_3.wav",
+            "truth": 1,
+            "score": 0.2749378432728537
+          },
+          {
+            "file": "kasus 6_POST_2.wav",
+            "truth": 1,
+            "score": 0.45678106780304645
+          },
+          {
+            "file": "kasus 7_POST_2.wav",
+            "truth": 1,
+            "score": 0.5843641090597481
+          },
+          {
+            "file": "kasus 7_PRE_2.wav",
+            "truth": 1,
+            "score": 0.4760201797496825
+          },
+          {
+            "file": "kasus 8_POST_1.wav",
+            "truth": 1,
+            "score": 0.5288128559862775
+          },
+          {
+            "file": "kasus 9_POST_1.wav",
+            "truth": 1,
+            "score": 0.45638932309474617
+          }
+        ]
+      },
+      "combined_clinical_recall": 0.0
+    }
+  },
+  "external": [
+    {
+      "file": "mix_01_hungry_quiet_nursery_20db.wav",
+      "expected": "hungry",
+      "pain_score": 0.1178,
+      "would_override_to_pain": false,
+      "correct_override": true
+    },
+    {
+      "file": "mix_02_sleepy_air_conditioner_15db.wav",
+      "expected": "sleepy",
+      "pain_score": 0.0078,
+      "would_override_to_pain": false,
+      "correct_override": true
+    },
+    {
+      "file": "mix_03_pain_ceiling_fan_10db.wav",
+      "expected": "pain",
+      "pain_score": 0.5759,
+      "would_override_to_pain": true,
+      "correct_override": true
+    },
+    {
+      "file": "mix_04_burp_plastic_wrapper_10db.wav",
+      "expected": "burp",
+      "pain_score": 0.0764,
+      "would_override_to_pain": false,
+      "correct_override": true
+    },
+    {
+      "file": "mix_05_discomfort_tv_murmur_8db.wav",
+      "expected": "discomfort",
+      "pain_score": 0.065,
+      "would_override_to_pain": false,
+      "correct_override": true
+    },
+    {
+      "file": "mix_06_hungry_air_conditioner_5db.wav",
+      "expected": "hungry",
+      "pain_score": 0.0788,
+      "would_override_to_pain": false,
+      "correct_override": true
+    },
+    {
+      "file": "realmix_01_hungry_vacuum_cleaner_10db.wav",
+      "expected": "hungry",
+      "pain_score": 0.0867,
+      "would_override_to_pain": false,
+      "correct_override": true
+    },
+    {
+      "file": "realmix_02_sleepy_rain_8db.wav",
+      "expected": "sleepy",
+      "pain_score": 0.05,
+      "would_override_to_pain": false,
+      "correct_override": true
+    },
+    {
+      "file": "realmix_03_pain_washing_machine_10db.wav",
+      "expected": "pain",
+      "pain_score": 0.3079,
+      "would_override_to_pain": false,
+      "correct_override": false
+    },
+    {
+      "file": "realmix_04_burp_footsteps_8db.wav",
+      "expected": "burp",
+      "pain_score": 0.0883,
+      "would_override_to_pain": false,
+      "correct_override": true
+    },
+    {
+      "file": "realmix_05_discomfort_laughing_8db.wav",
+      "expected": "discomfort",
+      "pain_score": 0.051,
+      "would_override_to_pain": false,
+      "correct_override": true
+    },
+    {
+      "file": "realmix_06_hungry_door_wood_creaks_8db.wav",
+      "expected": "hungry",
+      "pain_score": 0.3048,
+      "would_override_to_pain": false,
+      "correct_override": true
+    }
+  ],
+  "elapsed_seconds": 62.5
+}

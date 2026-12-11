@@ -313,6 +313,19 @@ async def classify_audio(
         "audio_noise_like": result.audio_noise_like,
         "audio_non_cry": result.audio_non_cry,
         "cry_probability": result.cry_probability,
+        "non_cry_gate": getattr(result, "non_cry_gate", False),
+        "non_cry_probability": getattr(
+            result, "non_cry_probability", None
+        ),
+        "noise_robust_cause": getattr(
+            result, "noise_robust_cause", None
+        ),
+        "noise_robust_confidence": getattr(
+            result, "noise_robust_confidence", None
+        ),
+        "audio_cause_source": getattr(
+            result, "audio_cause_source", "primary"
+        ),
         "low_trust": result.low_trust,
         "ood_decision": result.ood_decision,
         "trusted": result.trusted,
@@ -615,6 +628,27 @@ async def websocket_live(ws: WebSocket):
                         "audio_silent": result.audio_silent,
                         "audio_non_cry": result.audio_non_cry,
                         "cry_probability": result.cry_probability,
+                        "non_cry_gate": getattr(
+                            result, "non_cry_gate", False
+                        ),
+                        "non_cry_probability": getattr(
+                            result, "non_cry_probability", None
+                        ),
+                        "noise_robust_cause": getattr(
+                            result, "noise_robust_cause", None
+                        ),
+                        "noise_robust_confidence": (
+                            getattr(
+                                result,
+                                "noise_robust_confidence",
+                                None,
+                            )
+                        ),
+                        "audio_cause_source": getattr(
+                            result,
+                            "audio_cause_source",
+                            "primary",
+                        ),
                         "ood_decision": result.ood_decision,
                     })
     except Exception:

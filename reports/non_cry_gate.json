@@ -1,0 +1,247 @@
+{
+  "schema": "cry-agent-non-cry-gate-v1",
+  "generated_at": "2026-12-10T14:42:07",
+  "model": "/Users/mubao/.config/cry-agent/models/non_cry_gate.joblib",
+  "algorithm": "ExtraTreesClassifier",
+  "features": 95,
+  "samples": {
+    "total": 7153,
+    "cry": 5086,
+    "non_cry": 2067
+  },
+  "excluded_challenge_positive_files": [
+    "1309B82C-F146-46F0-A723-45345AFA6EA8-1430059849-1.0-f-04-hu.wav",
+    "af30880e-5f98-4dc0-b37a-be6b21fa0ba3-1431240072536-1.7-m-26-bu.wav",
+    "d6cda191-4962-4308-9a36-46d5648a95ed-1431700390946-1.7-m-04-bp.wav",
+    "eea17285-4ab9-4d34-a2f5-55fc8c866ac6-1431887695278-1.7-f-26-ti.wav",
+    "f5b29377-7cd6-4688-942c-5a07add39dc5-1437480263225-1.7-f-26-dc.wav"
+  ],
+  "validation": {
+    "method": "StratifiedGroupKFold by source recording",
+    "folds": 5,
+    "auc_non_cry": 0.989796,
+    "threshold": 0.575,
+    "cry_reject_rate": 0.0096,
+    "non_cry_recall": 0.8128,
+    "balanced_accuracy": 0.9016
+  },
+  "threshold": 0.575,
+  "primary_max_cry_probability": 0.6,
+  "per_category": {
+    "airplane": {
+      "samples": 46,
+      "recall": 0.7826
+    },
+    "breathing": {
+      "samples": 44,
+      "recall": 1.0
+    },
+    "brushing_teeth": {
+      "samples": 48,
+      "recall": 0.9583
+    },
+    "can_opening": {
+      "samples": 38,
+      "recall": 1.0
+    },
+    "car_horn": {
+      "samples": 36,
+      "recall": 0.7778
+    },
+    "cat": {
+      "samples": 38,
+      "recall": 0.5789
+    },
+    "chainsaw": {
+      "samples": 46,
+      "recall": 0.9348
+    },
+    "chirping_birds": {
+      "samples": 32,
+      "recall": 0.625
+    },
+    "church_bells": {
+      "samples": 40,
+      "recall": 0.575
+    },
+    "clapping": {
+      "samples": 38,
+      "recall": 0.8158
+    },
+    "clock_alarm": {
+      "samples": 48,
+      "recall": 0.875
+    },
+    "clock_tick": {
+      "samples": 38,
+      "recall": 0.6842
+    },
+    "coughing": {
+      "samples": 44,
+      "recall": 0.6818
+    },
+    "cow": {
+      "samples": 40,
+      "recall": 0.725
+    },
+    "crackling_fire": {
+      "samples": 42,
+      "recall": 0.9524
+    },
+    "crickets": {
+      "samples": 40,
+      "recall": 0.9
+    },
+    "crow": {
+      "samples": 48,
+      "recall": 0.6667
+    },
+    "dog": {
+      "samples": 36,
+      "recall": 0.5278
+    },
+    "door_wood_creaks": {
+      "samples": 46,
+      "recall": 0.7826
+    },
+    "door_wood_knock": {
+      "samples": 36,
+      "recall": 1.0
+    },
+    "drinking_sipping": {
+      "samples": 42,
+      "recall": 0.881
+    },
+    "engine": {
+      "samples": 44,
+      "recall": 1.0
+    },
+    "fireworks": {
+      "samples": 42,
+      "recall": 0.9762
+    },
+    "footsteps": {
+      "samples": 40,
+      "recall": 0.7
+    },
+    "frog": {
+      "samples": 34,
+      "recall": 0.9118
+    },
+    "glass_breaking": {
+      "samples": 32,
+      "recall": 0.9375
+    },
+    "hand_saw": {
+      "samples": 38,
+      "recall": 0.7105
+    },
+    "helicopter": {
+      "samples": 38,
+      "recall": 1.0
+    },
+    "hen": {
+      "samples": 32,
+      "recall": 0.4688
+    },
+    "insects": {
+      "samples": 48,
+      "recall": 0.75
+    },
+    "keyboard_typing": {
+      "samples": 40,
+      "recall": 0.875
+    },
+    "laughing": {
+      "samples": 44,
+      "recall": 0.5227
+    },
+    "mic_ambient": {
+      "samples": 15,
+      "recall": 1.0
+    },
+    "mic_noise": {
+      "samples": 75,
+      "recall": 0.92
+    },
+    "mic_speech": {
+      "samples": 15,
+      "recall": 0.6
+    },
+    "mouse_click": {
+      "samples": 32,
+      "recall": 0.9375
+    },
+    "pig": {
+      "samples": 32,
+      "recall": 0.3438
+    },
+    "pouring_water": {
+      "samples": 44,
+      "recall": 0.75
+    },
+    "rain": {
+      "samples": 42,
+      "recall": 0.9762
+    },
+    "rooster": {
+      "samples": 44,
+      "recall": 0.6591
+    },
+    "sea_waves": {
+      "samples": 36,
+      "recall": 0.7778
+    },
+    "sheep": {
+      "samples": 40,
+      "recall": 0.725
+    },
+    "siren": {
+      "samples": 32,
+      "recall": 0.625
+    },
+    "sneezing": {
+      "samples": 46,
+      "recall": 0.8696
+    },
+    "snoring": {
+      "samples": 42,
+      "recall": 0.9286
+    },
+    "thunderstorm": {
+      "samples": 48,
+      "recall": 1.0
+    },
+    "toilet_flush": {
+      "samples": 42,
+      "recall": 0.8333
+    },
+    "train": {
+      "samples": 42,
+      "recall": 1.0
+    },
+    "vacuum_cleaner": {
+      "samples": 32,
+      "recall": 0.9688
+    },
+    "washing_machine": {
+      "samples": 34,
+      "recall": 0.9412
+    },
+    "water_drops": {
+      "samples": 32,
+      "recall": 0.6562
+    },
+    "wind": {
+      "samples": 44,
+      "recall": 0.8182
+    }
+  },
+  "cross_corpus": null,
+  "mic_weight": 4.0,
+  "input_sources": {
+    "cry": "Donate-a-Cry, InfantCry-DBL, DynamicSuperb",
+    "non_cry": "ESC-50 excluding crying_baby",
+    "hard_negatives": "device-recorded noise, speech and ambient clips"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "cry-agent-duplicate-source-audit-v1",
+  "playback": "none",
+  "source": {
+    "dataset": "nivaskumarv/infant-cry-b-paint-burping-discomfort-hungry-tired",
+    "license": "CC0"
+  },
+  "candidate_wav_recordings": 457,
+  "unique_candidate_byte_hashes": 457,
+  "exact_existing_cache_matches": 457,
+  "new_recordings": 0,
+  "candidate_belly_pain_recordings": 17,
+  "new_belly_pain_recordings": 0,
+  "conclusion": "Every candidate WAV is an exact byte duplicate of an existing Donate-a-Cry recording."
+}

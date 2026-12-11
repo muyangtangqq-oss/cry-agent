@@ -1,0 +1,266 @@
+{
+  "schema": "cry-agent-low-snr-pain-v1",
+  "playback": "none",
+  "samples": 728,
+  "snrs_db": [
+    3.0,
+    5.0,
+    8.0,
+    10.0
+  ],
+  "base_training": "core corpora only",
+  "expanded_training": "core corpora plus deduplicated InfantCry-DBL Tier-2",
+  "results": {
+    "base": {
+      "n": 728,
+      "accuracy": 0.3132,
+      "predicted": {
+        "discomfort": 38,
+        "hungry": 349,
+        "sleepy": 97,
+        "pain": 228,
+        "burp": 16
+      },
+      "by_snr": {
+        "3.0": {
+          "n": 182,
+          "accuracy": 0.2747
+        },
+        "5.0": {
+          "n": 182,
+          "accuracy": 0.3022
+        },
+        "8.0": {
+          "n": 182,
+          "accuracy": 0.3407
+        },
+        "10.0": {
+          "n": 182,
+          "accuracy": 0.3352
+        }
+      }
+    },
+    "expanded": {
+      "n": 728,
+      "accuracy": 0.3887,
+      "predicted": {
+        "burp": 49,
+        "hungry": 226,
+        "sleepy": 141,
+        "pain": 283,
+        "discomfort": 29
+      },
+      "by_snr": {
+        "3.0": {
+          "n": 182,
+          "accuracy": 0.3132
+        },
+        "5.0": {
+          "n": 182,
+          "accuracy": 0.4066
+        },
+        "8.0": {
+          "n": 182,
+          "accuracy": 0.4231
+        },
+        "10.0": {
+          "n": 182,
+          "accuracy": 0.4121
+        }
+      }
+    },
+    "without_tier2_pain": {
+      "n": 728,
+      "accuracy": 0.2376,
+      "predicted": {
+        "burp": 55,
+        "hungry": 269,
+        "sleepy": 204,
+        "pain": 173,
+        "discomfort": 27
+      },
+      "by_snr": {
+        "3.0": {
+          "n": 182,
+          "accuracy": 0.1923
+        },
+        "5.0": {
+          "n": 182,
+          "accuracy": 0.2253
+        },
+        "8.0": {
+          "n": 182,
+          "accuracy": 0.2802
+        },
+        "10.0": {
+          "n": 182,
+          "accuracy": 0.2527
+        }
+      }
+    },
+    "core_pain_2x": {
+      "n": 728,
+      "accuracy": 0.4341,
+      "predicted": {
+        "burp": 51,
+        "hungry": 204,
+        "sleepy": 135,
+        "pain": 316,
+        "discomfort": 22
+      },
+      "by_snr": {
+        "3.0": {
+          "n": 182,
+          "accuracy": 0.3736
+        },
+        "5.0": {
+          "n": 182,
+          "accuracy": 0.4451
+        },
+        "8.0": {
+          "n": 182,
+          "accuracy": 0.4615
+        },
+        "10.0": {
+          "n": 182,
+          "accuracy": 0.456
+        }
+      }
+    },
+    "dynamic_pain_2x": {
+      "n": 728,
+      "accuracy": 0.4135,
+      "predicted": {
+        "burp": 46,
+        "hungry": 216,
+        "sleepy": 143,
+        "pain": 301,
+        "discomfort": 22
+      },
+      "by_snr": {
+        "3.0": {
+          "n": 182,
+          "accuracy": 0.3516
+        },
+        "5.0": {
+          "n": 182,
+          "accuracy": 0.4341
+        },
+        "8.0": {
+          "n": 182,
+          "accuracy": 0.4451
+        },
+        "10.0": {
+          "n": 182,
+          "accuracy": 0.4231
+        }
+      }
+    }
+  },
+  "by_source": {
+    "donate": {
+      "n": 60,
+      "accuracy": {
+        "base": 0.0833,
+        "expanded": 0.0667,
+        "without_tier2_pain": 0.0833,
+        "core_pain_2x": 0.1167,
+        "dynamic_pain_2x": 0.1167
+      }
+    },
+    "dbl": {
+      "n": 240,
+      "accuracy": {
+        "base": 0.375,
+        "expanded": 0.5,
+        "without_tier2_pain": 0.3208,
+        "core_pain_2x": 0.5167,
+        "dynamic_pain_2x": 0.5
+      }
+    },
+    "dynamic": {
+      "n": 68,
+      "accuracy": {
+        "base": 0.1912,
+        "expanded": 0.0588,
+        "without_tier2_pain": 0.1471,
+        "core_pain_2x": 0.2941,
+        "dynamic_pain_2x": 0.2059
+      }
+    },
+    "dbl_tier2": {
+      "n": 360,
+      "accuracy": {
+        "base": 0.3333,
+        "expanded": 0.4306,
+        "without_tier2_pain": 0.225,
+        "core_pain_2x": 0.4583,
+        "dynamic_pain_2x": 0.4444
+      }
+    }
+  },
+  "expanded_classification_report": {
+    "burp": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "discomfort": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "hungry": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "lonely": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "pain": {
+      "precision": 1.0,
+      "recall": 0.38873626373626374,
+      "f1-score": 0.559841740850643,
+      "support": 728.0
+    },
+    "sleepy": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "startle": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "temperature": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "accuracy": 0.38873626373626374,
+    "macro avg": {
+      "precision": 0.125,
+      "recall": 0.04859203296703297,
+      "f1-score": 0.06998021760633037,
+      "support": 728.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 0.38873626373626374,
+      "f1-score": 0.559841740850643,
+      "support": 728.0
+    }
+  },
+  "elapsed_seconds": 463.7
+}
