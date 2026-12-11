@@ -1,0 +1,352 @@
+{
+  "schema": "cry-agent-siccd-source-audit-v1",
+  "playback": "none",
+  "source": {
+    "dataset": "SICCD Original split 80/10/10",
+    "doi": "10.5281/zenodo.24964265",
+    "license": "CC-BY-4.0",
+    "archive_size": 531460636,
+    "archive_md5": "4a3d5e682123f0cf32f3501959a45bf7",
+    "archive_sha256": "a99e48f22976134825a4e5b5f0af4ce12939e320406e17310055cc315e885376",
+    "metadata_sha256": "bac20873303e0d6ff39664a0c6ad9cace8c6a36e1a30caa7b26ab17e045261b4",
+    "label_semantics": "Uploader-provided Need Attention, Physical Pains, and Scared classes; no clinical pain confirmation."
+  },
+  "layout": {
+    "recordings": 2248,
+    "wav_files": 2248,
+    "spectrogram_files": 2248,
+    "missing_metadata_files": 0,
+    "unexpected_wav_files": 0,
+    "classes": {
+      "Physical_Pains": 717,
+      "Need_Attention": 940,
+      "Scared": 591
+    },
+    "splits": {
+      "train": 1798,
+      "val": 225,
+      "test": 225
+    },
+    "split_class_counts": {
+      "test/Need_Attention": 94,
+      "test/Physical_Pains": 72,
+      "test/Scared": 59,
+      "train/Need_Attention": 752,
+      "train/Physical_Pains": 573,
+      "train/Scared": 473,
+      "val/Need_Attention": 94,
+      "val/Physical_Pains": 72,
+      "val/Scared": 59
+    },
+    "native_sample_rates": {
+      "1600": 6,
+      "16000": 1722,
+      "44100": 115,
+      "8000": 405
+    },
+    "output_sample_rate": [
+      "16000"
+    ],
+    "output_duration_seconds": [
+      "4"
+    ],
+    "metadata_fields": [
+      "bit_depth",
+      "channels",
+      "class",
+      "db_reference_used",
+      "duration_sec",
+      "estimated_snr_db",
+      "file_name",
+      "file_size_mb",
+      "native_sample_rate",
+      "preprocessing",
+      "raw_duration_sec",
+      "sample_rate",
+      "spectrogram_file",
+      "spectrogram_shape",
+      "split",
+      "trimmed_active_duration_sec"
+    ]
+  },
+  "grouping": {
+    "available_fields": [],
+    "missing_fields": [
+      "baby_id",
+      "infant_id",
+      "recording_id",
+      "session_id",
+      "source_hash",
+      "source_id",
+      "upstream_file"
+    ],
+    "grouped_validation_possible": false,
+    "warning": "The supplied train/validation/test split has no infant, session, upstream-source, or source-hash key."
+  },
+  "duplicate_checks": {
+    "internal_byte_duplicate_groups": 1,
+    "internal_byte_duplicate_files": 2,
+    "internal_pcm_duplicate_groups": 1,
+    "internal_pcm_duplicate_files": 2,
+    "exact_local_byte_matches_outside_source": 0,
+    "exact_training_cache_byte_matches": 0,
+    "exact_training_cache_pcm_matches": 0,
+    "reference_recordings": 2993,
+    "valid_candidate_fingerprints": 2248,
+    "valid_reference_fingerprints": 2991,
+    "internal_nearest_same_class": 2084,
+    "internal_nearest_same_split": 1592,
+    "internal_matches_at_threshold": {
+      "0.999": 365,
+      "0.995": 513,
+      "0.99": 635,
+      "0.98": 763,
+      "0.95": 981
+    },
+    "training_cache_matches_at_threshold": {
+      "0.999": 6,
+      "0.995": 26,
+      "0.99": 45,
+      "0.98": 121,
+      "0.95": 352
+    },
+    "top_internal_matches": [
+      {
+        "left": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00252.wav",
+        "left_class": "Physical_Pains",
+        "left_split": "train",
+        "right": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/test/Physical_Pains/Physical_Pains_test_orig_00054.wav",
+        "right_class": "Physical_Pains",
+        "right_split": "test",
+        "similarity": 1.0
+      },
+      {
+        "left": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/test/Physical_Pains/Physical_Pains_test_orig_00029.wav",
+        "left_class": "Physical_Pains",
+        "left_split": "test",
+        "right": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00303.wav",
+        "right_class": "Physical_Pains",
+        "right_split": "train",
+        "similarity": 1.0
+      },
+      {
+        "left": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/test/Physical_Pains/Physical_Pains_test_orig_00045.wav",
+        "left_class": "Physical_Pains",
+        "left_split": "test",
+        "right": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00034.wav",
+        "right_class": "Physical_Pains",
+        "right_split": "train",
+        "similarity": 1.0
+      },
+      {
+        "left": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00311.wav",
+        "left_class": "Physical_Pains",
+        "left_split": "train",
+        "right": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00252.wav",
+        "right_class": "Physical_Pains",
+        "right_split": "train",
+        "similarity": 1.0
+      },
+      {
+        "left": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00150.wav",
+        "left_class": "Physical_Pains",
+        "left_split": "train",
+        "right": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00361.wav",
+        "right_class": "Physical_Pains",
+        "right_split": "train",
+        "similarity": 1.0
+      },
+      {
+        "left": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00229.wav",
+        "left_class": "Physical_Pains",
+        "left_split": "train",
+        "right": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00119.wav",
+        "right_class": "Physical_Pains",
+        "right_split": "train",
+        "similarity": 1.0
+      },
+      {
+        "left": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00500.wav",
+        "left_class": "Physical_Pains",
+        "left_split": "train",
+        "right": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/val/Physical_Pains/Physical_Pains_val_orig_00045.wav",
+        "right_class": "Physical_Pains",
+        "right_split": "val",
+        "similarity": 1.0
+      },
+      {
+        "left": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Need_Attention/Need_Attention_train_orig_00404.wav",
+        "left_class": "Need_Attention",
+        "left_split": "train",
+        "right": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Need_Attention/Need_Attention_train_orig_00496.wav",
+        "right_class": "Need_Attention",
+        "right_split": "train",
+        "similarity": 1.0
+      },
+      {
+        "left": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00449.wav",
+        "left_class": "Physical_Pains",
+        "left_split": "train",
+        "right": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00472.wav",
+        "right_class": "Physical_Pains",
+        "right_split": "train",
+        "similarity": 1.0
+      },
+      {
+        "left": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00023.wav",
+        "left_class": "Physical_Pains",
+        "left_split": "train",
+        "right": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00412.wav",
+        "right_class": "Physical_Pains",
+        "right_split": "train",
+        "similarity": 1.0
+      }
+    ],
+    "top_training_cache_matches": [
+      {
+        "candidate": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/val/Need_Attention/Need_Attention_val_orig_00049.wav",
+        "candidate_class": "Need_Attention",
+        "candidate_split": "val",
+        "reference": "/Users/mubao/cry-data/donate/hungry/2439388A-9CF2-4D3B-9534-E6951FC9EAD4-1436877933-1.1-m-26-hu.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "donate"
+        ],
+        "similarity": 0.999514
+      },
+      {
+        "candidate": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Need_Attention/Need_Attention_train_orig_00567.wav",
+        "candidate_class": "Need_Attention",
+        "candidate_split": "train",
+        "reference": "/Users/mubao/cry-data/donate/hungry/e36730a9-d62b-4752-856f-b42feb1585df-1429975817524-1.7-m-04-hu.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "donate"
+        ],
+        "similarity": 0.999491
+      },
+      {
+        "candidate": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Need_Attention/Need_Attention_train_orig_00171.wav",
+        "candidate_class": "Need_Attention",
+        "candidate_split": "train",
+        "reference": "/Users/mubao/cry-data/donate/hungry/8C13A1F9-62CC-46AA-9192-BECE5CDD5CB0-1430249362-1.0-f-72-hu.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "donate"
+        ],
+        "similarity": 0.999291
+      },
+      {
+        "candidate": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Need_Attention/Need_Attention_train_orig_00390.wav",
+        "candidate_class": "Need_Attention",
+        "candidate_split": "train",
+        "reference": "/Users/mubao/cry-data/donate/hungry/08E9485B-2772-444B-A636-77E14DD14A8C-1431493453-1.0-m-04-hu.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "donate"
+        ],
+        "similarity": 0.999233
+      },
+      {
+        "candidate": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/val/Need_Attention/Need_Attention_val_orig_00028.wav",
+        "candidate_class": "Need_Attention",
+        "candidate_split": "val",
+        "reference": "/Users/mubao/cry-data/donate/hungry/4be720ce-a5e5-4a48-930f-a212f8a239f6-1434737694572-1.7-f-48-hu.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "donate"
+        ],
+        "similarity": 0.999208
+      },
+      {
+        "candidate": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Need_Attention/Need_Attention_train_orig_00047.wav",
+        "candidate_class": "Need_Attention",
+        "candidate_split": "train",
+        "reference": "/Users/mubao/cry-data/donate/hungry/f5b29377-7cd6-4688-942c-5a07add39dc5-1437178455960-1.7-f-26-hu.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "donate"
+        ],
+        "similarity": 0.99904
+      },
+      {
+        "candidate": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Physical_Pains/Physical_Pains_train_orig_00290.wav",
+        "candidate_class": "Physical_Pains",
+        "candidate_split": "train",
+        "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/eh/1060_M_eh.wav",
+        "reference_labels": [
+          "burp"
+        ],
+        "reference_sources": [
+          "dbl_tier2"
+        ],
+        "similarity": 0.998818
+      },
+      {
+        "candidate": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Need_Attention/Need_Attention_train_orig_00210.wav",
+        "candidate_class": "Need_Attention",
+        "candidate_split": "train",
+        "reference": "/Users/mubao/cry-data/donate/hungry/24f2a4e1-7161-42a3-a2a2-a29a2422c0b8-1430814730789-1.7-f-26-hu.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "donate"
+        ],
+        "similarity": 0.99859
+      },
+      {
+        "candidate": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Need_Attention/Need_Attention_train_orig_00648.wav",
+        "candidate_class": "Need_Attention",
+        "candidate_split": "train",
+        "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/lonely/lo-18.wav",
+        "reference_labels": [
+          "lonely"
+        ],
+        "reference_sources": [
+          "ccbysa4_fiveclass"
+        ],
+        "similarity": 0.998452
+      },
+      {
+        "candidate": "/Users/mubao/cry-data/siccd/extracted/Original_Split_80_10_10/audio/train/Need_Attention/Need_Attention_train_orig_00019.wav",
+        "candidate_class": "Need_Attention",
+        "candidate_split": "train",
+        "reference": "/Users/mubao/cry-data/donate/tired/1309B82C-F146-46F0-A723-45345AFA6EA8-1431172241-1.0-f-48-ti.wav",
+        "reference_labels": [
+          "sleepy"
+        ],
+        "reference_sources": [
+          "donate"
+        ],
+        "similarity": 0.99843
+      }
+    ]
+  },
+  "decision": {
+    "external_test_candidate": true,
+    "training_candidate": false,
+    "reason": "The archive lacks recording groups and source hashes. It can be deduplicated for an external pain-specificity test, but cannot safely supply grouped training folds or be treated as newly independent acoustic data."
+  },
+  "limitations": [
+    "The metadata has no infant or recording-session identifier.",
+    "The metadata has no upstream file name, corpus, or content hash.",
+    "The archive states that it combines public cry sources and renamed the clips.",
+    "The supplied validation and test splits may leak source recordings across splits.",
+    "Physical Pains is an uploader class, not clinical pain confirmation.",
+    "All clips were bandpass filtered, edge-trimmed, peak normalized, and cropped to four seconds."
+  ],
+  "elapsed_seconds": 9.2
+}

@@ -1,0 +1,210 @@
+{
+  "schema": "cry-agent-fauchon-pain-cues-audit-v1",
+  "playback": "none",
+  "source": {
+    "dataset": "Fauchon_BabyCriesIRMpain",
+    "doi": "10.5281/zenodo.12517397",
+    "paper_doi": "10.1097/j.pain.0000000000003914",
+    "license": "CC-BY-4.0",
+    "archive_size": 127234819,
+    "archive_md5": "375be66bce9bebca51df0a243cce3856",
+    "archive_sha256": "c8d7e44b71875071536745991e71e4f23cfc7e28e3dd7d8bedf047029076bf91",
+    "label_semantics": "Adult ratings of how much pain the cry expresses; not clinical pain diagnosis."
+  },
+  "layout": {
+    "behavioural_rows": 6400,
+    "adult_subjects": 80,
+    "infants": 20,
+    "labelled_stimuli": 80,
+    "infant_context_groups": 40,
+    "unlabelled_session_recordings": 4,
+    "pitch_values": [
+      360,
+      500
+    ],
+    "conditions": [
+      "bath_360",
+      "bath_500",
+      "vaccine_360",
+      "vaccine_500"
+    ],
+    "infant_sex": {
+      "male": 3520,
+      "female": 2880
+    },
+    "condition_stimuli": {
+      "vaccine": 40,
+      "bath": 40
+    }
+  },
+  "human_ratings": {
+    "bath_mean": 1.681109,
+    "vaccine_mean": 2.267217,
+    "rating_distribution": {
+      "1": 2139,
+      "2": 2171,
+      "3": 1980
+    }
+  },
+  "duplicate_checks": {
+    "internal_byte_duplicates": 0,
+    "internal_pcm_duplicates": 0,
+    "exact_local_byte_matches_outside_source": 0,
+    "exact_training_cache_byte_matches": 0,
+    "exact_training_cache_pcm_matches": 0,
+    "reference_recordings": 2993,
+    "fingerprint_valid_candidates": 80,
+    "fingerprint_valid_references": 2991,
+    "fingerprint_matches_at_threshold": {
+      "0.999": 0,
+      "0.995": 0,
+      "0.99": 0,
+      "0.98": 0,
+      "0.95": 0,
+      "0.9": 0
+    },
+    "highest_fingerprint_matches": [
+      {
+        "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/dunstan  337/owh/dunstan-owh_48.wav",
+        "similarity": 0.89342,
+        "candidate": "/Users/mubao/cry-data/fauchon_pain_cues/extracted/Fauchon_BabyCriesIRMpain/BabyCries/9_2_P_C1_360.wav",
+        "candidate_label": "vaccine",
+        "reference_labels": [
+          "sleepy"
+        ],
+        "reference_sources": [
+          "dbl"
+        ]
+      },
+      {
+        "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/tired/sleepy_120.wav",
+        "similarity": 0.884811,
+        "candidate": "/Users/mubao/cry-data/fauchon_pain_cues/extracted/Fauchon_BabyCriesIRMpain/BabyCries/23_3_B_C1_360.wav",
+        "candidate_label": "bath",
+        "reference_labels": [
+          "sleepy"
+        ],
+        "reference_sources": [
+          "ccbysa4_fiveclass"
+        ]
+      },
+      {
+        "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/eairh/3619_M_eairh.wav",
+        "similarity": 0.883989,
+        "candidate": "/Users/mubao/cry-data/fauchon_pain_cues/extracted/Fauchon_BabyCriesIRMpain/BabyCries/14_3_B_C1_500.wav",
+        "candidate_label": "bath",
+        "reference_labels": [
+          "pain"
+        ],
+        "reference_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/hungry/hungry_82.wav",
+        "similarity": 0.883722,
+        "candidate": "/Users/mubao/cry-data/fauchon_pain_cues/extracted/Fauchon_BabyCriesIRMpain/BabyCries/25_3_B_C1_360.wav",
+        "candidate_label": "bath",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "ccbysa4_fiveclass"
+        ]
+      },
+      {
+        "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/tired/sleepy_101.wav",
+        "similarity": 0.882882,
+        "candidate": "/Users/mubao/cry-data/fauchon_pain_cues/extracted/Fauchon_BabyCriesIRMpain/BabyCries/25_3_B_C1_500.wav",
+        "candidate_label": "bath",
+        "reference_labels": [
+          "sleepy"
+        ],
+        "reference_sources": [
+          "ccbysa4_fiveclass"
+        ]
+      },
+      {
+        "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/eairh/1092_M_eairh.wav",
+        "similarity": 0.879765,
+        "candidate": "/Users/mubao/cry-data/fauchon_pain_cues/extracted/Fauchon_BabyCriesIRMpain/BabyCries/00_2_P_C1_360.wav",
+        "candidate_label": "vaccine",
+        "reference_labels": [
+          "pain"
+        ],
+        "reference_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/dunstan  337/owh/dunstan-owh_48.wav",
+        "similarity": 0.879389,
+        "candidate": "/Users/mubao/cry-data/fauchon_pain_cues/extracted/Fauchon_BabyCriesIRMpain/BabyCries/14_3_B_C1_360.wav",
+        "candidate_label": "bath",
+        "reference_labels": [
+          "sleepy"
+        ],
+        "reference_sources": [
+          "dbl"
+        ]
+      },
+      {
+        "reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/eairh/3619_M_eairh.wav",
+        "similarity": 0.868555,
+        "candidate": "/Users/mubao/cry-data/fauchon_pain_cues/extracted/Fauchon_BabyCriesIRMpain/BabyCries/9_2_P_C1_500.wav",
+        "candidate_label": "vaccine",
+        "reference_labels": [
+          "pain"
+        ],
+        "reference_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "reference": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/discomfort/uncomfortable_11.wav",
+        "similarity": 0.868105,
+        "candidate": "/Users/mubao/cry-data/fauchon_pain_cues/extracted/Fauchon_BabyCriesIRMpain/BabyCries/00_2_P_C1_500.wav",
+        "candidate_label": "vaccine",
+        "reference_labels": [
+          "discomfort"
+        ],
+        "reference_sources": [
+          "ccbysa4_fiveclass"
+        ]
+      },
+      {
+        "reference": "/Users/mubao/cry-data/donate/hungry/e1e640e2-78cb-4cb7-9ccc-93813bfc251c-1430738652322-1.7-m-72-hu.wav",
+        "similarity": 0.866044,
+        "candidate": "/Users/mubao/cry-data/fauchon_pain_cues/extracted/Fauchon_BabyCriesIRMpain/BabyCries/5_3_B_C1_500.wav",
+        "candidate_label": "bath",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "donate"
+        ]
+      }
+    ]
+  },
+  "classification": {
+    "usable_as": "Independent external stress test of perceived pain expression and pitch-resynthesis robustness.",
+    "not_usable_as": "Clinical pain labels, naturally recorded cause labels, or 80 independent recordings.",
+    "grouping_key": "baby_id + bath/vaccine",
+    "grouped_samples": 40,
+    "stimuli_per_group": 2,
+    "vaccine_stimuli": 40,
+    "rating_range": [
+      1.064935,
+      2.858974
+    ]
+  },
+  "limitations": [
+    "The 80 audio files are pitch-resynthesized versions of 40 infant-context groups.",
+    "The 360/500 Hz pair shares duration and source metadata within each group.",
+    "Ratings are adult perceptual judgments from the fMRI task, not clinical pain assessments.",
+    "Bath cries are not guaranteed to be pain-free; vaccine cries are not guaranteed to be pain-positive.",
+    "The raw recordings behind the resynthesis are not identified by source corpus or recording hash.",
+    "The dataset must remain an external stress test unless underlying-source independence is confirmed."
+  ],
+  "elapsed_seconds": 117.6
+}
