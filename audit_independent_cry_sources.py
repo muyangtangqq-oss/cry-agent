@@ -102,10 +102,17 @@ def fetch_osf_listing():
     return listing
 
 
-def ensure_give_examples(download):
+def ensure_give_examples(download, offline=False):
     GIVE_EXAMPLES.mkdir(parents=True, exist_ok=True)
     listing_path = GIVE_EXAMPLES / "listing.json"
-    listing = fetch_osf_listing()
+    if offline:
+        if not listing_path.is_file():
+            raise FileNotFoundError(
+                f"{listing_path} is required with --offline"
+            )
+        listing = json.loads(listing_path.read_text(encoding="utf-8"))
+    else:
+        listing = fetch_osf_listing()
     listing_text = json.dumps(listing, indent=2)
     if listing_path.exists():
         saved = json.loads(listing_path.read_text(encoding="utf-8"))
@@ -241,6 +248,94 @@ def source_candidates():
                 "predecessor also provides 44,129 binary five-second clips. "
                 "Neither has cry-cause labels, and downloading requires the "
                 "site's authenticated member flow and data-use conditions."
+            ),
+        },
+        {
+            "id": "notunkuribd",
+            "name": "NotunKuriBD",
+            "url": "https://doi.org/10.7910/DVN/A24KZU",
+            "labels": "Binary uploader-provided birth asphyxia positive/negative",
+            "groups": (
+                "28,104 WAV files in 18 folds; no infant, session, or upstream "
+                "source key"
+            ),
+            "license": (
+                "CC0 distribution metadata; upstream rights are not "
+                "documented for every constituent recording"
+            ),
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Rejected. A full offline audit found 763 exact byte/PCM files "
+                "already represented in training, including all 457 "
+                "Donate-a-Cry-pattern filenames and 306 other files. V1 is "
+                "content-contained in the full archive, and mixed filename "
+                "families show that this is a repackage. Asphyxia negative is "
+                "an undefined mixture rather than a validated non-cry set."
+            ),
+        },
+        {
+            "id": "autism_cry_2020",
+            "name": "Early autism screening infant cry corpus",
+            "url": "https://doi.org/10.7910/DVN/LSTBQW",
+            "labels": (
+                "Clinician-confirmed ASD versus typically developing; no "
+                "cry-cause or pain-event labels"
+            ),
+            "groups": (
+                "62 children aged 18-53 months, 31 ASD and 31 TD, with "
+                "originally reported subject-level train/test splits"
+            ),
+            "license": "CC0 1.0",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": True,
+            "decision": (
+                "Accepted only as an independent subject-grouped domain stress "
+                "set. The archive has 62 children and 550 files with zero exact "
+                "training overlap; all 15 exact internal duplicate groups stay "
+                "within one subject. It has no cause, non-cry, or pain-event "
+                "labels, and its 18-53 month age range is far above the newborn "
+                "target, so it cannot measure cause or clinical-pain accuracy."
+            ),
+        },
+        {
+            "id": "bouchet_dryad",
+            "name": "Bouchet et al. newborn cry recognition",
+            "url": "https://doi.org/10.5061/dryad.83bk3j9n2",
+            "labels": (
+                "Participant responses about own, assigned, or stranger baby; "
+                "not event-level cry-cause labels"
+            ),
+            "groups": "Three experiments with participant and baby IDs",
+            "license": "CC0 1.0",
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Rejected for audio work. The 182 KB Dryad package contains "
+                "only three Excel response files and no recordings or "
+                "source-to-file audio manifest."
+            ),
+        },
+        {
+            "id": "nonlinear_acoustic_2025",
+            "name": "Nonlinear acoustic baby-cry thermal-response stimuli",
+            "url": "https://doi.org/10.5281/zenodo.15340602",
+            "labels": "Adult facial thermal response to cry acoustic properties",
+            "groups": (
+                "23 cry sequences and 41 adult participants; source is stated "
+                "as the ENES recording database"
+            ),
+            "license": "CC BY 4.0",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Not independent. The raw stimuli are derived from the ENES "
+                "recording database, duplicate the same research source, and "
+                "have no new event-level cause label."
             ),
         },
         {
@@ -517,6 +612,28 @@ def source_candidates():
             ),
         },
         {
+            "id": "siccd",
+            "name": "SICCD three-class infant-cry archive",
+            "url": "https://doi.org/10.5281/zenodo.24964265",
+            "labels": (
+                "Uploader-provided Need Attention, Physical Pains, and Scared"
+            ),
+            "groups": (
+                "2,248 recordings with train/validation/test split but no "
+                "infant, session, upstream-source, or source-hash field"
+            ),
+            "license": "CC BY 4.0",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Rejected for independent evidence. There is no grouping key "
+                "and no upstream mapping. Acoustic fingerprinting found 352 "
+                "files at similarity >=0.95 against training and six at "
+                ">=0.999."
+            ),
+        },
+        {
             "id": "fauchon",
             "name": "Fauchon pain-expression stimuli",
             "url": "https://doi.org/10.5281/zenodo.12517397",
@@ -555,6 +672,7 @@ def source_candidates():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--download-examples", action="store_true")
+    parser.add_argument("--offline", action="store_true")
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--output-json", default=OUTPUT_JSON)
     parser.add_argument("--output-md", default=OUTPUT_MD)
@@ -567,7 +685,10 @@ def main():
             "--jobs is accepted for command compatibility",
             flush=True,
         )
-    listing = ensure_give_examples(args.download_examples)
+    listing = ensure_give_examples(
+        args.download_examples,
+        offline=args.offline,
+    )
     if len(listing) != 36:
         raise ValueError(f"expected 36 public GIVE examples, got {len(listing)}")
     if not GIVE_METADATA.exists():
@@ -795,7 +916,13 @@ def main():
             "fuss/cry/non-distress candidate for false-trigger testing, "
             "pending authenticated access. "
             "BABYCRY-UJM-AXA has substantial duplicate structure and is only "
-            "a detection/domain-stress source."
+            "a detection/domain-stress source. NotunKuriBD is rejected as a "
+            "repackaged collection with 763 exact training overlaps, no "
+            "infant/session grouping, and an undefined negative class. The "
+            "early-autism corpus is accepted only as a subject-grouped domain "
+            "stress set: it has zero exact training overlap and its internal "
+            "duplicates remain within subjects, but it has no cause or "
+            "clinical-pain event labels."
         ),
         "elapsed_seconds": None,
     }

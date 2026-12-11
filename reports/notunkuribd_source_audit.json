@@ -1,0 +1,410 @@
+{
+  "schema": "cry-agent-notunkuribd-source-audit-v1",
+  "playback": "none",
+  "scope": "ZIP CRC verification, byte hashes, offline waveform decoding, decoded-PCM hashes, and metadata inventory. No output audio device was opened.",
+  "source": {
+    "name": "NotunKuriBD V1.0 and merged metadata archive",
+    "doi": "10.7910/DVN/A24KZU",
+    "license": "CC0",
+    "dataset_info": "Total Data: 28,104\r\nAsphyxia (Positive): 1,561\r\nAsphyxia (Negative): 26,543\r\nTotal Folder: 18\r\nfold1 (Positive): 340\r\nfold2 (Negative): 507\r\nfold3 (Negative): 350\r\nfold4 (Negative): 192\r\nfold5 (Positive): 6\r\nfold6 (Positive): 6\r\nfold7 (Negative): 21\r\nfold8 (Negative): 21\r\nfold9 (Negative): 52\r\nfold10 (Negative): 34\r\nfold11 (Negative): 25\r\nfold12 (Negative): 1,557\r\nfold13 (Positive): 57\r\nfold14 (Negative): 5,976\r\nfold15 (Positive): 313\r\nfold16 (Negative): 17,351\r\nfold17 (Positive): 839\r\nfold18 (Negative): 457",
+    "label_semantics": "Binary uploader-provided Asphyxia positive/negative labels. They are not cry-cause or clinical pain labels."
+  },
+  "reference": {
+    "cache": "/Users/mubao/.cache/cry-agent/train8_peak_pain_v3_capped4.npz",
+    "hash_cache": "/Users/mubao/.cache/cry-agent/training_unique_hashes_v1.npz",
+    "unique_recordings": 2993
+  },
+  "v1": {
+    "archive_size": 153038332,
+    "archive_md5": "4fb0d8ea03de0c2c2663aba830cc3546",
+    "archive_sha256": "b3ec11843f2e1b9cd83ec90d662cf97bc527519ec68272921945fb921fa88dd9",
+    "wav_entries": 3220,
+    "decoded_files": 3220,
+    "decode_failures": [],
+    "duplicates": {
+      "byte_duplicate_groups": 0,
+      "byte_duplicate_files": 0,
+      "pcm_duplicate_groups": 0,
+      "pcm_duplicate_files": 0,
+      "largest_byte_duplicate_group": 1,
+      "largest_pcm_duplicate_group": 1,
+      "examples": []
+    },
+    "training_byte_matches": 474,
+    "training_pcm_matches": 474,
+    "full_archive_filename_matches": 3220,
+    "full_archive_byte_matches": 3220,
+    "full_archive_pcm_matches": 3220,
+    "donate_a_cry_pattern_filenames": 457,
+    "spanish_ni\u00f1o_sordo_filenames": 52
+  },
+  "full": {
+    "archive_size": 697188250,
+    "archive_md5": "7aeef33bc5101b561b3276f983186878",
+    "archive_sha256": "52dcc482dedc0b0d9d746c161d692d7b2548658562deac9426901d0cdffed181",
+    "wav_entries": 28104,
+    "decoded_files": 28104,
+    "decode_failures": [],
+    "duplicates": {
+      "byte_duplicate_groups": 0,
+      "byte_duplicate_files": 0,
+      "pcm_duplicate_groups": 0,
+      "pcm_duplicate_files": 0,
+      "largest_byte_duplicate_group": 1,
+      "largest_pcm_duplicate_group": 1,
+      "examples": []
+    },
+    "summary": {
+      "metadata_rows": 28104,
+      "metadata_unique_filenames": 28104,
+      "archive_wav_files": 28104,
+      "missing_metadata_files": 0,
+      "unexpected_audio_files": 0,
+      "positive_asphyxia_files": 1561,
+      "negative_files": 26543,
+      "folds": {
+        "1": {
+          "files": 340,
+          "positive": 340,
+          "negative": 0,
+          "training_filename_matches": 0,
+          "training_byte_matches": 0,
+          "training_pcm_matches": 0,
+          "v1_byte_matches": 340
+        },
+        "2": {
+          "files": 507,
+          "positive": 0,
+          "negative": 507,
+          "training_filename_matches": 0,
+          "training_byte_matches": 0,
+          "training_pcm_matches": 0,
+          "v1_byte_matches": 507
+        },
+        "3": {
+          "files": 350,
+          "positive": 0,
+          "negative": 350,
+          "training_filename_matches": 0,
+          "training_byte_matches": 0,
+          "training_pcm_matches": 0,
+          "v1_byte_matches": 350
+        },
+        "4": {
+          "files": 192,
+          "positive": 0,
+          "negative": 192,
+          "training_filename_matches": 0,
+          "training_byte_matches": 0,
+          "training_pcm_matches": 0,
+          "v1_byte_matches": 192
+        },
+        "5": {
+          "files": 6,
+          "positive": 6,
+          "negative": 0,
+          "training_filename_matches": 0,
+          "training_byte_matches": 0,
+          "training_pcm_matches": 0,
+          "v1_byte_matches": 6
+        },
+        "6": {
+          "files": 6,
+          "positive": 6,
+          "negative": 0,
+          "training_filename_matches": 0,
+          "training_byte_matches": 0,
+          "training_pcm_matches": 0,
+          "v1_byte_matches": 6
+        },
+        "7": {
+          "files": 21,
+          "positive": 0,
+          "negative": 21,
+          "training_filename_matches": 0,
+          "training_byte_matches": 0,
+          "training_pcm_matches": 0,
+          "v1_byte_matches": 21
+        },
+        "8": {
+          "files": 21,
+          "positive": 0,
+          "negative": 21,
+          "training_filename_matches": 0,
+          "training_byte_matches": 0,
+          "training_pcm_matches": 0,
+          "v1_byte_matches": 21
+        },
+        "9": {
+          "files": 52,
+          "positive": 0,
+          "negative": 52,
+          "training_filename_matches": 0,
+          "training_byte_matches": 0,
+          "training_pcm_matches": 0,
+          "v1_byte_matches": 52
+        },
+        "10": {
+          "files": 34,
+          "positive": 0,
+          "negative": 34,
+          "training_filename_matches": 0,
+          "training_byte_matches": 0,
+          "training_pcm_matches": 0,
+          "v1_byte_matches": 34
+        },
+        "11": {
+          "files": 25,
+          "positive": 0,
+          "negative": 25,
+          "training_filename_matches": 0,
+          "training_byte_matches": 0,
+          "training_pcm_matches": 0,
+          "v1_byte_matches": 25
+        },
+        "12": {
+          "files": 1557,
+          "positive": 0,
+          "negative": 1557,
+          "training_filename_matches": 0,
+          "training_byte_matches": 16,
+          "training_pcm_matches": 16,
+          "v1_byte_matches": 0
+        },
+        "13": {
+          "files": 57,
+          "positive": 57,
+          "negative": 0,
+          "training_filename_matches": 0,
+          "training_byte_matches": 2,
+          "training_pcm_matches": 2,
+          "v1_byte_matches": 57
+        },
+        "14": {
+          "files": 5976,
+          "positive": 0,
+          "negative": 5976,
+          "training_filename_matches": 0,
+          "training_byte_matches": 10,
+          "training_pcm_matches": 10,
+          "v1_byte_matches": 0
+        },
+        "15": {
+          "files": 313,
+          "positive": 313,
+          "negative": 0,
+          "training_filename_matches": 0,
+          "training_byte_matches": 0,
+          "training_pcm_matches": 0,
+          "v1_byte_matches": 313
+        },
+        "16": {
+          "files": 17351,
+          "positive": 0,
+          "negative": 17351,
+          "training_filename_matches": 0,
+          "training_byte_matches": 263,
+          "training_pcm_matches": 263,
+          "v1_byte_matches": 0
+        },
+        "17": {
+          "files": 839,
+          "positive": 839,
+          "negative": 0,
+          "training_filename_matches": 0,
+          "training_byte_matches": 15,
+          "training_pcm_matches": 15,
+          "v1_byte_matches": 839
+        },
+        "18": {
+          "files": 457,
+          "positive": 0,
+          "negative": 457,
+          "training_filename_matches": 457,
+          "training_byte_matches": 457,
+          "training_pcm_matches": 457,
+          "v1_byte_matches": 457
+        }
+      },
+      "filename_family_counts": {
+        "anonymous_BD_sequence": 6289,
+        "date_named": 27,
+        "donate_a_cry_pattern": 457,
+        "other": 19804,
+        "simple_numeric": 86,
+        "spanish_ni\u00f1o_sordo": 52,
+        "ten_digit_numeric": 1389
+      },
+      "positive_filename_family_counts": {
+        "anonymous_BD_sequence": 313,
+        "date_named": 6,
+        "other": 896,
+        "simple_numeric": 6,
+        "ten_digit_numeric": 340
+      },
+      "sample_rates": {
+        "8000": 1174,
+        "11025": 646,
+        "16000": 26093,
+        "22050": 191
+      },
+      "training_filename_matches": 457,
+      "training_byte_matches": 763,
+      "training_pcm_matches": 763,
+      "v1_byte_matches": 3220,
+      "v1_pcm_matches": 3220
+    },
+    "training_filename_matches": 457,
+    "training_byte_matches": 763,
+    "training_pcm_matches": 763,
+    "v1_byte_matches": 3220,
+    "v1_pcm_matches": 3220,
+    "training_overlap_examples": [
+      {
+        "candidate": "Merged Dataset and Metadata/fold12/0005_D_001.wav",
+        "training_reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/heh/3715_M_heh.wav",
+        "training_labels": [
+          "discomfort"
+        ],
+        "training_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "candidate": "Merged Dataset and Metadata/fold12/0114_B_003.wav",
+        "training_reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/3294_M_owh.wav",
+        "training_labels": [
+          "sleepy"
+        ],
+        "training_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "candidate": "Merged Dataset and Metadata/fold12/0114_B_004.wav",
+        "training_reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/3087_F_owh.wav",
+        "training_labels": [
+          "sleepy"
+        ],
+        "training_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "candidate": "Merged Dataset and Metadata/fold12/0114_B_012.wav",
+        "training_reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/3689_M_owh.wav",
+        "training_labels": [
+          "sleepy"
+        ],
+        "training_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "candidate": "Merged Dataset and Metadata/fold12/0114_B_013.wav",
+        "training_reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/776_F_owh.wav",
+        "training_labels": [
+          "sleepy"
+        ],
+        "training_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "candidate": "Merged Dataset and Metadata/fold12/0337_B_009.wav",
+        "training_reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/2232_M_owh.wav",
+        "training_labels": [
+          "sleepy"
+        ],
+        "training_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "candidate": "Merged Dataset and Metadata/fold12/0337_B_024.wav",
+        "training_reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/521_M_owh.wav",
+        "training_labels": [
+          "sleepy"
+        ],
+        "training_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "candidate": "Merged Dataset and Metadata/fold12/0422_B_001.wav",
+        "training_reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/450_M_owh.wav",
+        "training_labels": [
+          "sleepy"
+        ],
+        "training_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "candidate": "Merged Dataset and Metadata/fold12/0563_D_001.wav",
+        "training_reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/731_M_owh.wav",
+        "training_labels": [
+          "sleepy"
+        ],
+        "training_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "candidate": "Merged Dataset and Metadata/fold12/0593_B_009.wav",
+        "training_reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/1112_M_owh.wav",
+        "training_labels": [
+          "sleepy"
+        ],
+        "training_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "candidate": "Merged Dataset and Metadata/fold12/0614_D_001.wav",
+        "training_reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/eairh/150_F_eairh.wav",
+        "training_labels": [
+          "pain"
+        ],
+        "training_sources": [
+          "dbl_tier2"
+        ]
+      },
+      {
+        "candidate": "Merged Dataset and Metadata/fold12/0755_D_009.wav",
+        "training_reference": "/Users/mubao/cry-data/full/data/infantcry-dbl-v2/1214 Collected Data/owh/629_F_owh.wav",
+        "training_labels": [
+          "sleepy"
+        ],
+        "training_sources": [
+          "dbl_tier2"
+        ]
+      }
+    ]
+  },
+  "grouping": {
+    "metadata_fields": [
+      "class",
+      "fold",
+      "slice_file_name"
+    ],
+    "available_grouping_fields": [],
+    "grouped_validation_possible": false,
+    "warning": "The package provides only fold and binary label. It has no infant, recording-session, upstream-source, or source-hash field."
+  },
+  "decision": {
+    "external_cause_validation_candidate": false,
+    "independent_pain_validation_candidate": false,
+    "cause_training_candidate": false,
+    "reason": "The archive is a merged repackage with explicit content overlap against the current training cache, mixed filename families, missing recording groups, and only an uploader Asphyxia binary label. Its CC0 distribution metadata does not establish the rights of every upstream recording."
+  },
+  "limitations": [
+    "The binary Asphyxia label has no event-level cause or pain score.",
+    "No infant, session, original-source, or source-hash field is supplied.",
+    "Filename patterns show several unrelated collection families.",
+    "The archive itself contains recordings already present in training.",
+    "The negative class is an undefined mixture rather than a validated non-pain condition.",
+    "The current production false-pain threshold remains unchanged."
+  ],
+  "elapsed_seconds": 6.5
+}

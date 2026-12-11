@@ -1,0 +1,789 @@
+{
+  "schema": "cry-agent-autism-cry-source-audit-v1",
+  "playback": "none",
+  "scope": "Archive checksum, file hashes, offline waveform decoding, and model feature comparison. No output audio was opened.",
+  "source": {
+    "name": "Early autism screening infant-cry corpus",
+    "doi": "https://doi.org/10.7910/DVN/LSTBQW",
+    "paper": "https://doi.org/10.1371/journal.pone.0241690",
+    "license": "CC0 1.0",
+    "label_semantics": "Clinician-confirmed ASD versus typically developing; not a cry-cause or pain-event label."
+  },
+  "archive": {
+    "size": 514576536,
+    "md5": "70f4cd8813f71ea80bfaa0d0d8948e32",
+    "sha256": "c05cb0798ede495737ee5f554197f857cf8690a1039e48e7ae4d9ad6a14772b7"
+  },
+  "inventory": {
+    "wav_files": 550,
+    "versions": {
+      "cleaned": 359,
+      "original": 191
+    },
+    "labels": {
+      "ASD": 348,
+      "TD": 202
+    },
+    "subjects": 62,
+    "label_subjects": {
+      "ASD": 31,
+      "TD": 31
+    },
+    "subject_file_counts": {
+      "ASD1": {
+        "original": 8,
+        "cleaned": 9
+      },
+      "ASD2": {
+        "original": 0,
+        "cleaned": 3
+      },
+      "ASD3": {
+        "original": 5,
+        "cleaned": 5
+      },
+      "ASD4": {
+        "original": 28,
+        "cleaned": 13
+      },
+      "ASD5": {
+        "original": 9,
+        "cleaned": 14
+      },
+      "ASD6": {
+        "original": 3,
+        "cleaned": 4
+      },
+      "ASD7": {
+        "original": 3,
+        "cleaned": 11
+      },
+      "ASD8": {
+        "original": 1,
+        "cleaned": 2
+      },
+      "ASD9": {
+        "original": 1,
+        "cleaned": 3
+      },
+      "ASD10": {
+        "original": 6,
+        "cleaned": 4
+      },
+      "ASD11": {
+        "original": 0,
+        "cleaned": 12
+      },
+      "ASD12": {
+        "original": 3,
+        "cleaned": 18
+      },
+      "ASD13": {
+        "original": 6,
+        "cleaned": 3
+      },
+      "ASD14": {
+        "original": 2,
+        "cleaned": 5
+      },
+      "ASD15": {
+        "original": 0,
+        "cleaned": 5
+      },
+      "ASD16": {
+        "original": 0,
+        "cleaned": 2
+      },
+      "ASD17": {
+        "original": 4,
+        "cleaned": 1
+      },
+      "ASD18": {
+        "original": 0,
+        "cleaned": 2
+      },
+      "ASD19": {
+        "original": 5,
+        "cleaned": 1
+      },
+      "ASD20": {
+        "original": 24,
+        "cleaned": 19
+      },
+      "ASD21": {
+        "original": 6,
+        "cleaned": 1
+      },
+      "ASD22": {
+        "original": 6,
+        "cleaned": 2
+      },
+      "ASD23": {
+        "original": 3,
+        "cleaned": 6
+      },
+      "ASD24": {
+        "original": 12,
+        "cleaned": 7
+      },
+      "ASD25": {
+        "original": 3,
+        "cleaned": 12
+      },
+      "ASD26": {
+        "original": 2,
+        "cleaned": 5
+      },
+      "ASD27": {
+        "original": 13,
+        "cleaned": 3
+      },
+      "ASD28": {
+        "original": 0,
+        "cleaned": 2
+      },
+      "ASD29": {
+        "original": 0,
+        "cleaned": 8
+      },
+      "ASD30": {
+        "original": 2,
+        "cleaned": 2
+      },
+      "ASD31": {
+        "original": 2,
+        "cleaned": 7
+      },
+      "TD1": {
+        "original": 0,
+        "cleaned": 11
+      },
+      "TD2": {
+        "original": 4,
+        "cleaned": 12
+      },
+      "TD3": {
+        "original": 0,
+        "cleaned": 2
+      },
+      "TD4": {
+        "original": 1,
+        "cleaned": 6
+      },
+      "TD5": {
+        "original": 1,
+        "cleaned": 3
+      },
+      "TD6": {
+        "original": 0,
+        "cleaned": 3
+      },
+      "TD7": {
+        "original": 0,
+        "cleaned": 3
+      },
+      "TD8": {
+        "original": 3,
+        "cleaned": 3
+      },
+      "TD9": {
+        "original": 2,
+        "cleaned": 2
+      },
+      "TD10": {
+        "original": 2,
+        "cleaned": 2
+      },
+      "TD11": {
+        "original": 0,
+        "cleaned": 5
+      },
+      "TD12": {
+        "original": 0,
+        "cleaned": 7
+      },
+      "TD13": {
+        "original": 0,
+        "cleaned": 7
+      },
+      "TD14": {
+        "original": 2,
+        "cleaned": 9
+      },
+      "TD15": {
+        "original": 2,
+        "cleaned": 4
+      },
+      "TD16": {
+        "original": 0,
+        "cleaned": 3
+      },
+      "TD17": {
+        "original": 1,
+        "cleaned": 2
+      },
+      "TD18": {
+        "original": 1,
+        "cleaned": 6
+      },
+      "TD19": {
+        "original": 1,
+        "cleaned": 4
+      },
+      "TD20": {
+        "original": 1,
+        "cleaned": 5
+      },
+      "TD21": {
+        "original": 0,
+        "cleaned": 11
+      },
+      "TD22": {
+        "original": 1,
+        "cleaned": 4
+      },
+      "TD23": {
+        "original": 1,
+        "cleaned": 4
+      },
+      "TD24": {
+        "original": 4,
+        "cleaned": 12
+      },
+      "TD25": {
+        "original": 2,
+        "cleaned": 5
+      },
+      "TD26": {
+        "original": 1,
+        "cleaned": 2
+      },
+      "TD27": {
+        "original": 1,
+        "cleaned": 5
+      },
+      "TD28": {
+        "original": 1,
+        "cleaned": 2
+      },
+      "TD29": {
+        "original": 0,
+        "cleaned": 16
+      },
+      "TD30": {
+        "original": 0,
+        "cleaned": 6
+      },
+      "TD31": {
+        "original": 2,
+        "cleaned": 2
+      }
+    }
+  },
+  "duplicates": {
+    "byte_duplicate_groups": 15,
+    "byte_duplicate_files": 30,
+    "pcm_duplicate_groups": 15,
+    "pcm_duplicate_files": 30,
+    "largest_byte_duplicate_group": 2,
+    "largest_pcm_duplicate_group": 2,
+    "byte_relationship_counts": {
+      "within_version_groups": 1,
+      "within_version_files": 2,
+      "cross_version_groups": 14,
+      "cross_version_files": 28,
+      "cross_subject_groups": 0,
+      "cross_subject_files": 0
+    },
+    "pcm_relationship_counts": {
+      "within_version_groups": 1,
+      "within_version_files": 2,
+      "cross_version_groups": 14,
+      "cross_version_files": 28,
+      "cross_subject_groups": 0,
+      "cross_subject_files": 0
+    },
+    "examples": [
+      [
+        {
+          "path": "cleaned/ASD20/12_11.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        },
+        {
+          "path": "original/ASD20/12_11.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        }
+      ],
+      [
+        {
+          "path": "cleaned/ASD20/13_3.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        },
+        {
+          "path": "original/ASD20/13_3.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        }
+      ],
+      [
+        {
+          "path": "cleaned/ASD20/15_5.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        },
+        {
+          "path": "original/ASD20/15_5.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        }
+      ],
+      [
+        {
+          "path": "cleaned/ASD20/17_9.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        },
+        {
+          "path": "original/ASD20/17_9.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        }
+      ],
+      [
+        {
+          "path": "cleaned/ASD20/22_1.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        },
+        {
+          "path": "original/ASD20/22_1.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        }
+      ],
+      [
+        {
+          "path": "cleaned/ASD20/25_2.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        },
+        {
+          "path": "original/ASD20/25_2.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        }
+      ],
+      [
+        {
+          "path": "cleaned/ASD20/30_1.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        },
+        {
+          "path": "original/ASD20/30_1.wav",
+          "label": "ASD",
+          "subject": "ASD20"
+        }
+      ],
+      [
+        {
+          "path": "cleaned/ASD3/50010_14.wav",
+          "label": "ASD",
+          "subject": "ASD3"
+        },
+        {
+          "path": "original/ASD3/50010_14.wav",
+          "label": "ASD",
+          "subject": "ASD3"
+        }
+      ],
+      [
+        {
+          "path": "cleaned/ASD3/50010_20.wav",
+          "label": "ASD",
+          "subject": "ASD3"
+        },
+        {
+          "path": "original/ASD3/50010_20.wav",
+          "label": "ASD",
+          "subject": "ASD3"
+        }
+      ],
+      [
+        {
+          "path": "cleaned/ASD3/50010_31.wav",
+          "label": "ASD",
+          "subject": "ASD3"
+        },
+        {
+          "path": "original/ASD3/50010_31.wav",
+          "label": "ASD",
+          "subject": "ASD3"
+        }
+      ]
+    ]
+  },
+  "training_overlap": {
+    "training_recordings": 2993,
+    "byte_matches": 0,
+    "pcm_matches": 0,
+    "filename_matches": 0,
+    "byte_match_examples": []
+  },
+  "near_duplicates": {
+    "training_segments": 9565,
+    "candidate_segments": 2895,
+    "matches_at_threshold": {
+      "0.999": 0,
+      "0.995": 0,
+      "0.99": 0,
+      "0.98": 0,
+      "0.95": 0
+    },
+    "top_training_matches": [
+      {
+        "candidate": "original/ASD10/1.wav",
+        "candidate_label": "ASD",
+        "candidate_subject": "ASD10",
+        "candidate_segment": 18,
+        "training_file": "/Users/mubao/cry-data/baby_cry_sense_ccbysa4/Baby Cry Dataset/lonely/076e33bf-c599-4eee-a6e3-dbc1986ee493-1437288921225-1.7-f-72-lo.wav",
+        "training_label": "lonely",
+        "training_source": "ccbysa4_aux",
+        "similarity": 0.939044
+      },
+      {
+        "candidate": "original/ASD10/2.wav",
+        "candidate_label": "ASD",
+        "candidate_subject": "ASD10",
+        "candidate_segment": 5,
+        "training_file": "/Users/mubao/cry-data/baby_cry_sense_ccbysa4/Baby Cry Dataset/lonely/076e33bf-c599-4eee-a6e3-dbc1986ee493-1437288921225-1.7-f-72-lo.wav",
+        "training_label": "lonely",
+        "training_source": "ccbysa4_aux",
+        "similarity": 0.920811
+      },
+      {
+        "candidate": "original/ASD13/6.wav",
+        "candidate_label": "ASD",
+        "candidate_subject": "ASD13",
+        "candidate_segment": 23,
+        "training_file": "/Users/mubao/cry-data/full/data/dynamic-superb/lonely/clip_0290.wav",
+        "training_label": "lonely",
+        "training_source": "dynamic",
+        "similarity": 0.916551
+      },
+      {
+        "candidate": "original/ASD31/2.wav",
+        "candidate_label": "ASD",
+        "candidate_subject": "ASD31",
+        "candidate_segment": 14,
+        "training_file": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0354.wav",
+        "training_label": "hungry",
+        "training_source": "dynamic",
+        "similarity": 0.901372
+      },
+      {
+        "candidate": "original/TD26/1.wav",
+        "candidate_label": "TD",
+        "candidate_subject": "TD26",
+        "candidate_segment": 4,
+        "training_file": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0126.wav",
+        "training_label": "hungry",
+        "training_source": "dynamic",
+        "similarity": 0.897561
+      },
+      {
+        "candidate": "original/ASD31/2.wav",
+        "candidate_label": "ASD",
+        "candidate_subject": "ASD31",
+        "candidate_segment": 15,
+        "training_file": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0354.wav",
+        "training_label": "hungry",
+        "training_source": "dynamic",
+        "similarity": 0.891009
+      },
+      {
+        "candidate": "original/ASD10/2.wav",
+        "candidate_label": "ASD",
+        "candidate_subject": "ASD10",
+        "candidate_segment": 0,
+        "training_file": "/Users/mubao/cry-data/baby_cry_sense_ccbysa4/Baby Cry Dataset/lonely/076e33bf-c599-4eee-a6e3-dbc1986ee493-1437288921225-1.7-f-72-lo.wav",
+        "training_label": "lonely",
+        "training_source": "ccbysa4_aux",
+        "similarity": 0.889967
+      },
+      {
+        "candidate": "original/ASD10/2.wav",
+        "candidate_label": "ASD",
+        "candidate_subject": "ASD10",
+        "candidate_segment": 17,
+        "training_file": "/Users/mubao/cry-data/fiveclass_cry_ccbysa/dataset/lonely/lonely_mix_436.wav",
+        "training_label": "lonely",
+        "training_source": "ccbysa4_fiveclass",
+        "similarity": 0.885938
+      },
+      {
+        "candidate": "original/ASD10/2.wav",
+        "candidate_label": "ASD",
+        "candidate_subject": "ASD10",
+        "candidate_segment": 18,
+        "training_file": "/Users/mubao/cry-data/baby_cry_sense_ccbysa4/Baby Cry Dataset/lonely/3f61124d-d02c-47dd-a009-44e97e60c4ca-1430759482503-1.7-f-72-lo.wav",
+        "training_label": "lonely",
+        "training_source": "ccbysa4_aux",
+        "similarity": 0.882181
+      },
+      {
+        "candidate": "original/ASD31/2.wav",
+        "candidate_label": "ASD",
+        "candidate_subject": "ASD31",
+        "candidate_segment": 16,
+        "training_file": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0190.wav",
+        "training_label": "hungry",
+        "training_source": "dynamic",
+        "similarity": 0.881619
+      }
+    ],
+    "internal_matches_at_threshold": {
+      "0.999": 40,
+      "0.995": 42,
+      "0.99": 44,
+      "0.98": 50,
+      "0.95": 76
+    },
+    "cross_subject_matches_at_threshold": {
+      "0.999": 0,
+      "0.995": 0,
+      "0.99": 0,
+      "0.98": 0,
+      "0.95": 0
+    },
+    "top_internal_matches": [
+      {
+        "left": "cleaned/ASD3/50010_14.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD3",
+        "right": "original/ASD3/50010_14.wav",
+        "right_label": "ASD",
+        "right_subject": "ASD3",
+        "different_subject": false,
+        "similarity": 1.0
+      },
+      {
+        "left": "original/ASD1/7.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD1",
+        "right": "original/ASD1/8.wav",
+        "right_label": "ASD",
+        "right_subject": "ASD1",
+        "different_subject": false,
+        "similarity": 1.0
+      },
+      {
+        "left": "original/ASD1/7.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD1",
+        "right": "original/ASD1/8.wav",
+        "right_label": "ASD",
+        "right_subject": "ASD1",
+        "different_subject": false,
+        "similarity": 1.0
+      },
+      {
+        "left": "cleaned/ASD3/50010_20.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD3",
+        "right": "original/ASD3/50010_20.wav",
+        "right_label": "ASD",
+        "right_subject": "ASD3",
+        "different_subject": false,
+        "similarity": 1.0
+      },
+      {
+        "left": "cleaned/ASD20/12_11.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD20",
+        "right": "original/ASD20/12_11.wav",
+        "right_label": "ASD",
+        "right_subject": "ASD20",
+        "different_subject": false,
+        "similarity": 1.0
+      },
+      {
+        "left": "cleaned/ASD3/50010_39.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD3",
+        "right": "original/ASD3/50010_39.wav",
+        "right_label": "ASD",
+        "right_subject": "ASD3",
+        "different_subject": false,
+        "similarity": 1.0
+      },
+      {
+        "left": "cleaned/ASD3/50010_5.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD3",
+        "right": "original/ASD3/50010_5.wav",
+        "right_label": "ASD",
+        "right_subject": "ASD3",
+        "different_subject": false,
+        "similarity": 1.0
+      },
+      {
+        "left": "original/ASD1/7.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD1",
+        "right": "original/ASD1/8.wav",
+        "right_label": "ASD",
+        "right_subject": "ASD1",
+        "different_subject": false,
+        "similarity": 1.0
+      },
+      {
+        "left": "cleaned/ASD3/50010_31.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD3",
+        "right": "original/ASD3/50010_31.wav",
+        "right_label": "ASD",
+        "right_subject": "ASD3",
+        "different_subject": false,
+        "similarity": 1.0
+      },
+      {
+        "left": "cleaned/ASD4/Sound11.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD4",
+        "right": "original/ASD4/Sound11.wav",
+        "right_label": "ASD",
+        "right_subject": "ASD4",
+        "different_subject": false,
+        "similarity": 1.0
+      }
+    ],
+    "top_cross_subject_matches": [
+      {
+        "left": "cleaned/ASD14/2_1.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD14",
+        "right": "cleaned/TD11/1_2.wav",
+        "right_label": "TD",
+        "right_subject": "TD11",
+        "different_subject": true,
+        "similarity": 0.938083
+      },
+      {
+        "left": "original/ASD31/2.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD31",
+        "right": "original/TD26/1.wav",
+        "right_label": "TD",
+        "right_subject": "TD26",
+        "different_subject": true,
+        "similarity": 0.917379
+      },
+      {
+        "left": "original/ASD31/2.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD31",
+        "right": "original/TD26/1.wav",
+        "right_label": "TD",
+        "right_subject": "TD26",
+        "different_subject": true,
+        "similarity": 0.905084
+      },
+      {
+        "left": "cleaned/ASD13/1_2.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD13",
+        "right": "cleaned/ASD14/1_1.wav",
+        "right_label": "ASD",
+        "right_subject": "ASD14",
+        "different_subject": true,
+        "similarity": 0.904676
+      },
+      {
+        "left": "original/ASD31/2.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD31",
+        "right": "original/TD25/1.wav",
+        "right_label": "TD",
+        "right_subject": "TD25",
+        "different_subject": true,
+        "similarity": 0.897996
+      },
+      {
+        "left": "cleaned/TD16/1_2.wav",
+        "left_label": "TD",
+        "left_subject": "TD16",
+        "right": "cleaned/TD27/1_1.wav",
+        "right_label": "TD",
+        "right_subject": "TD27",
+        "different_subject": true,
+        "similarity": 0.897136
+      },
+      {
+        "left": "cleaned/ASD25/2_3.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD25",
+        "right": "cleaned/TD23/1_2.wav",
+        "right_label": "TD",
+        "right_subject": "TD23",
+        "different_subject": true,
+        "similarity": 0.896708
+      },
+      {
+        "left": "original/ASD6/2.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD6",
+        "right": "original/TD26/1.wav",
+        "right_label": "TD",
+        "right_subject": "TD26",
+        "different_subject": true,
+        "similarity": 0.893892
+      },
+      {
+        "left": "original/ASD31/2.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD31",
+        "right": "original/TD26/1.wav",
+        "right_label": "TD",
+        "right_subject": "TD26",
+        "different_subject": true,
+        "similarity": 0.891278
+      },
+      {
+        "left": "original/ASD12/1.wav",
+        "left_label": "ASD",
+        "left_subject": "ASD12",
+        "right": "original/TD26/1.wav",
+        "right_label": "TD",
+        "right_subject": "TD26",
+        "different_subject": true,
+        "similarity": 0.886368
+      }
+    ],
+    "training_matches_at_threshold": {
+      "0.999": 0,
+      "0.995": 0,
+      "0.99": 0,
+      "0.98": 0,
+      "0.95": 0
+    }
+  },
+  "decision": {
+    "independent_subject_grouped_noncause_candidate": true,
+    "cause_evaluation_candidate": false,
+    "pain_evaluation_candidate": false,
+    "training_candidate": false,
+    "reason": "The labels concern later autism diagnosis, not the immediate cause of a cry or clinical pain. The corpus is useful for subject-held-out domain and false-trigger stress tests only."
+  },
+  "limitations": [
+    "Children are 18-53 months old in the main analysis, older than the newborn cause target.",
+    "The archive contains long original recordings and short cleaned clips without a complete one-to-one file manifest.",
+    "Sex, recording device, and paper train/test assignment are not encoded in the archive path.",
+    "Some original files are stereo or non-16 kHz and must be harmonized before comparison.",
+    "ASD/TD is not a cry-cause or pain label."
+  ],
+  "elapsed_seconds": 23.1
+}
