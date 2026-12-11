@@ -29,8 +29,25 @@ import statistics
 import time
 from collections import Counter, defaultdict
 
+from feedback_learning import (
+    CLASSES,
+    SCORE_SCHEMA,
+    normalize_class_order,
+    validate_model_fingerprint,
+)
+
 DEFAULT_ROOT = os.path.expanduser("~/.config/cry-agent/pilot")
 CONSENT_VERSION = "pilot-1.0"
+FEEDBACK_CAUSES = (
+    "hungry",
+    "sleepy",
+    "discomfort",
+    "pain",
+    "burp",
+    "lonely",
+    "startle",
+    "temperature",
+)
 
 
 def _json_default(value):
@@ -53,6 +70,7 @@ class PilotStore:
         os.makedirs(self.root, exist_ok=True)
         os.makedirs(os.path.join(self.root, "audio"), exist_ok=True)
         self.db_path = os.path.join(self.root, "pilot.db")
+        self._event_created_hook = None
         self._init_schema()
 
     def _connect(self):
@@ -79,6 +97,8 @@ class PilotStore:
                 scenario TEXT NOT NULL,
                 cause TEXT,
                 confidence REAL,
+                raw_cause TEXT,
+                raw_confidence REAL,
                 model TEXT,
                 fused_cause TEXT,
                 fused_confidence REAL,
@@ -93,6 +113,7 @@ class PilotStore:
                 latency_ms REAL,
                 audio_path TEXT,
                 signals_json TEXT,
+                probabilities_json TEXT,
                 feedback_cause TEXT,
                 feedback_correct INTEGER,
                 feedback_ts REAL,
@@ -101,6 +122,23 @@ class PilotStore:
             );
             CREATE INDEX IF NOT EXISTS idx_events_family
                 ON events(family_id, ts);
+            CREATE TABLE IF NOT EXISTS family_tokens (
+                token_hash TEXT PRIMARY KEY,
+                family_id TEXT NOT NULL,
+                created_at REAL NOT NULL,
+                last_used_at REAL,
+                revoked_at REAL,
+                FOREIGN KEY (family_id) REFERENCES families(family_id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_family_tokens_family
+                ON family_tokens(family_id);
+            CREATE TABLE IF NOT EXISTS feedback_sync_outbox (
+                event_id INTEGER PRIMARY KEY,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                last_error TEXT,
+                updated_at REAL NOT NULL,
+                FOREIGN KEY (event_id) REFERENCES events(id)
+            );
             """)
             columns = {
                 row[1] for row in conn.execute("PRAGMA table_info(events)")
@@ -112,6 +150,28 @@ class PilotStore:
             if "trusted" not in columns:
                 conn.execute(
                     "ALTER TABLE events ADD COLUMN trusted INTEGER NOT NULL DEFAULT 1"
+                )
+            if "probabilities_json" not in columns:
+                conn.execute(
+                    "ALTER TABLE events ADD COLUMN probabilities_json TEXT"
+                )
+            if "model_fingerprint" not in columns:
+                conn.execute(
+                    "ALTER TABLE events ADD COLUMN model_fingerprint TEXT"
+                )
+            if "score_schema" not in columns:
+                conn.execute(
+                    "ALTER TABLE events ADD COLUMN score_schema TEXT"
+                )
+            if "class_order_json" not in columns:
+                conn.execute(
+                    "ALTER TABLE events ADD COLUMN class_order_json TEXT"
+                )
+            if "raw_cause" not in columns:
+                conn.execute("ALTER TABLE events ADD COLUMN raw_cause TEXT")
+            if "raw_confidence" not in columns:
+                conn.execute(
+                    "ALTER TABLE events ADD COLUMN raw_confidence REAL"
                 )
 
     # ---- families -----------------------------------------------------------
@@ -144,6 +204,87 @@ class PilotStore:
             """).fetchall()
         return [dict(r) for r in rows]
 
+    def parent_family_summaries(self):
+        """Minimal active-family metadata for the parent feedback page."""
+        with self._connect() as conn:
+            rows = conn.execute("""
+                SELECT
+                    f.family_id,
+                    f.age_days,
+                    COUNT(e.id) AS events,
+                    COALESCE(SUM(
+                        CASE WHEN e.feedback_ts IS NOT NULL THEN 1 ELSE 0 END
+                    ), 0) AS feedback_events,
+                    COALESCE(SUM(
+                        CASE WHEN e.feedback_ts IS NULL THEN 1 ELSE 0 END
+                    ), 0) AS pending_events
+                FROM families f
+                LEFT JOIN events e ON e.family_id = f.family_id
+                WHERE f.withdrawn = 0
+                GROUP BY f.family_id
+                ORDER BY f.consented_at
+            """).fetchall()
+        return [dict(row) for row in rows]
+
+    def set_event_created_hook(self, callback):
+        """Register an optional observer for newly logged pilot events."""
+        self._event_created_hook = callback
+
+    @staticmethod
+    def _token_hash(token):
+        return hashlib.sha256(str(token).encode("utf-8")).hexdigest()
+
+    def issue_parent_token(self, family_id):
+        """Issue a household-scoped bearer token and return it once."""
+        family = self.get_family(family_id)
+        if not family:
+            raise ValueError(f"Unknown family: {family_id}")
+        if family["withdrawn"]:
+            raise ValueError(f"Family {family_id} has withdrawn consent")
+        token = f"parent_{secrets.token_urlsafe(32)}"
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO family_tokens "
+                "(token_hash, family_id, created_at) VALUES (?, ?, ?)",
+                (self._token_hash(token), family_id, time.time()),
+            )
+        return token
+
+    def authenticate_parent_token(self, token):
+        """Resolve a parent bearer token to its active family."""
+        if not token or not str(token).startswith("parent_"):
+            return None
+        token_hash = self._token_hash(token)
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT f.*
+                FROM family_tokens t
+                JOIN families f ON f.family_id = t.family_id
+                WHERE t.token_hash = ?
+                  AND t.revoked_at IS NULL
+                  AND f.withdrawn = 0
+                """,
+                (token_hash,),
+            ).fetchone()
+            if row is not None:
+                conn.execute(
+                    "UPDATE family_tokens SET last_used_at = ? "
+                    "WHERE token_hash = ? AND revoked_at IS NULL",
+                    (time.time(), token_hash),
+                )
+        return dict(row) if row else None
+
+    def revoke_parent_tokens(self, family_id):
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE family_tokens SET revoked_at = ?
+                WHERE family_id = ? AND revoked_at IS NULL
+                """,
+                (time.time(), family_id),
+            )
+
     def withdraw(self, family_id, delete_audio=True):
         with self._connect() as conn:
             conn.execute(
@@ -151,15 +292,79 @@ class PilotStore:
                 (family_id,),
             )
             conn.execute(
-                "UPDATE events SET audio_path = NULL WHERE family_id = ?",
+                """
+                UPDATE events
+                SET audio_path = NULL, feedback_notes = NULL
+                WHERE family_id = ?
+                """,
                 (family_id,),
+            )
+            conn.execute(
+                """
+                UPDATE family_tokens SET revoked_at = ?
+                WHERE family_id = ? AND revoked_at IS NULL
+                """,
+                (time.time(), family_id),
             )
         audio_dir = os.path.join(self.root, "audio", family_id)
         if delete_audio and os.path.isdir(audio_dir):
             shutil.rmtree(audio_dir)
 
+    def feedback_sync_events(self, limit=100):
+        limit = max(1, min(int(limit), 1000))
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT event_id, attempts, last_error, updated_at
+                FROM feedback_sync_outbox
+                ORDER BY updated_at, event_id LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def mark_feedback_synced(self, event_id):
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM feedback_sync_outbox WHERE event_id = ?",
+                (event_id,),
+            )
+
+    def mark_feedback_sync_failed(self, event_id, error):
+        message = str(error)[:1000]
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO feedback_sync_outbox (
+                    event_id, attempts, last_error, updated_at
+                ) VALUES (?, 1, ?, ?)
+                ON CONFLICT(event_id) DO UPDATE SET
+                    attempts = feedback_sync_outbox.attempts + 1,
+                    last_error = excluded.last_error,
+                    updated_at = excluded.updated_at
+                """,
+                (event_id, message, time.time()),
+            )
+
+    def _notify_feedback_sync(self, event_id):
+        if self._event_created_hook is None:
+            return
+        try:
+            self._event_created_hook(event_id)
+        except Exception as exc:
+            self.mark_feedback_sync_failed(event_id, exc)
+        else:
+            self.mark_feedback_synced(event_id)
+
     # ---- events -------------------------------------------------------------
-    def log_result(self, family_id, result, audio_path=None, signals=None):
+    def log_result(
+        self,
+        family_id,
+        result,
+        audio_path=None,
+        signals=None,
+        occurred_at=None,
+    ):
         family = self.get_family(family_id)
         if not family:
             raise ValueError(f"Unknown family: {family_id}")
@@ -169,6 +374,12 @@ class PilotStore:
         payload = {
             "cause": _attr(result, "cause"),
             "confidence": _attr(result, "confidence"),
+            "raw_cause": _attr(
+                result, "raw_cause", _attr(result, "cause")
+            ),
+            "raw_confidence": _attr(
+                result, "raw_confidence", _attr(result, "confidence")
+            ),
             "model": _attr(result, "model"),
             "fused_cause": _attr(result, "fused_cause"),
             "fused_confidence": _attr(result, "fused_confidence"),
@@ -186,26 +397,67 @@ class PilotStore:
                 signals if signals is not None else _attr(result, "per_signal", {}),
                 default=_json_default,
             ),
+            "probabilities_json": json.dumps(
+                _attr(result, "all_scores", {}) or {},
+                default=_json_default,
+                separators=(",", ":"),
+            ),
         }
+        class_order = normalize_class_order(
+            _attr(result, "class_order", None) or CLASSES
+        )
+        score_schema = str(
+            _attr(result, "score_schema")
+            or SCORE_SCHEMA
+        )
+        model_fingerprint = str(
+            _attr(result, "model_fingerprint") or ""
+        ).strip()
+        if model_fingerprint:
+            model_fingerprint = validate_model_fingerprint(
+                model_fingerprint
+            )
         with self._connect() as conn:
             cur = conn.execute("""
                 INSERT INTO events (
-                    family_id, ts, scenario, cause, confidence, model,
+                    family_id, ts, scenario, cause, confidence,
+                    raw_cause, raw_confidence, model,
                     fused_cause, fused_confidence, audio_cause, audio_confidence,
                     vision_cause, vision_confidence, escalated,
-                    critical_override, ood, trusted, latency_ms, signals_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    critical_override, ood, trusted, latency_ms, signals_json,
+                    probabilities_json, model_fingerprint, score_schema,
+                    class_order_json
+                ) VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?
+                )
             """, (
-                family_id, time.time(), payload["scenario"], payload["cause"],
-                payload["confidence"], payload["model"], payload["fused_cause"],
+                family_id,
+                time.time() if occurred_at is None else float(occurred_at),
+                payload["scenario"], payload["cause"],
+                payload["confidence"], payload["raw_cause"],
+                payload["raw_confidence"], payload["model"],
+                payload["fused_cause"],
                 payload["fused_confidence"], payload["audio_cause"],
                 payload["audio_confidence"], payload["vision_cause"],
                 payload["vision_confidence"], payload["escalated"],
                 payload["critical_override"], payload["ood"],
                 payload["trusted"], payload["latency_ms"],
                 payload["signals_json"],
+                payload["probabilities_json"],
+                str(model_fingerprint),
+                score_schema,
+                json.dumps(list(class_order), separators=(",", ":")),
             ))
             event_id = cur.lastrowid
+            conn.execute(
+                """
+                INSERT INTO feedback_sync_outbox (
+                    event_id, attempts, updated_at
+                ) VALUES (?, 0, ?)
+                """,
+                (event_id, time.time()),
+            )
 
         if audio_path and family["audio_retention"]:
             ext = os.path.splitext(audio_path)[1] or ".wav"
@@ -219,16 +471,22 @@ class PilotStore:
                     "UPDATE events SET audio_path = ? WHERE id = ?",
                     (rel, event_id),
                 )
+        self._notify_feedback_sync(event_id)
         return event_id
 
     def record_feedback(self, event_id, actual_cause=None, correct=None,
                         notes=""):
         with self._connect() as conn:
             event = conn.execute(
-                "SELECT cause FROM events WHERE id = ?", (event_id,)
+                "SELECT cause, feedback_ts FROM events WHERE id = ?", (event_id,)
             ).fetchone()
             if not event:
                 raise ValueError(f"Unknown event: {event_id}")
+            if event["feedback_ts"] is not None:
+                raise ValueError(f"Feedback already recorded for event: {event_id}")
+            if actual_cause and actual_cause != "unknown":
+                if actual_cause not in FEEDBACK_CAUSES:
+                    raise ValueError(f"Unknown feedback cause: {actual_cause}")
             if correct is None and actual_cause is not None:
                 correct = event["cause"] == actual_cause
             if correct is None:
@@ -237,6 +495,17 @@ class PilotStore:
                 UPDATE events SET feedback_cause = ?, feedback_correct = ?,
                     feedback_ts = ?, feedback_notes = ? WHERE id = ?
             """, (actual_cause, int(bool(correct)), time.time(), notes, event_id))
+            conn.execute(
+                """
+                INSERT INTO feedback_sync_outbox (
+                    event_id, attempts, updated_at
+                ) VALUES (?, 0, ?)
+                ON CONFLICT(event_id) DO UPDATE SET
+                    updated_at = excluded.updated_at
+                """,
+                (event_id, time.time()),
+            )
+        self._notify_feedback_sync(event_id)
 
     def get_event(self, event_id):
         with self._connect() as conn:
@@ -244,6 +513,28 @@ class PilotStore:
                 "SELECT * FROM events WHERE id = ?", (event_id,)
             ).fetchone()
         return dict(row) if row else None
+
+    def list_parent_events(self, family_id, limit=20, pending_only=False):
+        """Recent events with parent-safe fields and feedback state."""
+        family = self.get_family(family_id)
+        if not family:
+            raise ValueError(f"Unknown family: {family_id}")
+        limit = max(1, min(int(limit), 100))
+        query = """
+            SELECT id, ts, cause, confidence, raw_cause, raw_confidence,
+                model, fused_cause,
+                fused_confidence, audio_cause, audio_confidence, escalated,
+                critical_override, ood, trusted, latency_ms, feedback_cause,
+                feedback_correct, feedback_ts, feedback_notes
+            FROM events
+            WHERE family_id = ?
+        """
+        if pending_only:
+            query += " AND feedback_ts IS NULL"
+        query += " ORDER BY ts DESC, id DESC LIMIT ?"
+        with self._connect() as conn:
+            rows = conn.execute(query, (family_id, limit)).fetchall()
+        return [dict(row) for row in rows]
 
     def session_ood(self, family_id, window=12, min_samples=8,
                     threshold=0.40):
@@ -278,12 +569,15 @@ class PilotStore:
             ).fetchall()]
 
         feedback = [r for r in rows if r["feedback_correct"] is not None]
-        correct = sum(1 for r in feedback if r["feedback_correct"])
+        verified = [
+            r for r in feedback if r["feedback_cause"] != "unknown"
+        ]
+        correct = sum(1 for r in verified if r["feedback_correct"])
         latencies = sorted(
             r["latency_ms"] for r in rows if r["latency_ms"] is not None
         )
         per_cause = defaultdict(lambda: {"total": 0, "correct": 0})
-        for row in feedback:
+        for row in verified:
             label = row["feedback_cause"] or row["cause"] or "unknown"
             per_cause[label]["total"] += 1
             per_cause[label]["correct"] += int(bool(row["feedback_correct"]))
@@ -295,7 +589,7 @@ class PilotStore:
             "feedback_events": len(feedback),
             "feedback_coverage": round(len(feedback) / max(len(rows), 1), 3),
             "accuracy_on_feedback": (
-                round(correct / len(feedback), 3) if feedback else None
+                round(correct / len(verified), 3) if verified else None
             ),
             "model_usage": dict(Counter(r["model"] for r in rows)),
             "escalation_rate": round(
@@ -376,10 +670,11 @@ class PilotStore:
         query = """
             SELECT e.*, f.age_days, f.consent_version, f.withdrawn
             FROM events e JOIN families f ON f.family_id = e.family_id
+            WHERE f.withdrawn = 0
         """
         params = ()
         if family_id:
-            query += " WHERE e.family_id = ?"
+            query += " AND e.family_id = ?"
             params = (family_id,)
         query += " ORDER BY e.ts"
         with self._connect() as conn:
@@ -466,15 +761,19 @@ class PilotStore:
         out_dir = os.path.expanduser(out_dir)
         os.makedirs(out_dir, exist_ok=True)
         query = """
-            SELECT id, family_id, audio_path, feedback_cause
-            FROM events
-            WHERE feedback_cause IS NOT NULL AND audio_path IS NOT NULL
+            SELECT e.id, e.family_id, e.audio_path, e.feedback_cause
+            FROM events e
+            JOIN families f ON f.family_id = e.family_id
+            WHERE f.withdrawn = 0
+              AND e.feedback_cause IS NOT NULL
+              AND e.feedback_cause != 'unknown'
+              AND e.audio_path IS NOT NULL
         """
         params = ()
         if family_id:
-            query += " AND family_id = ?"
+            query += " AND e.family_id = ?"
             params = (family_id,)
-        query += " ORDER BY id"
+        query += " ORDER BY e.id"
         with self._connect() as conn:
             rows = [dict(r) for r in conn.execute(query, params).fetchall()]
 
@@ -505,12 +804,16 @@ class PilotStore:
 
     def labeled_audio(self, family_id):
         """Audio-retained events with a parent-confirmed cause."""
+        family = self.get_family(family_id)
+        if not family or family["withdrawn"]:
+            return []
         with self._connect() as conn:
             rows = conn.execute("""
                 SELECT audio_path, feedback_cause
                 FROM events
                 WHERE family_id = ?
                   AND feedback_cause IS NOT NULL
+                  AND feedback_cause != 'unknown'
                   AND audio_path IS NOT NULL
                 ORDER BY id
             """, (family_id,)).fetchall()
@@ -523,6 +826,9 @@ class PilotStore:
 
     def family_audio(self, family_id):
         """All retained audio for unsupervised family adaptation."""
+        family = self.get_family(family_id)
+        if not family or family["withdrawn"]:
+            return []
         with self._connect() as conn:
             rows = conn.execute("""
                 SELECT DISTINCT audio_path FROM events
@@ -654,7 +960,13 @@ def main():
             args.age_days, args.consent_version, args.audio_retention,
             args.notes, args.family_id,
         )
+        parent_token = store.issue_parent_token(family_id)
         print(f"family_id={family_id}")
+        print(f"parent_token={parent_token}")
+        print(
+            "parent_link=/parent#token=<parent_token> "
+            "(share only with this household)"
+        )
         print(f"audio_retention={bool(args.audio_retention)}")
         print(f"consent_version={args.consent_version}")
         return

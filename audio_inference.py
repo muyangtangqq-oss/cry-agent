@@ -37,6 +37,12 @@ class CryAudioClassifier:
         )
         self.sample_rate = int(sample_rate or SR)
         self.segment_duration = float(segment_duration or SEGMENT_DURATION)
+        self.model_config_path = None
+        self.ood_path = None
+        self.cry_gate_path = None
+        self.cry_gate_meta_path = None
+        self.cry_gate_calibration_path = None
+        self.family_adapter_path = None
 
         for path, hint in (
             (self.model_path, "audio classifier model"),
@@ -55,6 +61,7 @@ class CryAudioClassifier:
         config_path = os.path.join(
             os.path.dirname(self.model_path), "model_config.json"
         )
+        self.model_config_path = config_path
         self.model_config = {}
         if os.path.exists(config_path):
             with open(config_path) as f:
@@ -92,10 +99,10 @@ class CryAudioClassifier:
                 os.path.dirname(self.model_path), "ood_detector.joblib"
             )
         )
+        self.ood_path = ood_path
         if ood_enabled and os.path.exists(ood_path):
             from ood import OODDetector
             self.ood = joblib.load(ood_path)
-            self.ood_path = ood_path
 
         self.family_adapter = None
         if family_adapter is not None:
@@ -117,11 +124,13 @@ class CryAudioClassifier:
                 gate_path = os.path.expanduser(
                     "~/.config/cry-agent/models/cry_gate.joblib"
                 )
+            self.cry_gate_path = gate_path
             if os.path.exists(gate_path):
                 self.cry_gate = joblib.load(gate_path)
                 meta_path = os.path.join(
                     os.path.dirname(gate_path), "cry_gate.json"
                 )
+                self.cry_gate_meta_path = meta_path
                 if os.path.exists(meta_path):
                     with open(meta_path) as f:
                         meta = json.load(f)
@@ -135,6 +144,7 @@ class CryAudioClassifier:
                         "~/.config/cry-agent/cry_gate_calibration.json"
                     ),
                 )
+                self.cry_gate_calibration_path = calib_path
                 if os.path.exists(calib_path):
                     with open(calib_path) as f:
                         calib = json.load(f)
@@ -157,7 +167,7 @@ class CryAudioClassifier:
         if env_threshold:
             self.cry_gate_threshold = float(env_threshold)
 
-    def set_family_adapter(self, adapter):
+    def set_family_adapter(self, adapter, source_path=None):
         """Attach a per-family calibrator, rebinding it to this pipeline."""
         if hasattr(adapter, "bind"):
             adapter.bind(self.pipeline, self.pipeline.named_steps["scaler"])
@@ -167,10 +177,55 @@ class CryAudioClassifier:
                 f"{list(adapter.classes)} vs {list(self.classes)}"
             )
         self.family_adapter = adapter
+        self.family_adapter_path = (
+            os.path.expanduser(str(source_path)) if source_path else None
+        )
         return adapter
 
     def load_family_adapter(self, path):
-        return self.set_family_adapter(joblib.load(os.path.expanduser(path)))
+        resolved = os.path.expanduser(path)
+        return self.set_family_adapter(
+            joblib.load(resolved),
+            source_path=resolved,
+        )
+
+    def scoring_identity(self):
+        """Describe files and effective settings that shape predictions."""
+        return {
+            "artifacts": {
+                "classifier": self.model_path,
+                "label_encoder": self.label_encoder_path,
+                "model_config": self.model_config_path,
+                "ood_detector": self.ood_path,
+                "cry_gate": self.cry_gate_path,
+                "cry_gate_meta": self.cry_gate_meta_path,
+                "cry_gate_calibration": (
+                    self.cry_gate_calibration_path
+                ),
+                "family_adapter": self.family_adapter_path,
+            },
+            "settings": {
+                "classes": list(self.classes),
+                "sample_rate": self.sample_rate,
+                "segment_duration": self.segment_duration,
+                "feature_loudness": self.feature_loudness,
+                "file_cmvn": self.file_cmvn,
+                "ood_on_raw_features": self.ood_on_raw,
+                "cmvn_min_segments": self.cmvn_min_segments,
+                "cmvn_window": self.cmvn_window,
+                "session_norm": self.session_norm,
+                "session_window": self.session_window,
+                "session_min_history": self.session_min_history,
+                "cry_gate_enabled": self.cry_gate is not None,
+                "cry_gate_threshold": self.cry_gate_threshold,
+                "cry_gate_device": self.cry_gate_device,
+                "ood_threshold": (
+                    float(self.ood.threshold)
+                    if self.ood is not None else None
+                ),
+                "family_adapter_present": self.family_adapter is not None,
+            },
+        }
 
     def _extract_features(self, y, sr=None):
         return extract_features(
