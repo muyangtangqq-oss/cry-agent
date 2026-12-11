@@ -19,6 +19,7 @@ from feedback_learning import (
     LearningConfig,
     LearningLoop,
     normalize_class_order,
+    optional_model_fingerprint,
 )
 
 
@@ -136,7 +137,9 @@ class FamilyFeedbackRuntime:
                 predicted_cause=predicted_cause,
                 probabilities=probabilities,
                 model_version=str(row.get("model") or "pilot"),
-                model_fingerprint=row.get("model_fingerprint"),
+                model_fingerprint=optional_model_fingerprint(
+                    row.get("model_fingerprint")
+                ),
                 score_schema=str(
                     row.get("score_schema") or SCORE_SCHEMA
                 ),

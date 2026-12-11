@@ -73,6 +73,16 @@ def validate_model_fingerprint(model_fingerprint: str | None) -> str:
     return fingerprint
 
 
+def optional_model_fingerprint(model_fingerprint: str | None) -> str:
+    """Treat legacy or malformed stored fingerprints as unavailable."""
+    if not str(model_fingerprint or "").strip():
+        return ""
+    try:
+        return validate_model_fingerprint(model_fingerprint)
+    except FeedbackDataError:
+        return ""
+
+
 def compatibility_contract(
     model_version: str,
     *,
@@ -456,11 +466,9 @@ class FeedbackStore:
         except (TypeError, json.JSONDecodeError):
             stored_order = ()
         class_order = normalize_class_order(stored_order or CLASSES)
-        model_fingerprint = str(row["model_fingerprint"] or "").strip()
-        if model_fingerprint:
-            model_fingerprint = validate_model_fingerprint(
-                model_fingerprint
-            )
+        model_fingerprint = optional_model_fingerprint(
+            row["model_fingerprint"]
+        )
         return EventRecord(
             event_id=str(row["event_id"]),
             family_id=str(row["family_id"]),
@@ -855,7 +863,9 @@ class CalibrationArtifact:
                 for family, value in payload.get("family_support", {}).items()
             },
             model_version=str(payload.get("model_version", "")),
-            model_fingerprint=str(payload.get("model_fingerprint", "")),
+            model_fingerprint=optional_model_fingerprint(
+                payload.get("model_fingerprint")
+            ),
             score_schema=str(payload.get("score_schema", "")),
             class_order=class_order,
             trained_at=str(payload.get("trained_at", _iso_utc())),

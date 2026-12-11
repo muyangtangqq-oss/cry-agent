@@ -141,6 +141,36 @@ class FeedbackStoreTests(unittest.TestCase):
                 report["reasons"],
             )
 
+    def test_legacy_fingerprint_is_unavailable_without_breaking_load(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = FeedbackStore(Path(root) / "feedback.db")
+            event_id = store.add_event(
+                family_id="family_A",
+                predicted_cause="hungry",
+                probabilities=event_probabilities("hungry"),
+            )
+            store.record_feedback(event_id, status="correct")
+            with store._connect() as connection:
+                connection.execute(
+                    "UPDATE events SET model_fingerprint = ? "
+                    "WHERE event_id = ?",
+                    ("a" * 64, event_id),
+                )
+            event = store.get_event(event_id)
+            self.assertEqual(event.model_fingerprint, "")
+
+            artifact = CalibrationArtifact.identity()
+            artifact.version = 1
+            artifact.model_version = "legacy"
+            artifact.model_fingerprint = "b" * 64
+            artifact.score_schema = SCORE_SCHEMA
+            artifact.class_order = CLASSES
+            path = Path(root) / "legacy.json"
+            artifact.save(path)
+            loaded = CalibrationArtifact.load(path)
+            self.assertEqual(loaded.model_fingerprint, "")
+            self.assertIsNone(loaded.compatibility())
+
 
 class CalibrationTests(unittest.TestCase):
     def test_family_transition_learns_household_specific_shift(self):

@@ -113,4 +113,7 @@ adapter, scenario configuration, score-producing source, effective audio
 settings, decision branch, and judge identifier. Display labels such as
 `fusion` or `tachyone` are never promoted into fingerprints. Events without a
 valid artifact-derived fingerprint remain visible for feedback, but are
-excluded from calibration and cannot promote a model.
+excluded from calibration and cannot promote a model. Fingerprints written by
+the earlier prototype without the `sha256:` prefix are migrated to the same
+unavailable state, so an upgrade cannot crash on old events or champion
+artifacts.
