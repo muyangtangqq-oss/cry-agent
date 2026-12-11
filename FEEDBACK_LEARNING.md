@@ -6,25 +6,60 @@ application without changing the production worktree or service.
 ## Integrated flow
 
 1. `PilotStore.log_result()` persists the classifier's complete `all_scores`
-   probability vector alongside the existing pilot event.
+   probability vector, model contract, and event metadata alongside the
+   existing pilot event. A same-database outbox makes derived-data sync
+   retriable after a crash or temporary failure.
 2. `FamilyFeedbackRuntime` mirrors only pseudonymous metadata and
    probabilities into `feedback.db`. Audio paths are not copied.
-3. The existing `/api/pilot/feedback` route records the parent's answer and
-   synchronizes it to the learning store.
-4. `/api/feedback-learning/cycle` runs a chronological per-family shadow test.
+3. The authenticated `/api/pilot/feedback` route records the parent's answer
+   and synchronizes it to the learning store.
+4. `/api/feedback-learning/cycle` runs a chronological per-family shadow test
+   and a leave-one-family-out unseen-household test.
 5. A candidate replaces the isolated champion artifact only when the
    configured safety gates pass.
-6. `/api/feedback-learning/calibrate` applies the active artifact to a stored
-   probability vector for a given family.
+6. `/api/feedback-learning/calibrate` applies the active artifact only when the
+   model fingerprint, score schema, and class order match.
+
+`/api/classify` records a pilot event when called with a household bearer
+token. Its response includes `pilot_event_id`, which is the event later shown
+on that household's feedback page.
+
+## Authentication
+
+Family IDs are identifiers, not credentials. Enrollment through
+`python pilot.py init` prints a random household token exactly once. Share the
+resulting `/parent#token=...` fragment link only with that household. The page
+moves the fragment value into session storage and removes it from the visible
+URL; API calls send it as `Authorization: Bearer <parent-token>`.
+
+The pilot database stores only a SHA-256 digest of household tokens. Tokens
+are family-scoped, every event lookup is checked against the token's family,
+and withdrawal revokes all of that family's tokens.
+
+Set a separate administrator token of at least 24 characters in
+`CRY_AGENT_ADMIN_TOKEN`. The family list, feedback summary, active-learning
+queue, learning runs, calibration, cycle, and synthetic seed endpoints all
+require:
+
+```text
+Authorization: Bearer <admin-token>
+```
+
+If `CRY_AGENT_ADMIN_TOKEN` is unset, administrator endpoints return `503`.
+Parents never receive the family list or aggregate learning state.
 
 ## Additional endpoints
 
-- `GET /api/feedback-learning/summary`
-- `GET /api/feedback-learning/active-learning?limit=20`
-- `GET /api/feedback-learning/runs?limit=20`
-- `POST /api/feedback-learning/calibrate`
-- `POST /api/feedback-learning/cycle`
-- `POST /api/feedback-learning/test/seed`
+- parent: `GET /api/pilot/context`
+- parent: `GET /api/pilot/events?limit=20`
+- parent: `POST /api/pilot/feedback`
+- admin: `GET /api/pilot/families`
+- admin: `GET /api/feedback-learning/summary`
+- admin: `GET /api/feedback-learning/active-learning?limit=20`
+- admin: `GET /api/feedback-learning/runs?limit=20`
+- admin: `POST /api/feedback-learning/calibrate`
+- admin: `POST /api/feedback-learning/cycle`
+- admin: `POST /api/feedback-learning/test/seed`
 
 The seed endpoint is available only when
 `CRY_AGENT_FEEDBACK_TEST_MODE=1`. It creates synthetic pilot events without
@@ -40,15 +75,25 @@ The verification process uses:
 - `full_app_runtime/profile.json` for the application profile;
 - loopback port `8011`, while production remained on `8000`.
 
-The feedback path has no audio upload or playback endpoint. Audio only enters
-the legacy classifier endpoint, which was not called during this verification.
+The feedback path has no playback endpoint. Verification sends synthetic file
+bytes through the classifier HTTP route while replacing inference itself, so
+no audio is decoded or played.
 
 ## Safety behavior
 
 `safe-default` requires sufficient pain and non-pain evaluation records and
-enforces limits on log loss, accuracy, ECE, false-pain rate, and pain recall.
-The synthetic test data intentionally has no pain labels, so the safe profile
-must reject promotion.
+enforces limits on log loss, accuracy, ECE, false-pain rate, pain recall, and
+leave-one-family-out generalization. Metrics use the fixed eight-class order;
+missing support is reported explicitly rather than omitted from balanced
+accuracy or macro F1. The synthetic test data intentionally has no pain
+labels, so the safe profile must reject promotion.
 
-`synthetic-smoke` lowers only the sample-count requirements for local
-integration testing. It must not be used to justify a production rollout.
+`synthetic-smoke` lowers sample-count and family-disjoint promotion
+requirements for local integration testing. It must not be used to justify a
+production rollout.
+
+Unsupported predictions such as `unknown` remain visible to the household but
+are skipped by the calibration store. A derived-store failure is recorded in
+the pilot outbox instead of failing event creation or application startup.
+Withdrawal removes that family's derived-learning events and invalidates the
+current artifacts before the next cycle.

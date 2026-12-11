@@ -1,4 +1,5 @@
 import json
+import os
 import sqlite3
 import tempfile
 import unittest
@@ -11,10 +12,13 @@ from feedback_learning import (
     FeedbackStore,
     LearningConfig,
     LearningLoop,
+    family_disjoint_evaluation,
     fit_calibration,
     import_pilot_database,
     seed_demo_data,
 )
+from feedback_runtime import FamilyFeedbackRuntime
+from pilot import PilotStore
 
 
 def event_probabilities(actual, predicted="hungry"):
@@ -23,6 +27,18 @@ def event_probabilities(actual, predicted="hungry"):
     probabilities[actual] += 0.18
     total = sum(probabilities.values())
     return {cause: value / total for cause, value in probabilities.items()}
+
+
+def apply_event(artifact, event):
+    contract = event.compatibility()
+    return artifact.apply(
+        event.probabilities,
+        event.family_id,
+        model_version=contract["model_version"],
+        model_fingerprint=contract["model_fingerprint"],
+        score_schema=contract["score_schema"],
+        class_order=contract["class_order"],
+    )
 
 
 class FeedbackStoreTests(unittest.TestCase):
@@ -105,9 +121,7 @@ class CalibrationTests(unittest.TestCase):
                 )
             events = store.list_events(reliable_only=True)
             artifact = fit_calibration(events)
-            adjusted = artifact.apply(
-                event_probabilities("discomfort"), "family_A"
-            )
+            adjusted = apply_event(artifact, events[0])
             self.assertEqual(
                 max(range(len(CLASSES)), key=lambda index: adjusted[index]),
                 CLASSES.index("discomfort"),
@@ -140,6 +154,80 @@ class CalibrationTests(unittest.TestCase):
                 for column in range(len(CLASSES))
             )
             self.assertLess(distance, 0.2)
+
+    def test_model_contract_is_required_for_artifact_application(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = FeedbackStore(Path(root) / "feedback.db")
+            event_id = store.add_event(
+                family_id="family_A",
+                predicted_cause="hungry",
+                probabilities=event_probabilities("sleepy"),
+                model_version="classifier-v1",
+            )
+            store.record_feedback(
+                event_id, status="wrong", actual_cause="sleepy"
+            )
+            event = store.get_event(event_id)
+            artifact = fit_calibration([event])
+            matched = apply_event(artifact, event)
+            fallback = artifact.apply(
+                event.probabilities,
+                event.family_id,
+                model_version="classifier-v2",
+                model_fingerprint="different-model",
+                score_schema=event.score_schema,
+                class_order=event.class_order,
+            )
+            self.assertEqual(
+                fallback,
+                [
+                    float(event.probabilities[CLASSES.index(cause)])
+                    for cause in CLASSES
+                ],
+            )
+            self.assertNotEqual(matched, fallback)
+
+    def test_fit_rejects_mixed_model_contracts(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = FeedbackStore(Path(root) / "feedback.db")
+            for model_version in ("classifier-v1", "classifier-v2"):
+                event_id = store.add_event(
+                    family_id="family_A",
+                    predicted_cause="hungry",
+                    probabilities=event_probabilities("hungry"),
+                    model_version=model_version,
+                )
+                store.record_feedback(event_id, status="correct")
+            with self.assertRaisesRegex(
+                FeedbackDataError, "incompatible model contracts"
+            ):
+                fit_calibration(store.list_events(reliable_only=True))
+
+    def test_fixed_class_metrics_report_missing_support(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = FeedbackStore(Path(root) / "feedback.db")
+            seed_demo_data(store, events_per_family=20)
+            config = LearningConfig(
+                min_train_events=10,
+                min_eval_events=5,
+                min_families=2,
+                require_pain_evaluation=False,
+            )
+            loop = LearningLoop(
+                store, Path(root) / "artifacts", config=config
+            )
+            report = loop.run_cycle(auto_promote=False)
+            discovery = family_disjoint_evaluation(
+                store.list_events(reliable_only=True)
+            )
+            metrics = discovery["calibrated"]
+            self.assertEqual(set(metrics["support"]), set(CLASSES))
+            self.assertEqual(metrics["observed_classes"], 4)
+            self.assertIsNone(metrics["recall"]["pain"])
+            self.assertIn("family_disjoint", report["metrics"])
+            self.assertIn(
+                "family_disjoint_log_loss_regression", report["reasons"]
+            )
 
     def test_global_transition_does_not_let_large_family_dominate(self):
         with tempfile.TemporaryDirectory() as root:
@@ -196,6 +284,7 @@ class LearningLoopTests(unittest.TestCase):
                 min_eval_events=8,
                 min_families=2,
                 require_pain_evaluation=False,
+                require_family_disjoint_evaluation=False,
             )
             loop = LearningLoop(
                 store, Path(root) / "artifacts", config=config
@@ -206,6 +295,54 @@ class LearningLoopTests(unittest.TestCase):
             self.assertTrue(promoted["promoted"])
             self.assertEqual(promoted["active_version"], 1)
             self.assertTrue((Path(root) / "artifacts" / "champion.json").exists())
+
+    def test_active_model_does_not_consume_new_model_feedback(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = FeedbackStore(Path(root) / "feedback.db")
+            seed_demo_data(store, events_per_family=40)
+            loop = LearningLoop(
+                store,
+                Path(root) / "artifacts",
+                config=LearningConfig(
+                    min_train_events=20,
+                    min_eval_events=8,
+                    min_families=2,
+                    require_pain_evaluation=False,
+                    require_family_disjoint_evaluation=False,
+                ),
+            )
+            promoted = loop.run_cycle(auto_promote=True)
+            self.assertTrue(promoted["promoted"])
+            for index in range(30):
+                event_id = store.add_event(
+                    family_id="new_model_family",
+                    predicted_cause="hungry",
+                    probabilities=event_probabilities("hungry"),
+                    model_version="classifier-v2",
+                    occurred_at=100_000 + index,
+                )
+                store.record_feedback(event_id, status="correct")
+            mixed = loop.run_cycle(auto_promote=True)
+            self.assertGreaterEqual(mixed["events"]["incompatible"], 30)
+            champion = CalibrationArtifact.load(loop.champion_path)
+            self.assertEqual(champion.model_version, "synthetic-global-v1")
+
+    def test_legacy_artifact_without_contract_cannot_auto_promote(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = FeedbackStore(Path(root) / "feedback.db")
+            seed_demo_data(store, events_per_family=30)
+            loop = LearningLoop(store, Path(root) / "artifacts")
+            legacy = CalibrationArtifact.identity()
+            legacy.version = 3
+            legacy.save(loop.champion_path)
+
+            report = loop.run_cycle(auto_promote=True)
+            self.assertFalse(report["promoted"])
+            self.assertEqual(report["champion_version"], 3)
+            self.assertIn(
+                "active_artifact_missing_compatibility",
+                report["reasons"],
+            )
 
     def test_pain_gate_blocks_missing_pain_evaluation(self):
         with tempfile.TemporaryDirectory() as root:
@@ -286,6 +423,95 @@ class PilotImportTests(unittest.TestCase):
                     for row in isolated.execute("PRAGMA table_info(events)")
                 }
             self.assertNotIn("audio_path", columns)
+
+
+class PilotRuntimeSafetyTests(unittest.TestCase):
+    @staticmethod
+    def result(cause):
+        return type(
+            "Result",
+            (),
+            {
+                "cause": cause,
+                "confidence": 0.8,
+                "model": "classifier-v1",
+                "fused_cause": cause,
+                "fused_confidence": 0.8,
+                "audio_cause": cause,
+                "audio_confidence": 0.8,
+                "vision_cause": None,
+                "vision_confidence": 0.0,
+                "escalated": False,
+                "critical_override": False,
+                "audio_ood": False,
+                "session_ood": False,
+                "latency_ms": 10.0,
+                "trusted": True,
+                "scenario": "baby_cry",
+                "per_signal": {},
+                "all_scores": {
+                    label: (0.8 if label == cause else 0.02)
+                    for label in CLASSES
+                },
+            },
+        )()
+
+    def test_unknown_event_is_skipped_and_hook_failure_is_retriable(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = PilotStore(root)
+            family = store.add_family(
+                age_days=42, family_id="family_unknown"
+            )
+
+            def broken_hook(_event_id):
+                raise RuntimeError("temporary derived-store outage")
+
+            store.set_event_created_hook(broken_hook)
+            unknown_id = store.log_result(family, self.result("unknown"))
+            valid_id = store.log_result(family, self.result("hungry"))
+            self.assertEqual(len(store.feedback_sync_events()), 2)
+
+            reopened = PilotStore(root)
+            runtime = FamilyFeedbackRuntime(reopened)
+            stats = runtime.sync_all()
+            self.assertEqual(stats["failed"], 0)
+            self.assertEqual(stats["skipped"], 1)
+            self.assertEqual(stats["synced"], 1)
+            self.assertEqual(reopened.feedback_sync_events(), [])
+            self.assertIsNone(runtime.store.get_event(f"pilot:{unknown_id}"))
+            self.assertIsNotNone(runtime.store.get_event(f"pilot:{valid_id}"))
+
+    def test_withdrawal_purges_derived_events_and_revokes_token(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = PilotStore(root)
+            family = store.add_family(
+                age_days=42, family_id="family_withdraw"
+            )
+            token = store.issue_parent_token(family)
+            runtime = FamilyFeedbackRuntime(
+                store, root=os.path.join(root, "feedback")
+            )
+            event_id = store.log_result(family, self.result("hungry"))
+            store.record_feedback(event_id, actual_cause="hungry")
+            runtime.sync_feedback(event_id)
+            self.assertIsNotNone(
+                runtime.store.get_event(f"pilot:{event_id}")
+            )
+            champion = CalibrationArtifact.identity()
+            champion.version = 1
+            champion.save(runtime.loop.champion_path)
+
+            store.withdraw(family)
+            self.assertIsNone(store.authenticate_parent_token(token))
+            stats = runtime.sync_all()
+            self.assertEqual(stats["purged_families"], 1)
+            self.assertIsNone(
+                runtime.store.get_event(f"pilot:{event_id}")
+            )
+            self.assertEqual(
+                runtime.active_learning_candidates(limit=20), []
+            )
+            self.assertFalse(runtime.loop.champion_path.exists())
 
 
 if __name__ == "__main__":

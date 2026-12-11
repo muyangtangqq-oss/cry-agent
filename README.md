@@ -446,11 +446,29 @@ existing prediction. The parent feedback page can confirm a prediction, provide
 the actual cause, or mark it uncertain. Reliable feedback is copied into a
 separate learning database without copying audio paths or audio files.
 
+Family IDs are not treated as credentials. `pilot.py init` prints a random
+household token once; share the resulting `/parent#token=...` link only with
+that household. The token is stored as a digest, scoped to one family, required
+when `/api/classify` records a pilot event, and revoked on withdrawal. Parent API
+calls send it as a bearer token. Administrator endpoints require a separate
+`CRY_AGENT_ADMIN_TOKEN` of at least 24 characters; they return `503` when that
+environment variable is missing or too short.
+
 Family calibration uses a global confusion transition plus a per-family
 transition shrunk toward it. Global learning gives each household equal weight,
 so a high-volume family cannot dominate the shared correction. Evaluation uses
-chronological per-family holdouts. A candidate is promoted only after passing
-log-loss, accuracy, ECE, false-pain, and pain-recall gates.
+chronological per-family holdouts and leave-one-family-out evaluation for
+unseen households. Metrics retain the fixed eight-class support and class order.
+Artifacts are keyed by model fingerprint, score schema, and class order; a
+mismatch falls back to the uncalibrated probabilities and cannot auto-promote
+across models. A candidate must also pass log-loss, accuracy, ECE, false-pain,
+and pain-recall gates.
+
+Unsupported `unknown` results remain visible in the pilot but are excluded from
+calibration. Same-database outbox retries protect startup when the derived
+learning database is temporarily unavailable. Withdrawal removes household
+events from the learning store, active-learning queue, and training export, and
+invalidates existing calibration artifacts.
 
 ```bash
 python test_parent_feedback.py

@@ -2,20 +2,24 @@
 import os
 import tempfile
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
 
 import api_server
+from feedback_learning import CLASSES
 from pilot import PilotStore
 from feedback_runtime import FamilyFeedbackRuntime
 
 
 def fake_result(cause="hungry", confidence=0.82):
+    scores = {label: 0.02 for label in CLASSES}
+    scores[cause] = 0.86
     return SimpleNamespace(
         cause=cause,
         confidence=confidence,
         model="fusion",
+        judge_model="",
         fused_cause=cause,
         fused_confidence=confidence,
         audio_cause=cause,
@@ -26,10 +30,20 @@ def fake_result(cause="hungry", confidence=0.82):
         critical_override=False,
         audio_ood=False,
         session_ood=False,
+        audio_ood_score=0.1,
+        audio_rms=0.2,
+        audio_flatness=0.1,
+        audio_silent=False,
+        audio_noise_like=False,
+        audio_non_cry=False,
+        cry_probability=0.9,
+        low_trust=False,
+        ood_decision="ok",
         latency_ms=120.0,
         trusted=True,
         scenario="baby_cry",
         per_signal={"audio": {"value": cause}},
+        all_scores=scores,
     )
 
 
@@ -44,6 +58,14 @@ def run():
             audio_retention=True,
             family_id="fam_testpage",
         )
+        other_family = store.add_family(
+            age_days=60,
+            audio_retention=False,
+            family_id="fam_other",
+        )
+        parent_token = store.issue_parent_token(family)
+        other_token = store.issue_parent_token(other_family)
+        admin_token = "admin-test-token-0123456789abcdef"
         clip = os.path.join(tmp, "cry.wav")
         with open(clip, "wb") as audio:
             audio.write(b"RIFFfake")
@@ -53,90 +75,244 @@ def run():
         unknown_event = store.log_result(family, fake_result(), audio_path=clip)
         pending_event = store.log_result(family, fake_result(), audio_path=clip)
 
-        with (
-            patch.object(api_server, "pilot_store", store),
-            patch.object(api_server, "feedback_runtime", runtime),
+        parent_headers = {"Authorization": f"Bearer {parent_token}"}
+        other_headers = {"Authorization": f"Bearer {other_token}"}
+        admin_headers = {"Authorization": f"Bearer {admin_token}"}
+        with patch.dict(
+            os.environ, {"CRY_AGENT_ADMIN_TOKEN": admin_token}, clear=False
         ):
-            client = TestClient(api_server.app)
+            with (
+                patch.object(api_server, "pilot_store", store),
+                patch.object(api_server, "feedback_runtime", runtime),
+            ):
+                client = TestClient(api_server.app)
 
-            page = client.get("/parent")
-            assert page.status_code == 200
-            assert "宝宝哭声反馈" in page.text
-            assert "判断正确" in page.text
+                page = client.get("/parent")
+                assert page.status_code == 200
+                assert "宝宝哭声反馈" in page.text
+                assert "判断正确" in page.text
+                assert "/api/pilot/families" not in page.text
 
-            families = client.get("/api/pilot/families")
-            assert families.status_code == 200
-            family_summary = families.json()["families"][0]
-            assert family_summary["family_id"] == family
-            assert family_summary["events"] == 4
-            assert family_summary["pending_events"] == 4
+                assert client.get("/api/pilot/families").status_code == 401
+                assert client.get(
+                    "/api/pilot/families", headers=parent_headers
+                ).status_code == 401
+                families = client.get(
+                    "/api/pilot/families", headers=admin_headers
+                )
+                assert families.status_code == 200
+                family_ids = {
+                    row["family_id"] for row in families.json()["families"]
+                }
+                assert family_ids == {family, other_family}
 
-            events = client.get(
-                "/api/pilot/events",
-                params={"family_id": family, "limit": 10},
-            )
-            assert events.status_code == 200
-            assert len(events.json()["events"]) == 4
-            assert "audio_path" not in events.json()["events"][0]
+                context = client.get(
+                    "/api/pilot/context", headers=parent_headers
+                )
+                assert context.status_code == 200
+                assert context.json()["family"]["family_id"] == family
+                assert "families" not in context.json()
 
-            correct = client.post("/api/pilot/feedback", json={
-                "family_id": family,
-                "event_id": correct_event,
-                "outcome": "correct",
-            })
-            assert correct.status_code == 200
+                assert client.get("/api/pilot/events").status_code == 401
+                events = client.get(
+                    "/api/pilot/events",
+                    params={"limit": 10},
+                    headers=parent_headers,
+                )
+                assert events.status_code == 200
+                assert len(events.json()["events"]) == 4
+                assert "audio_path" not in events.json()["events"][0]
+                cross_family = client.get(
+                    "/api/pilot/events",
+                    params={"family_id": other_family},
+                    headers=parent_headers,
+                )
+                assert cross_family.status_code == 403
 
-            wrong = client.post("/api/pilot/feedback", json={
-                "family_id": family,
-                "event_id": wrong_event,
-                "outcome": "wrong",
-                "actual_cause": "sleepy",
-                "notes": "拍睡后停止",
-            })
-            assert wrong.status_code == 200
+                correct = client.post(
+                    "/api/pilot/feedback",
+                    headers=parent_headers,
+                    json={
+                        "family_id": family,
+                        "event_id": correct_event,
+                        "outcome": "correct",
+                    },
+                )
+                assert correct.status_code == 200
 
-            unknown = client.post("/api/pilot/feedback", json={
-                "family_id": family,
-                "event_id": unknown_event,
-                "outcome": "unknown",
-            })
-            assert unknown.status_code == 200
+                wrong = client.post(
+                    "/api/pilot/feedback",
+                    headers=parent_headers,
+                    json={
+                        "family_id": family,
+                        "event_id": wrong_event,
+                        "outcome": "wrong",
+                        "actual_cause": "sleepy",
+                        "notes": "拍睡后停止",
+                    },
+                )
+                assert wrong.status_code == 200
 
-            duplicate = client.post("/api/pilot/feedback", json={
-                "family_id": family,
-                "event_id": correct_event,
-                "outcome": "correct",
-            })
-            assert duplicate.status_code == 409
+                unknown = client.post(
+                    "/api/pilot/feedback",
+                    headers=parent_headers,
+                    json={
+                        "family_id": family,
+                        "event_id": unknown_event,
+                        "outcome": "unknown",
+                    },
+                )
+                assert unknown.status_code == 200
 
-            pending = client.get(
-                "/api/pilot/events",
-                params={
-                    "family_id": family,
-                    "pending_only": True,
-                },
-            )
-            assert [row["id"] for row in pending.json()["events"]] == [pending_event]
+                cross_feedback = client.post(
+                    "/api/pilot/feedback",
+                    headers=other_headers,
+                    json={
+                        "event_id": pending_event,
+                        "outcome": "correct",
+                    },
+                )
+                assert cross_feedback.status_code == 404
 
-            learning = client.get("/api/feedback-learning/summary")
-            assert learning.status_code == 200
-            assert learning.json()["events"] == 4
-            assert learning.json()["reliable_feedback"] == 2
+                duplicate = client.post(
+                    "/api/pilot/feedback",
+                    headers=parent_headers,
+                    json={
+                        "event_id": correct_event,
+                        "outcome": "correct",
+                    },
+                )
+                assert duplicate.status_code == 409
+
+                pending = client.get(
+                    "/api/pilot/events",
+                    params={"pending_only": True},
+                    headers=parent_headers,
+                )
+                assert [row["id"] for row in pending.json()["events"]] == [
+                    pending_event
+                ]
+
+                assert client.get(
+                    "/api/feedback-learning/summary"
+                ).status_code == 401
+                assert client.get(
+                    "/api/feedback-learning/summary",
+                    headers=parent_headers,
+                ).status_code == 401
+                learning = client.get(
+                    "/api/feedback-learning/summary",
+                    headers=admin_headers,
+                )
+                assert learning.status_code == 200
+                assert learning.json()["events"] == 4
+                assert learning.json()["reliable_feedback"] == 2
+                with patch.dict(
+                    os.environ,
+                    {"CRY_AGENT_ADMIN_TOKEN": ""},
+                    clear=False,
+                ):
+                    assert client.get(
+                        "/api/feedback-learning/summary",
+                        headers=admin_headers,
+                    ).status_code == 503
+                assert client.post(
+                    "/api/feedback-learning/cycle",
+                    headers=parent_headers,
+                    json={"profile": "safe-default", "auto_promote": True},
+                ).status_code == 401
+                assert client.post(
+                    "/api/feedback-learning/test/seed",
+                    headers=parent_headers,
+                ).status_code == 401
+
+                profile_stub = MagicMock()
+                profile_stub.cry_history = []
+                profile_stub.signal_weights = {}
+                with (
+                    patch.object(api_server, "profile", profile_stub),
+                    patch.object(
+                        api_server.pipeline,
+                        "run",
+                        return_value=fake_result(),
+                    ),
+                ):
+                    classified = client.post(
+                        "/api/classify",
+                        headers=parent_headers,
+                        data={"family_id": family, "age_days": "42"},
+                        files={
+                            "file": (
+                                "cry.wav",
+                                b"RIFF synthetic test bytes",
+                                "audio/wav",
+                            )
+                        },
+                    )
+                assert classified.status_code == 200, classified.text
+                pilot_event_id = classified.json()["pilot_event_id"]
+                assert isinstance(pilot_event_id, int)
+
+                http_events = client.get(
+                    "/api/pilot/events",
+                    params={"pending_only": True},
+                    headers=parent_headers,
+                )
+                http_event_ids = {
+                    row["id"] for row in http_events.json()["events"]
+                }
+                assert pilot_event_id in http_event_ids
+                http_feedback = client.post(
+                    "/api/pilot/feedback",
+                    headers=parent_headers,
+                    json={
+                        "event_id": pilot_event_id,
+                        "outcome": "correct",
+                    },
+                )
+                assert http_feedback.status_code == 200, http_feedback.text
+
+                unauthorized_classify = client.post(
+                    "/api/classify",
+                    data={"family_id": family},
+                    files={"file": ("cry.wav", b"RIFF", "audio/wav")},
+                )
+                assert unauthorized_classify.status_code == 401
+                cross_classify = client.post(
+                    "/api/classify",
+                    headers=parent_headers,
+                    data={"family_id": other_family},
+                    files={"file": ("cry.wav", b"RIFF", "audio/wav")},
+                )
+                assert cross_classify.status_code == 403
+
+        store.withdraw(family)
+        assert store.authenticate_parent_token(parent_token) is None
+        sync_result = runtime.sync_all()
+        assert sync_result["purged_families"] == 1
+        assert runtime.store.get_event(f"pilot:{pending_event}") is None
+        assert not any(
+            row["family_id"] == family
+            for row in runtime.store.active_learning_candidates(100)
+        )
 
         report = store.report(family)
-        assert report["feedback_events"] == 3
-        assert report["feedback_coverage"] == 0.75
-        assert report["accuracy_on_feedback"] == 0.5
+        assert report["feedback_events"] == 4
+        assert report["feedback_coverage"] == 0.8
+        assert report["accuracy_on_feedback"] == 0.667
         assert "unknown" not in report["per_cause_feedback"]
 
         training_dir = os.path.join(tmp, "training")
         training = store.export_training_set(training_dir)
-        assert training["clips"] == 1
-        assert training["per_class"] == {"sleepy": 1}
+        assert training["clips"] == 0
+        assert training["per_class"] == {}
 
         print("parent family and event endpoint coverage")
+        print("admin and household token permissions enforced")
+        print("real /api/classify -> event -> feedback HTTP path verified")
         print("correct / wrong / unknown feedback accepted once")
         print("unknown feedback excluded from accuracy and training labels")
+        print("withdrawal revoked tokens and excluded retained training audio")
         print("Parent feedback API and page tests passed.")
 
 

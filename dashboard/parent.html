@@ -223,10 +223,8 @@
     <section class="card" aria-label="家庭和筛选">
       <div class="controls">
         <div>
-          <label for="familySelect">家庭代号</label>
-          <select id="familySelect" disabled>
-            <option>正在读取家庭信息…</option>
-          </select>
+          <label for="familySelect">已验证家庭</label>
+          <input id="familySelect" type="text" value="正在验证家庭访问…" readonly>
         </div>
         <button class="icon-button" id="refreshButton" type="button" aria-label="刷新事件" title="刷新">↻</button>
       </div>
@@ -277,8 +275,8 @@
     };
 
     const state = {
-      families: [],
-      familyId: localStorage.getItem("cry-agent-parent-family") || "",
+      family: null,
+      parentToken: "",
       events: [],
       filter: "pending",
       loading: false
@@ -289,6 +287,15 @@
     const refreshButton = document.getElementById("refreshButton");
     const toast = document.getElementById("toast");
     let toastTimer = null;
+
+    const fragment = new URLSearchParams(location.hash.replace(/^#/, ""));
+    state.parentToken =
+      fragment.get("token") || sessionStorage.getItem("cry-agent-parent-token") || "";
+    if (state.parentToken) {
+      sessionStorage.setItem("cry-agent-parent-token", state.parentToken);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+    localStorage.removeItem("cry-agent-parent-family");
 
     function escapeHtml(value) {
       return String(value ?? "")
@@ -324,7 +331,11 @@
     async function api(path, options = {}) {
       const response = await fetch(path, {
         ...options,
-        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+        headers: {
+          "Content-Type": "application/json",
+          ...(state.parentToken ? { "Authorization": `Bearer ${state.parentToken}` } : {}),
+          ...(options.headers || {})
+        }
       });
       let payload = null;
       try { payload = await response.json(); } catch (_) {}
@@ -343,7 +354,7 @@
     }
 
     function selectedFamily() {
-      return state.families.find(family => family.family_id === state.familyId);
+      return state.family;
     }
 
     function updateSummary() {
@@ -353,29 +364,14 @@
       document.getElementById("feedbackCount").textContent = family?.feedback_events ?? "0";
     }
 
-    function renderFamilies() {
-      if (!state.families.length) {
-        familySelect.innerHTML = '<option value="">暂无已入组家庭</option>';
-        familySelect.disabled = true;
+    function renderContext() {
+      if (!state.family) {
+        familySelect.value = "家庭验证失败";
         updateSummary();
-        eventList.innerHTML = `
-          <div class="empty">
-            <span class="empty-title">尚未配置试点家庭</span>
-            请联系试点管理员完成家庭入组后再打开此页面。
-          </div>`;
         return;
       }
-
-      if (!selectedFamily()) {
-        state.familyId = state.families[0].family_id;
-        localStorage.setItem("cry-agent-parent-family", state.familyId);
-      }
-      familySelect.innerHTML = state.families.map(family => `
-        <option value="${escapeHtml(family.family_id)}" ${family.family_id === state.familyId ? "selected" : ""}>
-          ${escapeHtml(family.family_id)} · ${family.age_days} 天
-        </option>
-      `).join("");
-      familySelect.disabled = false;
+      familySelect.value =
+        `${state.family.family_id} · ${state.family.age_days} 天`;
       updateSummary();
     }
 
@@ -428,7 +424,7 @@
     }
 
     function renderEvents() {
-      if (!state.families.length) return;
+      if (!state.family) return;
       if (!state.events.length) {
         const all = state.filter === "all";
         eventList.innerHTML = `
@@ -458,11 +454,13 @@
       }).join("");
     }
 
-    async function loadFamilies() {
-      const data = await api("/api/pilot/families");
-      state.families = data.families || [];
-      renderFamilies();
-      if (state.families.length) await loadEvents();
+    async function loadContext() {
+      if (!state.parentToken) {
+        throw new Error("请使用家庭专属反馈链接打开此页面");
+      }
+      const data = await api("/api/pilot/context");
+      state.family = data.family || null;
+      renderContext();
     }
 
     async function loadEvents() {
@@ -471,7 +469,6 @@
       refreshButton.disabled = true;
       try {
         const params = new URLSearchParams({
-          family_id: state.familyId,
           limit: "50",
           pending_only: state.filter === "pending" ? "true" : "false"
         });
@@ -512,7 +509,6 @@
         await api("/api/pilot/feedback", {
           method: "POST",
           body: JSON.stringify({
-            family_id: state.familyId,
             event_id: eventId,
             outcome,
             actual_cause: actualCause,
@@ -529,23 +525,12 @@
 
     async function refreshAll() {
       try {
-        const families = await api("/api/pilot/families");
-        state.families = families.families || [];
-        renderFamilies();
+        await loadContext();
         await loadEvents();
       } catch (error) {
         showToast(error.message, true);
       }
     }
-
-    familySelect.addEventListener("change", async () => {
-      state.familyId = familySelect.value;
-      localStorage.setItem("cry-agent-parent-family", state.familyId);
-      updateSummary();
-      state.events = [];
-      eventList.innerHTML = '<div class="loading">正在加载反馈记录…</div>';
-      await loadEvents();
-    });
 
     refreshButton.addEventListener("click", refreshAll);
 
@@ -579,11 +564,11 @@
       }
     });
 
-    loadFamilies().catch(error => {
-      familySelect.innerHTML = '<option value="">读取失败</option>';
+    loadContext().then(loadEvents).catch(error => {
+      familySelect.value = "家庭验证失败";
       eventList.innerHTML = `
         <div class="empty error">
-          <span class="empty-title">暂时无法连接本机服务</span>
+          <span class="empty-title">家庭访问验证失败</span>
           ${escapeHtml(error.message)}
         </div>`;
     });

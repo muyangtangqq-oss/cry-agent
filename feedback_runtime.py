@@ -16,6 +16,7 @@ from feedback_learning import (
     FeedbackStore,
     LearningConfig,
     LearningLoop,
+    compatibility_contract,
 )
 
 
@@ -102,28 +103,48 @@ class FamilyFeedbackRuntime:
             return "wrong", str(actual_cause), 0.8
         return None
 
-    def sync_pilot_event(self, event_id: int) -> str:
+    def sync_pilot_event(self, event_id: int) -> str | None:
         sidecar_id = self.sidecar_id(event_id)
         row = self.pilot_store.get_event(event_id)
         if row is None:
             raise FeedbackDataError(f"unknown pilot event: {event_id}")
+        family = self.pilot_store.get_family(str(row["family_id"]))
+        if family is None or family["withdrawn"]:
+            self.store.delete_event(sidecar_id)
+            return None
         existing = self.store.get_event(sidecar_id)
         if existing is None:
             predicted_cause = str(row.get("cause") or "")
             if predicted_cause not in CLASSES:
-                raise FeedbackDataError(
-                    f"unsupported pilot cause: {predicted_cause}"
-                )
+                return None
             probabilities = self._stored_probabilities(row)
             if probabilities is None:
                 probabilities = self._fallback_probabilities(
                     predicted_cause, float(row.get("confidence") or 0.0)
                 )
+            try:
+                class_order = tuple(
+                    json.loads(row.get("class_order_json") or "[]")
+                )
+            except (TypeError, json.JSONDecodeError):
+                class_order = CLASSES
+            contract = compatibility_contract(
+                str(row.get("model") or "pilot"),
+                score_schema=str(
+                    row.get("score_schema")
+                    or "cry-agent-cause-probabilities-v1"
+                ),
+                class_order=class_order or CLASSES,
+                model_fingerprint=row.get("model_fingerprint"),
+            )
             self.store.add_event(
                 family_id=str(row["family_id"]),
                 predicted_cause=predicted_cause,
                 probabilities=probabilities,
-                model_version=str(row.get("model") or "pilot"),
+                model_version=str(contract["model_version"]),
+                model_fingerprint=str(contract["model_fingerprint"]),
+                score_schema=str(contract["score_schema"]),
+                class_order=contract["class_order"],
                 occurred_at=float(row["ts"]),
                 trusted=bool(row.get("trusted", True)),
                 ood=bool(row.get("ood", False)),
@@ -140,7 +161,8 @@ class FamilyFeedbackRuntime:
         sidecar_id = self.sidecar_id(event_id)
         event = self.store.get_event(sidecar_id)
         if event is None:
-            self.sync_pilot_event(event_id)
+            if self.sync_pilot_event(event_id) is None:
+                return
             event = self.store.get_event(sidecar_id)
         row = self.pilot_store.get_event(event_id)
         if row is None:
@@ -159,20 +181,59 @@ class FamilyFeedbackRuntime:
     def sync_all(self) -> dict[str, int]:
         synced = 0
         labeled = 0
+        skipped = 0
+        failed = 0
+        purged_families = 0
+        purged_events = 0
         with self.pilot_store._connect() as connection:
+            withdrawn = [
+                str(row["family_id"])
+                for row in connection.execute(
+                    "SELECT family_id FROM families WHERE withdrawn = 1"
+                ).fetchall()
+            ]
             event_ids = [
                 int(row["id"])
                 for row in connection.execute(
-                    "SELECT id FROM events ORDER BY id"
+                    """
+                    SELECT e.id
+                    FROM events e
+                    JOIN families f ON f.family_id = e.family_id
+                    WHERE f.withdrawn = 0
+                    ORDER BY e.id
+                    """
                 ).fetchall()
             ]
+        for family_id in withdrawn:
+            deleted = self.store.delete_family(family_id)
+            if deleted:
+                purged_families += 1
+                purged_events += deleted
+        if purged_families:
+            self.loop.reset_artifacts()
         for event_id in event_ids:
-            self.sync_pilot_event(event_id)
-            synced += 1
-            event = self.store.get_event(self.sidecar_id(event_id))
-            if event and event.reliable_label() is not None:
-                labeled += 1
-        return {"synced": synced, "labeled": labeled}
+            try:
+                sidecar_id = self.sync_pilot_event(event_id)
+                if sidecar_id is None:
+                    skipped += 1
+                    self.pilot_store.mark_feedback_synced(event_id)
+                    continue
+                self.pilot_store.mark_feedback_synced(event_id)
+                synced += 1
+                event = self.store.get_event(sidecar_id)
+                if event and event.reliable_label() is not None:
+                    labeled += 1
+            except Exception as exc:
+                failed += 1
+                self.pilot_store.mark_feedback_sync_failed(event_id, exc)
+        return {
+            "synced": synced,
+            "labeled": labeled,
+            "skipped": skipped,
+            "failed": failed,
+            "purged_families": purged_families,
+            "purged_events": purged_events,
+        }
 
     def active_learning_candidates(self, limit: int = 20) -> list[dict[str, Any]]:
         return self.store.active_learning_candidates(limit)
@@ -181,6 +242,11 @@ class FamilyFeedbackRuntime:
         self,
         probabilities: Mapping[str, float] | Sequence[float],
         family_id: str,
+        *,
+        model_version: str | None = None,
+        model_fingerprint: str | None = None,
+        score_schema: str | None = None,
+        class_order: Sequence[str] | None = None,
     ) -> dict[str, Any]:
         artifact = CalibrationArtifact.load(
             self.loop.champion_path, missing_ok=True
@@ -194,7 +260,20 @@ class FamilyFeedbackRuntime:
             raise FeedbackDataError(
                 f"expected {len(CLASSES)} probabilities"
             )
-        calibrated = artifact.apply(base_values, family_id)
+        compatible, compatibility_reason = artifact.compatible_with(
+            model_version=model_version,
+            model_fingerprint=model_fingerprint,
+            score_schema=score_schema,
+            class_order=class_order,
+        )
+        calibrated = artifact.apply(
+            base_values,
+            family_id,
+            model_version=model_version,
+            model_fingerprint=model_fingerprint,
+            score_schema=score_schema,
+            class_order=class_order,
+        )
         selected_index = max(
             range(len(CLASSES)),
             key=lambda index: calibrated[index],
@@ -214,6 +293,10 @@ class FamilyFeedbackRuntime:
             "family_support": int(
                 artifact.family_support.get(family_id, 0)
             ),
+            "compatibility": {
+                "matched": compatible,
+                "reason": compatibility_reason,
+            },
         }
 
     @staticmethod
@@ -223,6 +306,7 @@ class FamilyFeedbackRuntime:
             min_eval_events=8,
             min_families=2,
             require_pain_evaluation=False,
+            require_family_disjoint_evaluation=False,
         )
 
     def run_cycle(

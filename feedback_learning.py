@@ -15,6 +15,7 @@ The production integration point is deliberately narrow:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -40,11 +41,42 @@ CLASSES: tuple[str, ...] = (
     "startle",
     "temperature",
 )
+SCORE_SCHEMA = "cry-agent-cause-probabilities-v1"
 FEEDBACK_STATUSES = frozenset(("correct", "wrong", "unknown"))
 
 
 class FeedbackDataError(ValueError):
     """Raised when feedback or probability data is invalid."""
+
+
+def compatibility_contract(
+    model_version: str,
+    *,
+    score_schema: str = SCORE_SCHEMA,
+    class_order: Sequence[str] = CLASSES,
+    model_fingerprint: str | None = None,
+) -> dict[str, Any]:
+    """Build the compatibility key used by training and artifact application."""
+    ordered_classes = tuple(str(value) for value in class_order)
+    if set(ordered_classes) != set(CLASSES) or len(ordered_classes) != len(CLASSES):
+        raise FeedbackDataError(
+            f"class order must contain exactly: {list(CLASSES)}"
+        )
+    schema = str(score_schema or SCORE_SCHEMA)
+    version = str(model_version or "unknown")
+    fingerprint = str(model_fingerprint or "").strip()
+    if not fingerprint:
+        material = json.dumps(
+            [version, schema, list(ordered_classes)],
+            separators=(",", ":"),
+        )
+        fingerprint = hashlib.sha256(material.encode("utf-8")).hexdigest()
+    return {
+        "model_version": version,
+        "model_fingerprint": fingerprint,
+        "score_schema": schema,
+        "class_order": ordered_classes,
+    }
 
 
 def _now() -> float:
@@ -127,6 +159,9 @@ class EventRecord:
     confidence: float
     margin: float
     model_version: str
+    model_fingerprint: str = ""
+    score_schema: str = SCORE_SCHEMA
+    class_order: tuple[str, ...] = CLASSES
     trusted: bool = True
     ood: bool = False
     context: dict[str, Any] = field(default_factory=dict)
@@ -141,6 +176,14 @@ class EventRecord:
         if self.feedback_status == "wrong" and self.actual_cause in CLASSES:
             return self.actual_cause
         return None
+
+    def compatibility(self) -> dict[str, Any]:
+        return compatibility_contract(
+            self.model_version,
+            score_schema=self.score_schema,
+            class_order=self.class_order,
+            model_fingerprint=self.model_fingerprint,
+        )
 
     def feedback_weight(self, correct_weight: float = 0.75) -> float:
         label = self.reliable_label()
@@ -188,6 +231,9 @@ class FeedbackStore:
                     confidence REAL NOT NULL,
                     margin REAL NOT NULL,
                     model_version TEXT NOT NULL,
+                    model_fingerprint TEXT NOT NULL DEFAULT '',
+                    score_schema TEXT NOT NULL DEFAULT '',
+                    class_order_json TEXT NOT NULL DEFAULT '[]',
                     trusted INTEGER NOT NULL DEFAULT 1,
                     ood INTEGER NOT NULL DEFAULT 0,
                     context_json TEXT NOT NULL DEFAULT '{}',
@@ -213,6 +259,25 @@ class FeedbackStore:
                 );
                 """
             )
+            columns = {
+                row[1]
+                for row in connection.execute("PRAGMA table_info(events)")
+            }
+            if "model_fingerprint" not in columns:
+                connection.execute(
+                    "ALTER TABLE events ADD COLUMN "
+                    "model_fingerprint TEXT NOT NULL DEFAULT ''"
+                )
+            if "score_schema" not in columns:
+                connection.execute(
+                    "ALTER TABLE events ADD COLUMN "
+                    "score_schema TEXT NOT NULL DEFAULT ''"
+                )
+            if "class_order_json" not in columns:
+                connection.execute(
+                    "ALTER TABLE events ADD COLUMN "
+                    "class_order_json TEXT NOT NULL DEFAULT '[]'"
+                )
 
     def add_event(
         self,
@@ -221,6 +286,9 @@ class FeedbackStore:
         predicted_cause: str,
         probabilities: Mapping[str, float] | Sequence[float],
         model_version: str = "prototype-base",
+        model_fingerprint: str | None = None,
+        score_schema: str = SCORE_SCHEMA,
+        class_order: Sequence[str] = CLASSES,
         occurred_at: float | None = None,
         trusted: bool = True,
         ood: bool = False,
@@ -236,6 +304,12 @@ class FeedbackStore:
         ranked = sorted(normalized, reverse=True)
         confidence = ranked[0]
         margin = ranked[0] - ranked[1]
+        contract = compatibility_contract(
+            model_version,
+            score_schema=score_schema,
+            class_order=class_order,
+            model_fingerprint=model_fingerprint,
+        )
         event_id = event_id or f"evt_{uuid.uuid4().hex}"
         with self._connect() as connection:
             connection.execute(
@@ -248,8 +322,9 @@ class FeedbackStore:
                 INSERT INTO events (
                     event_id, family_id, occurred_at, predicted_cause,
                     probabilities_json, confidence, margin, model_version,
+                    model_fingerprint, score_schema, class_order_json,
                     trusted, ood, context_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     event_id,
@@ -265,7 +340,12 @@ class FeedbackStore:
                     ),
                     confidence,
                     margin,
-                    str(model_version),
+                    contract["model_version"],
+                    contract["model_fingerprint"],
+                    contract["score_schema"],
+                    json.dumps(
+                        list(contract["class_order"]), separators=(",", ":")
+                    ),
                     int(bool(trusted)),
                     int(bool(ood)),
                     json.dumps(dict(context or {}), separators=(",", ":")),
@@ -346,6 +426,18 @@ class FeedbackStore:
             float(probabilities_by_class.get(cause, 0.0))
             for cause in CLASSES
         )
+        model_version = str(row["model_version"])
+        try:
+            stored_order = tuple(json.loads(row["class_order_json"] or "[]"))
+        except (TypeError, json.JSONDecodeError):
+            stored_order = ()
+        class_order = stored_order or CLASSES
+        contract = compatibility_contract(
+            model_version,
+            score_schema=str(row["score_schema"] or SCORE_SCHEMA),
+            class_order=class_order,
+            model_fingerprint=str(row["model_fingerprint"] or ""),
+        )
         return EventRecord(
             event_id=str(row["event_id"]),
             family_id=str(row["family_id"]),
@@ -354,7 +446,10 @@ class FeedbackStore:
             probabilities=probabilities,
             confidence=float(row["confidence"]),
             margin=float(row["margin"]),
-            model_version=str(row["model_version"]),
+            model_version=model_version,
+            model_fingerprint=str(contract["model_fingerprint"]),
+            score_schema=str(contract["score_schema"]),
+            class_order=tuple(contract["class_order"]),
             trusted=bool(row["trusted"]),
             ood=bool(row["ood"]),
             context=json.loads(row["context_json"] or "{}"),
@@ -397,6 +492,24 @@ class FeedbackStore:
                 "SELECT * FROM events WHERE event_id = ?", (event_id,)
             ).fetchone()
         return None if row is None else self._row_to_event(row)
+
+    def delete_event(self, event_id: str) -> bool:
+        with self._connect() as connection:
+            cursor = connection.execute(
+                "DELETE FROM events WHERE event_id = ?", (event_id,)
+            )
+            return cursor.rowcount > 0
+
+    def delete_family(self, family_id: str) -> int:
+        with self._connect() as connection:
+            cursor = connection.execute(
+                "DELETE FROM events WHERE family_id = ?", (family_id,)
+            )
+            deleted = cursor.rowcount
+            connection.execute(
+                "DELETE FROM families WHERE family_id = ?", (family_id,)
+            )
+            return int(deleted)
 
     def active_learning_candidates(self, limit: int = 20) -> list[dict[str, Any]]:
         events = self.list_events(pending_only=True)
@@ -676,6 +789,10 @@ class CalibrationArtifact:
     global_transition: list[list[float]]
     family_transitions: dict[str, list[list[float]]] = field(default_factory=dict)
     family_support: dict[str, int] = field(default_factory=dict)
+    model_version: str = ""
+    model_fingerprint: str = ""
+    score_schema: str = ""
+    class_order: tuple[str, ...] = CLASSES
     trained_at: str = field(default_factory=lambda: _iso_utc())
     source_events: int = 0
     correct_weight: float = 0.75
@@ -692,6 +809,7 @@ class CalibrationArtifact:
             raise FeedbackDataError(
                 f"artifact classes do not match prototype classes: {classes}"
             )
+        class_order = tuple(payload.get("class_order", CLASSES))
         return cls(
             version=int(payload["version"]),
             global_transition=[
@@ -709,6 +827,10 @@ class CalibrationArtifact:
                 str(family): int(value)
                 for family, value in payload.get("family_support", {}).items()
             },
+            model_version=str(payload.get("model_version", "")),
+            model_fingerprint=str(payload.get("model_fingerprint", "")),
+            score_schema=str(payload.get("score_schema", "")),
+            class_order=class_order,
             trained_at=str(payload.get("trained_at", _iso_utc())),
             source_events=int(payload.get("source_events", 0)),
             correct_weight=float(payload.get("correct_weight", 0.75)),
@@ -716,18 +838,71 @@ class CalibrationArtifact:
         )
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload = {
             "schema": "cry-agent-family-feedback-calibration-v1",
             "classes": list(CLASSES),
             **asdict(self),
         }
+        payload["class_order"] = list(self.class_order)
+        return payload
+
+    def compatibility(self) -> dict[str, Any] | None:
+        if not self.model_fingerprint:
+            return None
+        return compatibility_contract(
+            self.model_version,
+            score_schema=self.score_schema,
+            class_order=self.class_order,
+            model_fingerprint=self.model_fingerprint,
+        )
+
+    def compatible_with(
+        self,
+        *,
+        model_version: str | None,
+        model_fingerprint: str | None,
+        score_schema: str | None,
+        class_order: Sequence[str] | None,
+    ) -> tuple[bool, str]:
+        artifact_key = self.compatibility()
+        if artifact_key is None:
+            return False, "artifact_missing_compatibility"
+        if not model_fingerprint:
+            return False, "request_missing_compatibility"
+        requested = compatibility_contract(
+            model_version or "unknown",
+            score_schema=score_schema or SCORE_SCHEMA,
+            class_order=class_order or CLASSES,
+            model_fingerprint=model_fingerprint,
+        )
+        for field in (
+            "model_fingerprint",
+            "score_schema",
+            "class_order",
+        ):
+            if artifact_key[field] != requested[field]:
+                return False, f"{field}_mismatch"
+        return True, "matched"
 
     def apply(
         self,
         probabilities: Mapping[str, float] | Sequence[float],
         family_id: str | None = None,
+        *,
+        model_version: str | None = None,
+        model_fingerprint: str | None = None,
+        score_schema: str | None = None,
+        class_order: Sequence[str] | None = None,
     ) -> list[float]:
         base = _normalize_probabilities(probabilities)
+        compatible, _ = self.compatible_with(
+            model_version=model_version,
+            model_fingerprint=model_fingerprint,
+            score_schema=score_schema,
+            class_order=class_order,
+        )
+        if self.version > 0 and not compatible:
+            return base
         transition = self.family_transitions.get(
             str(family_id), self.global_transition
         )
@@ -782,6 +957,20 @@ def fit_calibration(
     reliable = [event for event in events if event.reliable_label() is not None]
     if not reliable:
         raise FeedbackDataError("no reliable feedback is available")
+    contracts = {
+        (
+            event.model_fingerprint,
+            event.score_schema,
+            tuple(event.class_order),
+            event.model_version,
+        )
+        for event in reliable
+    }
+    if len(contracts) != 1:
+        raise FeedbackDataError(
+            "calibration events contain incompatible model contracts"
+        )
+    first = reliable[0]
     identity = _identity_matrix(len(CLASSES))
     global_transition, source_events = _fit_transition(
         reliable,
@@ -809,6 +998,10 @@ def fit_calibration(
         global_transition=global_transition,
         family_transitions=family_transitions,
         family_support=family_support,
+        model_version=first.model_version,
+        model_fingerprint=first.model_fingerprint,
+        score_schema=first.score_schema,
+        class_order=tuple(first.class_order),
         source_events=source_events,
         correct_weight=correct_weight,
         metadata={
@@ -821,7 +1014,7 @@ def fit_calibration(
 
 
 def _macro_f1(labels: Sequence[str], predictions: Sequence[str]) -> float:
-    scores = []
+    scores: list[float] = []
     for cause in CLASSES:
         true_positive = sum(
             label == cause and prediction == cause
@@ -836,9 +1029,10 @@ def _macro_f1(labels: Sequence[str], predictions: Sequence[str]) -> float:
             for label, prediction in zip(labels, predictions)
         )
         denominator = 2 * true_positive + false_positive + false_negative
-        if denominator:
-            scores.append(2 * true_positive / denominator)
-    return sum(scores) / len(scores) if scores else 0.0
+        scores.append(
+            2 * true_positive / denominator if denominator else 0.0
+        )
+    return sum(scores) / len(CLASSES)
 
 
 def _metrics(
@@ -855,12 +1049,16 @@ def _metrics(
         for label, prediction in zip(labels, predictions)
     )
     recalls = {}
+    support = {}
     for cause in CLASSES:
         indexes = [index for index, label in enumerate(labels) if label == cause]
+        support[cause] = len(indexes)
         if indexes:
             recalls[cause] = sum(
                 predictions[index] == cause for index in indexes
             ) / len(indexes)
+        else:
+            recalls[cause] = None
     log_loss = 0.0
     confidences = []
     correctness = []
@@ -916,7 +1114,8 @@ def _metrics(
         "n": len(labels),
         "accuracy": round(correct / len(labels), 6),
         "balanced_accuracy": round(
-            sum(recalls.values()) / len(recalls), 6
+            sum(value or 0.0 for value in recalls.values()) / len(CLASSES),
+            6,
         ),
         "macro_f1": round(_macro_f1(labels, predictions), 6),
         "log_loss": round(log_loss, 6),
@@ -927,8 +1126,13 @@ def _metrics(
         ),
         "n_pain": len(true_pain),
         "n_non_pain": len(true_non_pain),
+        "observed_classes": sum(value > 0 for value in support.values()),
+        "support": support,
         "recall": {
-            cause: round(value, 6) for cause, value in recalls.items()
+            cause: (
+                None if value is None else round(value, 6)
+            )
+            for cause, value in recalls.items()
         },
     }
 
@@ -941,7 +1145,14 @@ def evaluate_artifact(
     labels = [str(event.reliable_label()) for event in labelled]
     base = [list(event.probabilities) for event in labelled]
     calibrated = [
-        artifact.apply(event.probabilities, event.family_id)
+        artifact.apply(
+            event.probabilities,
+            event.family_id,
+            model_version=event.model_version,
+            model_fingerprint=event.model_fingerprint,
+            score_schema=event.score_schema,
+            class_order=event.class_order,
+        )
         for event in labelled
     ]
     base_metrics = _metrics(base, labels)
@@ -970,6 +1181,74 @@ class LearningConfig:
     require_pain_evaluation: bool = True
     min_pain_eval_events: int = 5
     min_non_pain_eval_events: int = 10
+    require_family_disjoint_evaluation: bool = True
+
+
+def family_disjoint_evaluation(
+    events: Sequence[EventRecord],
+    *,
+    prior_strength: float = 4.0,
+    family_prior_strength: float = 6.0,
+    correct_feedback_weight: float = 0.75,
+) -> dict[str, Any]:
+    """Evaluate leave-one-family-out calibration for unseen households."""
+    reliable = [event for event in events if event.reliable_label() is not None]
+    by_family: dict[str, list[EventRecord]] = defaultdict(list)
+    for event in reliable:
+        by_family[event.family_id].append(event)
+    families = sorted(by_family)
+    if len(families) < 2:
+        return {
+            "base": {"n": 0},
+            "calibrated": {"n": 0},
+            "families": len(families),
+            "folds": [],
+        }
+
+    labels: list[str] = []
+    base_rows: list[list[float]] = []
+    calibrated_rows: list[list[float]] = []
+    folds: list[dict[str, Any]] = []
+    for held_out in families:
+        training = [
+            event for event in reliable if event.family_id != held_out
+        ]
+        evaluation = by_family[held_out]
+        if not training or not evaluation:
+            continue
+        artifact = fit_calibration(
+            training,
+            version=0,
+            prior_strength=prior_strength,
+            family_prior_strength=family_prior_strength,
+            correct_weight=correct_feedback_weight,
+        )
+        for event in evaluation:
+            labels.append(str(event.reliable_label()))
+            base_rows.append(list(event.probabilities))
+            calibrated_rows.append(
+                artifact.apply(
+                    event.probabilities,
+                    event.family_id,
+                    model_version=event.model_version,
+                    model_fingerprint=event.model_fingerprint,
+                    score_schema=event.score_schema,
+                    class_order=event.class_order,
+                )
+            )
+        folds.append(
+            {
+                "held_out_family": held_out,
+                "train_events": len(training),
+                "evaluation_events": len(evaluation),
+            }
+        )
+    return {
+        "base": _metrics(base_rows, labels),
+        "calibrated": _metrics(calibrated_rows, labels),
+        "families": len(folds),
+        "folds": folds,
+    }
 
 
 def temporal_split(
@@ -1026,6 +1305,7 @@ class LearningLoop:
         evaluation: Sequence[EventRecord],
         champion_metrics: Mapping[str, Any],
         candidate_metrics: Mapping[str, Any],
+        family_disjoint_metrics: Mapping[str, Any],
     ) -> list[str]:
         config = self.config
         reasons: list[str] = []
@@ -1089,24 +1369,126 @@ class LearningLoop:
                     < champion["pain_recall"] - config.max_pain_recall_drop
                 ):
                     reasons.append("pain_recall_regression")
+        if config.require_family_disjoint_evaluation:
+            unseen = family_disjoint_metrics
+            unseen_base = unseen.get("base", {})
+            unseen_candidate = unseen.get("calibrated", {})
+            if unseen_candidate.get("n", 0) == 0:
+                reasons.append("no_family_disjoint_evaluation")
+            else:
+                if (
+                    unseen_candidate["log_loss"]
+                    > unseen_base["log_loss"] + config.max_log_loss_increase
+                ):
+                    reasons.append("family_disjoint_log_loss_regression")
+                if (
+                    unseen_candidate["accuracy"]
+                    < unseen_base["accuracy"] - config.max_accuracy_drop
+                ):
+                    reasons.append("family_disjoint_accuracy_regression")
+                if (
+                    unseen_candidate["ece"]
+                    > unseen_base["ece"] + config.max_ece_increase
+                ):
+                    reasons.append("family_disjoint_calibration_regression")
         return reasons
 
+    def reset_artifacts(self) -> None:
+        """Remove promoted and candidate data after privacy withdrawal."""
+        for path in (self.champion_path, self.candidate_path):
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                pass
+
     def run_cycle(self, *, auto_promote: bool = False) -> dict[str, Any]:
-        reliable = self.store.list_events(reliable_only=True)
-        train, evaluation = temporal_split(
-            reliable, train_fraction=self.config.train_fraction
-        )
+        all_reliable = self.store.list_events(reliable_only=True)
         champion = CalibrationArtifact.load(
             self.champion_path, missing_ok=True
         )
         candidate_version = champion.version + 1
-        if not train:
+        active_contract = champion.compatibility()
+        if champion.version > 0 and active_contract is None:
+            reasons = ["active_artifact_missing_compatibility"]
             report = {
                 "decision": "insufficient_data",
                 "promoted": False,
-                "reasons": ["no_reliable_training_events"],
+                "reasons": reasons,
                 "events": {
+                    "all_reliable": len(all_reliable),
+                    "reliable": 0,
+                    "incompatible": len(all_reliable),
+                    "train": 0,
+                    "evaluation": 0,
+                },
+                "champion_version": champion.version,
+                "candidate_version": candidate_version,
+            }
+            self.store.add_learning_run(
+                decision=report["decision"],
+                promoted=False,
+                champion_version=champion.version,
+                candidate_version=candidate_version,
+                metrics={},
+                reasons=reasons,
+            )
+            return report
+        if active_contract is not None:
+            key = (
+                active_contract["model_version"],
+                active_contract["model_fingerprint"],
+                active_contract["score_schema"],
+                tuple(active_contract["class_order"]),
+            )
+            reliable = [
+                event
+                for event in all_reliable
+                if (
+                    event.model_version,
+                    event.model_fingerprint,
+                    event.score_schema,
+                    tuple(event.class_order),
+                )
+                == key
+            ]
+        else:
+            groups: dict[tuple[Any, ...], list[EventRecord]] = defaultdict(list)
+            for event in all_reliable:
+                groups[
+                    (
+                        event.model_version,
+                        event.model_fingerprint,
+                        event.score_schema,
+                        tuple(event.class_order),
+                    )
+                ].append(event)
+            if groups:
+                key = max(
+                    groups,
+                    key=lambda candidate: (
+                        max(event.occurred_at for event in groups[candidate]),
+                        candidate[1],
+                    ),
+                )
+                reliable = groups[key]
+            else:
+                reliable = []
+        incompatible_events = len(all_reliable) - len(reliable)
+        train, evaluation = temporal_split(
+            reliable, train_fraction=self.config.train_fraction
+        )
+        if not train:
+            reasons = ["no_reliable_training_events"]
+            if all_reliable and incompatible_events == len(all_reliable):
+                reasons = ["no_feedback_for_active_model"]
+            report = {
+                "decision": "insufficient_data",
+                "promoted": False,
+                "reasons": reasons,
+                "events": {
+                    "all_reliable": len(all_reliable),
                     "reliable": len(reliable),
+                    "incompatible": incompatible_events,
                     "train": 0,
                     "evaluation": len(evaluation),
                 },
@@ -1130,6 +1512,12 @@ class LearningLoop:
             correct_weight=self.config.correct_feedback_weight,
         )
         candidate.save(self.candidate_path)
+        family_disjoint = family_disjoint_evaluation(
+            reliable,
+            prior_strength=self.config.prior_strength,
+            family_prior_strength=self.config.family_prior_strength,
+            correct_feedback_weight=self.config.correct_feedback_weight,
+        )
         champion_metrics = evaluate_artifact(champion, evaluation)
         candidate_metrics = evaluate_artifact(candidate, evaluation)
         reasons = self._promotion_reasons(
@@ -1137,6 +1525,7 @@ class LearningLoop:
             evaluation=evaluation,
             champion_metrics=champion_metrics,
             candidate_metrics=candidate_metrics,
+            family_disjoint_metrics=family_disjoint,
         )
         eligible = not reasons
         promoted = bool(eligible and auto_promote)
@@ -1150,6 +1539,7 @@ class LearningLoop:
         metrics = {
             "champion": champion_metrics,
             "candidate": candidate_metrics,
+            "family_disjoint": family_disjoint,
         }
         run_id = self.store.add_learning_run(
             decision=decision,
@@ -1166,7 +1556,9 @@ class LearningLoop:
             "eligible": eligible,
             "reasons": reasons,
             "events": {
+                "all_reliable": len(all_reliable),
                 "reliable": len(reliable),
+                "incompatible": incompatible_events,
                 "train": len(train),
                 "evaluation": len(evaluation),
                 "evaluation_families": len(

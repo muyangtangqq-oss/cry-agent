@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from feedback_learning import CLASSES, compatibility_contract
 
 
 ROOT = Path(tempfile.mkdtemp(prefix="cry-agent-full-app-test-"))
@@ -22,6 +23,7 @@ os.environ["CRY_AGENT_FEEDBACK_RUNTIME_DIR"] = str(
     ROOT / "feedback"
 )
 os.environ["CRY_AGENT_FEEDBACK_TEST_MODE"] = "1"
+os.environ["CRY_AGENT_ADMIN_TOKEN"] = "admin-integration-token-0123456789"
 
 
 def _cleanup():
@@ -36,6 +38,13 @@ from api_server import app, feedback_runtime, pilot_store  # noqa: E402
 
 def main():
     client = TestClient(app)
+    model_contract = compatibility_contract(
+        "synthetic-full-app-v1",
+        class_order=CLASSES,
+    )
+    admin_headers = {
+        "Authorization": "Bearer admin-integration-token-0123456789"
+    }
 
     health = client.get("/")
     assert health.status_code == 200
@@ -46,18 +55,23 @@ def main():
     seeded = client.post(
         "/api/feedback-learning/test/seed",
         params={"events_per_family": 60, "seed": 23},
+        headers=admin_headers,
     )
     assert seeded.status_code == 200, seeded.text
     seed_stats = seeded.json()
     assert seed_stats["families"] == 3
     assert seed_stats["events"] == 180
 
-    families = client.get("/api/pilot/families")
+    families = client.get(
+        "/api/pilot/families", headers=admin_headers
+    )
     assert families.status_code == 200
     family_ids = {
         row["family_id"] for row in families.json()["families"]
     }
     assert {"fam_http_A", "fam_http_B", "fam_http_C"} <= family_ids
+    parent_token = pilot_store.issue_parent_token("fam_http_A")
+    parent_headers = {"Authorization": f"Bearer {parent_token}"}
 
     pending = client.get(
         "/api/pilot/events",
@@ -66,6 +80,7 @@ def main():
             "limit": 20,
             "pending_only": True,
         },
+        headers=parent_headers,
     )
     assert pending.status_code == 200
     events = pending.json()["events"]
@@ -80,12 +95,12 @@ def main():
     feedback = client.post(
         "/api/pilot/feedback",
         json={
-            "family_id": "fam_http_A",
             "event_id": event["id"],
             "outcome": "wrong",
             "actual_cause": actual_cause,
             "notes": "synthetic integration feedback",
         },
+        headers=parent_headers,
     )
     assert feedback.status_code == 200, feedback.text
     after = feedback_runtime.summary()
@@ -97,6 +112,7 @@ def main():
     active = client.get(
         "/api/feedback-learning/active-learning",
         params={"limit": 10},
+        headers=admin_headers,
     )
     assert active.status_code == 200
     assert active.json()["candidates"]
@@ -104,6 +120,7 @@ def main():
     safe_cycle = client.post(
         "/api/feedback-learning/cycle",
         json={"profile": "safe-default", "auto_promote": True},
+        headers=admin_headers,
     )
     assert safe_cycle.status_code == 200, safe_cycle.text
     assert safe_cycle.json()["decision"] == "shadow_rejected"
@@ -113,6 +130,7 @@ def main():
     denied_smoke = client.post(
         "/api/feedback-learning/cycle",
         json={"profile": "synthetic-smoke", "auto_promote": True},
+        headers=admin_headers,
     )
     assert denied_smoke.status_code == 422, denied_smoke.text
     os.environ["CRY_AGENT_FEEDBACK_TEST_MODE"] = "1"
@@ -120,6 +138,7 @@ def main():
     smoke_cycle = client.post(
         "/api/feedback-learning/cycle",
         json={"profile": "synthetic-smoke", "auto_promote": True},
+        headers=admin_headers,
     )
     assert smoke_cycle.status_code == 200, smoke_cycle.text
     assert smoke_cycle.json()["promoted"] is True
@@ -139,10 +158,16 @@ def main():
                 "startle": 0.01,
                 "temperature": 0.01,
             },
+            "model_version": "synthetic-full-app-v1",
+            "model_fingerprint": model_contract["model_fingerprint"],
+            "score_schema": model_contract["score_schema"],
+            "class_order": model_contract["class_order"],
         },
+        headers=admin_headers,
     )
     assert calibrated.status_code == 200, calibrated.text
     assert calibrated.json()["active_version"] == 1
+    assert calibrated.json()["compatibility"]["matched"] is True
     assert calibrated.json()["selected_cause"] in {
         "burp",
         "discomfort",
@@ -155,7 +180,9 @@ def main():
     }
 
     runs = client.get(
-        "/api/feedback-learning/runs", params={"limit": 10}
+        "/api/feedback-learning/runs",
+        params={"limit": 10},
+        headers=admin_headers,
     )
     assert runs.status_code == 200
     decisions = {row["decision"] for row in runs.json()["runs"]}
