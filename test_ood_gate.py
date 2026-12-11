@@ -123,6 +123,17 @@ def main():
     )
 
     run_case(
+        "low-cry-only", FakeAudio(
+            cause="pain", confidence=0.99,
+            probabilities={"pain": 0.99, "hungry": 0.01},
+            cry_probability=0.46,
+            ood=False, ood_score=8.0, ood_threshold=12.0,
+        ),
+        loud, ood_decision="low_cry_certainty", low_trust=True,
+        cause="unknown", model="cry-certainty-gate", trusted=False,
+    )
+
+    run_case(
         "noise", FakeAudio(
             cause="hungry", confidence=0.90,
             probabilities={"hungry": 0.90, "sleepy": 0.05,

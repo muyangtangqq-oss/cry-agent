@@ -157,6 +157,83 @@ class CryAudioClassifier:
         if env_threshold:
             self.cry_gate_threshold = float(env_threshold)
 
+        self.non_cry_gate = None
+        self.non_cry_threshold = 0.575
+        self.non_cry_primary_max = 0.60
+        non_cry_enabled = os.environ.get(
+            "CRY_AGENT_NON_CRY_GATE", "1"
+        ).strip().lower() not in ("0", "false", "no")
+        if non_cry_enabled:
+            non_cry_path = os.environ.get(
+                "CRY_AGENT_NON_CRY_GATE_PATH",
+                os.path.join(
+                    os.path.dirname(self.model_path), "non_cry_gate.joblib"
+                ),
+            )
+            non_cry_path = os.path.expanduser(non_cry_path)
+            if os.path.exists(non_cry_path):
+                self.non_cry_gate = joblib.load(non_cry_path)
+                non_cry_meta_path = os.path.join(
+                    os.path.dirname(non_cry_path), "non_cry_gate.json"
+                )
+                if os.path.exists(non_cry_meta_path):
+                    with open(non_cry_meta_path) as handle:
+                        metadata = json.load(handle)
+                    self.non_cry_threshold = float(
+                        metadata.get("threshold", self.non_cry_threshold)
+                    )
+                    self.non_cry_primary_max = float(
+                        metadata.get(
+                            "primary_max_cry_probability",
+                            self.non_cry_primary_max,
+                        )
+                    )
+        env_non_cry_threshold = os.environ.get(
+            "CRY_AGENT_NON_CRY_THRESHOLD"
+        )
+        if env_non_cry_threshold:
+            self.non_cry_threshold = float(env_non_cry_threshold)
+        env_non_cry_primary_max = os.environ.get(
+            "CRY_AGENT_NON_CRY_PRIMARY_MAX"
+        )
+        if env_non_cry_primary_max:
+            self.non_cry_primary_max = float(env_non_cry_primary_max)
+
+        self.noise_robust_cause = None
+        self.noise_robust_encoder = None
+        noise_robust_enabled = os.environ.get(
+            "CRY_AGENT_NOISE_ROBUST_CAUSE", "1"
+        ).strip().lower() not in ("0", "false", "no")
+        if noise_robust_enabled:
+            noise_model_path = os.path.expanduser(os.environ.get(
+                "CRY_AGENT_NOISE_ROBUST_CAUSE_PATH",
+                os.path.join(
+                    os.path.dirname(self.model_path),
+                    "noise_robust_cause.joblib",
+                ),
+            ))
+            noise_label_path = os.path.expanduser(os.environ.get(
+                "CRY_AGENT_NOISE_ROBUST_LABEL_PATH",
+                os.path.join(
+                    os.path.dirname(self.model_path),
+                    "noise_robust_label_encoder.joblib",
+                ),
+            ))
+            if os.path.exists(noise_model_path) and os.path.exists(
+                noise_label_path
+            ):
+                self.noise_robust_cause = joblib.load(noise_model_path)
+                self.noise_robust_encoder = joblib.load(noise_label_path)
+                noise_classes = [
+                    str(value)
+                    for value in self.noise_robust_encoder.classes_
+                ]
+                if noise_classes != [str(value) for value in self.classes]:
+                    raise ValueError(
+                        "noise-robust cause classes do not match primary "
+                        f"classes: {noise_classes} vs {self.classes}"
+                    )
+
     def set_family_adapter(self, adapter):
         """Attach a per-family calibrator, rebinding it to this pipeline."""
         if hasattr(adapter, "bind"):
@@ -176,6 +253,20 @@ class CryAudioClassifier:
         return extract_features(
             y, sr or self.sample_rate, loudness=self.feature_loudness
         )
+
+    @staticmethod
+    def _model_probabilities(model, features):
+        """Return comparable class scores for calibrated or ranking models."""
+        try:
+            return np.asarray(model.predict_proba(features))
+        except (AttributeError, ValueError):
+            scores = np.asarray(model.decision_function(features))
+            if scores.ndim == 1:
+                scores = np.column_stack([-scores, scores])
+            scores = scores - scores.max(axis=1, keepdims=True)
+            probabilities = np.exp(scores)
+            probabilities /= probabilities.sum(axis=1, keepdims=True)
+            return probabilities
 
     def reset_session(self):
         self._cmvn_buffer.clear()
@@ -246,6 +337,7 @@ class CryAudioClassifier:
 
         raw_features = list(features_all)
         cry_probability = None
+        non_cry_probability = None
         if self.cry_gate is not None and raw_features:
             gate_probs = self.cry_gate.predict_proba(
                 np.asarray(raw_features)
@@ -264,6 +356,40 @@ class CryAudioClassifier:
                     "cry_probability": round(cry_probability, 3),
                     "cry_gate_threshold": self.cry_gate_threshold,
                     "cry_gate": True,
+                    "non_cry_gate": False,
+                }
+
+        if self.non_cry_gate is not None and raw_features:
+            probabilities = self.non_cry_gate.predict_proba(
+                np.asarray(raw_features)
+            )
+            class_index = list(self.non_cry_gate.classes_).index(0)
+            non_cry_probability = float(
+                np.mean(probabilities[:, class_index])
+            )
+            if (
+                non_cry_probability >= self.non_cry_threshold
+                and cry_probability is not None
+                and cry_probability < self.non_cry_primary_max
+            ):
+                return {
+                    "cause": "unknown",
+                    "confidence": 0.0,
+                    "probabilities": {},
+                    "n_segments": len(raw_features),
+                    "cmvn": False,
+                    "cmvn_warmup": bool(self.file_cmvn),
+                    "session_norm": self.session_norm,
+                    "session_norm_warmup": bool(self.session_norm),
+                    "cry_probability": round(cry_probability, 3),
+                    "cry_gate_threshold": self.cry_gate_threshold,
+                    "cry_gate": False,
+                    "non_cry_gate": True,
+                    "non_cry_probability": round(non_cry_probability, 3),
+                    "non_cry_threshold": round(self.non_cry_threshold, 3),
+                    "non_cry_primary_max": round(
+                        self.non_cry_primary_max, 3
+                    ),
                 }
 
         normalized, used_cmvn = self._normalize_features(features_all)
@@ -310,6 +436,14 @@ class CryAudioClassifier:
             ),
             "cry_gate": False,
             "cry_gate_threshold": self.cry_gate_threshold,
+            "non_cry_gate": False,
+            "non_cry_probability": (
+                round(non_cry_probability, 3)
+                if non_cry_probability is not None else None
+            ),
+            "non_cry_threshold": round(self.non_cry_threshold, 3),
+            "non_cry_primary_max": round(self.non_cry_primary_max, 3),
+            "audio_cause_source": "primary",
         }
         if self.ood is not None and features_all:
             ood_feats = raw_features if self.ood_on_raw else features_all
@@ -318,6 +452,46 @@ class CryAudioClassifier:
             result["ood_score"] = round(worst, 3)
             result["ood_threshold"] = round(float(self.ood.threshold), 3)
             result["ood"] = bool(worst > self.ood.threshold)
+
+        if self.noise_robust_cause is not None:
+            noise_probabilities = np.asarray([
+                self._model_probabilities(
+                    self.noise_robust_cause,
+                    np.asarray([feature])
+                )[0]
+                for feature in raw_features
+            ]).mean(axis=0)
+            noise_index = int(np.argmax(noise_probabilities))
+            noise_cause = str(
+                self.noise_robust_encoder.classes_[noise_index]
+            )
+            noise_confidence = float(noise_probabilities[noise_index])
+            noise_scores = {
+                str(label): round(float(probability), 3)
+                for label, probability in zip(
+                    self.noise_robust_encoder.classes_,
+                    noise_probabilities,
+                )
+            }
+            result["noise_robust_cause"] = noise_cause
+            result["noise_robust_confidence"] = round(
+                noise_confidence, 3
+            )
+            result["noise_robust_probabilities"] = noise_scores
+            preserve_pain = bool(
+                result["cause"] == "pain"
+                and result["confidence"] >= 0.50
+                and noise_cause != "pain"
+            )
+            if result.get("ood") and not preserve_pain:
+                result["primary_audio_cause"] = result["cause"]
+                result["primary_audio_confidence"] = result["confidence"]
+                result["cause"] = noise_cause
+                result["confidence"] = round(noise_confidence, 3)
+                result["probabilities"] = noise_scores
+                result["audio_cause_source"] = "noise-robust-ood"
+            elif preserve_pain:
+                result["audio_cause_source"] = "primary-pain-safety"
         return result
 
     def classify_file(self, path):

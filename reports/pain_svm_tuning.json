@@ -1,0 +1,168 @@
+{
+  "schema": "cry-agent-pain-svm-tuning-v1",
+  "playback": "none",
+  "selection_rule": "highest low-SNR pain accuracy among models within 1 point of baseline balanced accuracy and false-pain rate",
+  "selected_c": 1.0,
+  "results": {
+    "0.25": {
+      "validation_accuracy": 0.5888,
+      "validation_balanced_accuracy": 0.3184,
+      "validation_pain_recall": 0.5,
+      "false_pain_rate": 0.0759,
+      "low_snr_pain_accuracy": 0.4766,
+      "low_snr_by_snr": {
+        "3.0": 0.4341,
+        "5.0": 0.456,
+        "8.0": 0.4945,
+        "10.0": 0.522
+      }
+    },
+    "0.5": {
+      "validation_accuracy": 0.6112,
+      "validation_balanced_accuracy": 0.3241,
+      "validation_pain_recall": 0.4835,
+      "false_pain_rate": 0.0611,
+      "low_snr_pain_accuracy": 0.4629,
+      "low_snr_by_snr": {
+        "3.0": 0.4176,
+        "5.0": 0.4396,
+        "8.0": 0.4835,
+        "10.0": 0.511
+      }
+    },
+    "1.0": {
+      "validation_accuracy": 0.6322,
+      "validation_balanced_accuracy": 0.3307,
+      "validation_pain_recall": 0.478,
+      "false_pain_rate": 0.0474,
+      "low_snr_pain_accuracy": 0.4505,
+      "low_snr_by_snr": {
+        "3.0": 0.3846,
+        "5.0": 0.4396,
+        "8.0": 0.478,
+        "10.0": 0.5
+      }
+    },
+    "2.0": {
+      "validation_accuracy": 0.6434,
+      "validation_balanced_accuracy": 0.332,
+      "validation_pain_recall": 0.456,
+      "false_pain_rate": 0.0397,
+      "low_snr_pain_accuracy": 0.4258,
+      "low_snr_by_snr": {
+        "3.0": 0.3681,
+        "5.0": 0.4176,
+        "8.0": 0.4451,
+        "10.0": 0.4725
+      }
+    }
+  },
+  "external": [
+    {
+      "file": "mix_01_hungry_quiet_nursery_20db.wav",
+      "expected": "hungry",
+      "predicted_counts": {
+        "hungry": 4,
+        "sleepy": 1
+      },
+      "correct": true
+    },
+    {
+      "file": "mix_02_sleepy_air_conditioner_15db.wav",
+      "expected": "sleepy",
+      "predicted_counts": {
+        "hungry": 3,
+        "sleepy": 2
+      },
+      "correct": false
+    },
+    {
+      "file": "mix_03_pain_ceiling_fan_10db.wav",
+      "expected": "pain",
+      "predicted_counts": {
+        "hungry": 5
+      },
+      "correct": false
+    },
+    {
+      "file": "mix_04_burp_plastic_wrapper_10db.wav",
+      "expected": "burp",
+      "predicted_counts": {
+        "hungry": 1,
+        "sleepy": 4
+      },
+      "correct": false
+    },
+    {
+      "file": "mix_05_discomfort_tv_murmur_8db.wav",
+      "expected": "discomfort",
+      "predicted_counts": {
+        "hungry": 5
+      },
+      "correct": false
+    },
+    {
+      "file": "mix_06_hungry_air_conditioner_5db.wav",
+      "expected": "hungry",
+      "predicted_counts": {
+        "hungry": 4,
+        "sleepy": 1
+      },
+      "correct": true
+    },
+    {
+      "file": "realmix_01_hungry_vacuum_cleaner_10db.wav",
+      "expected": "hungry",
+      "predicted_counts": {
+        "hungry": 3,
+        "sleepy": 1
+      },
+      "correct": true
+    },
+    {
+      "file": "realmix_02_sleepy_rain_8db.wav",
+      "expected": "sleepy",
+      "predicted_counts": {
+        "hungry": 1,
+        "sleepy": 3
+      },
+      "correct": true
+    },
+    {
+      "file": "realmix_03_pain_washing_machine_10db.wav",
+      "expected": "pain",
+      "predicted_counts": {
+        "hungry": 4
+      },
+      "correct": false
+    },
+    {
+      "file": "realmix_04_burp_footsteps_8db.wav",
+      "expected": "burp",
+      "predicted_counts": {
+        "hungry": 4
+      },
+      "correct": false
+    },
+    {
+      "file": "realmix_05_discomfort_laughing_8db.wav",
+      "expected": "discomfort",
+      "predicted_counts": {
+        "hungry": 4
+      },
+      "correct": false
+    },
+    {
+      "file": "realmix_06_hungry_door_wood_creaks_8db.wav",
+      "expected": "hungry",
+      "predicted_counts": {
+        "hungry": 1,
+        "pain": 1,
+        "sleepy": 2
+      },
+      "correct": false
+    }
+  ],
+  "external_correct": 4,
+  "elapsed_seconds": 487.5
+}

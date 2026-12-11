@@ -1,0 +1,52 @@
+{
+  "schema": "cry-agent-logmel-cnn-cv-v1",
+  "playback": "none",
+  "epochs": 14,
+  "folds": 5,
+  "device": "mps",
+  "clean": {
+    "n": 9538,
+    "accuracy": 0.6471,
+    "balanced_accuracy": 0.5581,
+    "recall": {
+      "burp": 0.5956,
+      "discomfort": 0.3923,
+      "hungry": 0.7099,
+      "lonely": 0.9089,
+      "pain": 0.6671,
+      "sleepy": 0.5338,
+      "startle": 0.1892,
+      "temperature": 0.4681
+    }
+  },
+  "noise": {
+    "n": 8042,
+    "accuracy": 0.5132,
+    "balanced_accuracy": 0.4344,
+    "recall": {
+      "burp": 0.5556,
+      "discomfort": 0.3642,
+      "hungry": 0.4987,
+      "lonely": 0.8646,
+      "pain": 0.5474,
+      "sleepy": 0.4543,
+      "startle": 0.1071,
+      "temperature": 0.0833
+    }
+  },
+  "validation": {
+    "n": 1867,
+    "accuracy": 0.5206,
+    "balanced_accuracy": 0.3994,
+    "recall": {
+      "burp": 0.6818,
+      "discomfort": 0.3716,
+      "hungry": 0.539,
+      "lonely": 0.8286,
+      "pain": 0.4592,
+      "sleepy": 0.3147,
+      "startle": 0.0,
+      "temperature": 0.0
+    }
+  }
+}

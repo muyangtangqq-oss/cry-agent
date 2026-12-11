@@ -31,6 +31,16 @@ from collections import Counter, defaultdict
 
 DEFAULT_ROOT = os.path.expanduser("~/.config/cry-agent/pilot")
 CONSENT_VERSION = "pilot-1.0"
+FEEDBACK_CAUSES = (
+    "hungry",
+    "sleepy",
+    "discomfort",
+    "pain",
+    "burp",
+    "lonely",
+    "startle",
+    "temperature",
+)
 
 
 def _json_default(value):
@@ -144,6 +154,28 @@ class PilotStore:
             """).fetchall()
         return [dict(r) for r in rows]
 
+    def parent_family_summaries(self):
+        """Minimal active-family metadata for the parent feedback page."""
+        with self._connect() as conn:
+            rows = conn.execute("""
+                SELECT
+                    f.family_id,
+                    f.age_days,
+                    COUNT(e.id) AS events,
+                    COALESCE(SUM(
+                        CASE WHEN e.feedback_ts IS NOT NULL THEN 1 ELSE 0 END
+                    ), 0) AS feedback_events,
+                    COALESCE(SUM(
+                        CASE WHEN e.feedback_ts IS NULL THEN 1 ELSE 0 END
+                    ), 0) AS pending_events
+                FROM families f
+                LEFT JOIN events e ON e.family_id = f.family_id
+                WHERE f.withdrawn = 0
+                GROUP BY f.family_id
+                ORDER BY f.consented_at
+            """).fetchall()
+        return [dict(row) for row in rows]
+
     def withdraw(self, family_id, delete_audio=True):
         with self._connect() as conn:
             conn.execute(
@@ -225,10 +257,15 @@ class PilotStore:
                         notes=""):
         with self._connect() as conn:
             event = conn.execute(
-                "SELECT cause FROM events WHERE id = ?", (event_id,)
+                "SELECT cause, feedback_ts FROM events WHERE id = ?", (event_id,)
             ).fetchone()
             if not event:
                 raise ValueError(f"Unknown event: {event_id}")
+            if event["feedback_ts"] is not None:
+                raise ValueError(f"Feedback already recorded for event: {event_id}")
+            if actual_cause and actual_cause != "unknown":
+                if actual_cause not in FEEDBACK_CAUSES:
+                    raise ValueError(f"Unknown feedback cause: {actual_cause}")
             if correct is None and actual_cause is not None:
                 correct = event["cause"] == actual_cause
             if correct is None:
@@ -244,6 +281,27 @@ class PilotStore:
                 "SELECT * FROM events WHERE id = ?", (event_id,)
             ).fetchone()
         return dict(row) if row else None
+
+    def list_parent_events(self, family_id, limit=20, pending_only=False):
+        """Recent events with parent-safe fields and feedback state."""
+        family = self.get_family(family_id)
+        if not family:
+            raise ValueError(f"Unknown family: {family_id}")
+        limit = max(1, min(int(limit), 100))
+        query = """
+            SELECT id, ts, cause, confidence, model, fused_cause,
+                fused_confidence, audio_cause, audio_confidence, escalated,
+                critical_override, ood, trusted, latency_ms, feedback_cause,
+                feedback_correct, feedback_ts, feedback_notes
+            FROM events
+            WHERE family_id = ?
+        """
+        if pending_only:
+            query += " AND feedback_ts IS NULL"
+        query += " ORDER BY ts DESC, id DESC LIMIT ?"
+        with self._connect() as conn:
+            rows = conn.execute(query, (family_id, limit)).fetchall()
+        return [dict(row) for row in rows]
 
     def session_ood(self, family_id, window=12, min_samples=8,
                     threshold=0.40):
@@ -278,12 +336,15 @@ class PilotStore:
             ).fetchall()]
 
         feedback = [r for r in rows if r["feedback_correct"] is not None]
-        correct = sum(1 for r in feedback if r["feedback_correct"])
+        verified = [
+            r for r in feedback if r["feedback_cause"] != "unknown"
+        ]
+        correct = sum(1 for r in verified if r["feedback_correct"])
         latencies = sorted(
             r["latency_ms"] for r in rows if r["latency_ms"] is not None
         )
         per_cause = defaultdict(lambda: {"total": 0, "correct": 0})
-        for row in feedback:
+        for row in verified:
             label = row["feedback_cause"] or row["cause"] or "unknown"
             per_cause[label]["total"] += 1
             per_cause[label]["correct"] += int(bool(row["feedback_correct"]))
@@ -295,7 +356,7 @@ class PilotStore:
             "feedback_events": len(feedback),
             "feedback_coverage": round(len(feedback) / max(len(rows), 1), 3),
             "accuracy_on_feedback": (
-                round(correct / len(feedback), 3) if feedback else None
+                round(correct / len(verified), 3) if verified else None
             ),
             "model_usage": dict(Counter(r["model"] for r in rows)),
             "escalation_rate": round(
@@ -468,7 +529,9 @@ class PilotStore:
         query = """
             SELECT id, family_id, audio_path, feedback_cause
             FROM events
-            WHERE feedback_cause IS NOT NULL AND audio_path IS NOT NULL
+            WHERE feedback_cause IS NOT NULL
+              AND feedback_cause != 'unknown'
+              AND audio_path IS NOT NULL
         """
         params = ()
         if family_id:
@@ -511,6 +574,7 @@ class PilotStore:
                 FROM events
                 WHERE family_id = ?
                   AND feedback_cause IS NOT NULL
+                  AND feedback_cause != 'unknown'
                   AND audio_path IS NOT NULL
                 ORDER BY id
             """, (family_id,)).fetchall()

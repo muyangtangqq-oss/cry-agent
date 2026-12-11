@@ -1,0 +1,716 @@
+{
+  "schema": "cry-agent-pain-model-evaluation-v1",
+  "playback": "none",
+  "model_dir": "/Users/mubao/.config/cry-agent/models_noise_robust_pain_v3_capped4_painanchor100_pain5x",
+  "probability_calibration": false,
+  "classes": [
+    "burp",
+    "discomfort",
+    "hungry",
+    "lonely",
+    "pain",
+    "sleepy",
+    "startle",
+    "temperature"
+  ],
+  "clean": {
+    "cache": "/Users/mubao/.cache/cry-agent/train8_peak_pain_v3_capped4.npz",
+    "segments": {
+      "samples": 9565,
+      "accuracy": 0.9783,
+      "balanced_accuracy": 0.9864,
+      "pain_recall": 1.0,
+      "false_pain_rate": 0.0023,
+      "predictions": {
+        "pain": 803,
+        "burp": 524,
+        "hungry": 4545,
+        "discomfort": 1045,
+        "temperature": 73,
+        "lonely": 824,
+        "sleepy": 1714,
+        "startle": 37
+      }
+    },
+    "sources": {
+      "ccbysa4_aux": {
+        "samples": 422,
+        "recordings": 98,
+        "accuracy": 0.9882,
+        "pain_recall": 1.0,
+        "false_pain_rate": 0.0,
+        "predictions": {
+          "pain": 164,
+          "burp": 113,
+          "temperature": 35,
+          "hungry": 2,
+          "discomfort": 11,
+          "lonely": 53,
+          "startle": 25,
+          "sleepy": 19
+        },
+        "recording_pain": {
+          "recordings": 41,
+          "pain_recall": 1.0,
+          "mean_pain_probability": 0.6433,
+          "predictions": {
+            "pain": 41
+          },
+          "rows": [
+            {
+              "file": "401c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6398
+            },
+            {
+              "file": "402c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6403
+            },
+            {
+              "file": "403c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6414
+            },
+            {
+              "file": "404c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6418
+            },
+            {
+              "file": "405c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6423
+            },
+            {
+              "file": "406c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6588
+            },
+            {
+              "file": "407c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6584
+            },
+            {
+              "file": "408c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6414
+            },
+            {
+              "file": "409c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6421
+            },
+            {
+              "file": "410c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6427
+            },
+            {
+              "file": "411c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6424
+            },
+            {
+              "file": "412c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6419
+            },
+            {
+              "file": "413c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6413
+            },
+            {
+              "file": "414c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6412
+            },
+            {
+              "file": "415c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6415
+            },
+            {
+              "file": "416c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6419
+            },
+            {
+              "file": "417c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6415
+            },
+            {
+              "file": "418c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6413
+            },
+            {
+              "file": "419c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6413
+            },
+            {
+              "file": "420c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.641
+            },
+            {
+              "file": "421c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6408
+            },
+            {
+              "file": "422c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.64
+            },
+            {
+              "file": "423c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6406
+            },
+            {
+              "file": "424c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6404
+            },
+            {
+              "file": "425c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6412
+            },
+            {
+              "file": "426c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6416
+            },
+            {
+              "file": "427c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6401
+            },
+            {
+              "file": "428c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6422
+            },
+            {
+              "file": "429c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6574
+            },
+            {
+              "file": "430c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6573
+            },
+            {
+              "file": "431c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6576
+            },
+            {
+              "file": "432c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6418
+            },
+            {
+              "file": "433c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6409
+            },
+            {
+              "file": "434c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6415
+            },
+            {
+              "file": "435c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6416
+            },
+            {
+              "file": "436c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6421
+            },
+            {
+              "file": "437c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.641
+            },
+            {
+              "file": "438c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6402
+            },
+            {
+              "file": "439c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6406
+            },
+            {
+              "file": "440c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6405
+            },
+            {
+              "file": "441c.wav",
+              "predicted": "pain",
+              "pain_probability": 0.641
+            }
+          ]
+        }
+      },
+      "ccbysa4_fiveclass": {
+        "samples": 2666,
+        "recordings": 724,
+        "accuracy": 0.9726,
+        "pain_recall": 1.0,
+        "false_pain_rate": 0.0004,
+        "predictions": {
+          "pain": 25,
+          "discomfort": 637,
+          "hungry": 660,
+          "burp": 6,
+          "sleepy": 610,
+          "lonely": 728
+        },
+        "recording_pain": {
+          "recordings": 6,
+          "pain_recall": 1.0,
+          "mean_pain_probability": 0.6464,
+          "predictions": {
+            "pain": 6
+          },
+          "rows": [
+            {
+              "file": "bp-17.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6446
+            },
+            {
+              "file": "bp-18.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6459
+            },
+            {
+              "file": "bp-2.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6568
+            },
+            {
+              "file": "bp-21.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6416
+            },
+            {
+              "file": "bp-22.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6424
+            },
+            {
+              "file": "bp-23.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6469
+            }
+          ]
+        }
+      },
+      "dbl": {
+        "samples": 482,
+        "recordings": 337,
+        "accuracy": 0.9917,
+        "pain_recall": 1.0,
+        "false_pain_rate": 0.0027,
+        "predictions": {
+          "pain": 108,
+          "burp": 80,
+          "discomfort": 66,
+          "hungry": 100,
+          "sleepy": 128
+        }
+      },
+      "dbl_tier2": {
+        "samples": 1235,
+        "recordings": 1002,
+        "accuracy": 0.996,
+        "pain_recall": 1.0,
+        "false_pain_rate": 0.0009,
+        "predictions": {
+          "hungry": 174,
+          "sleepy": 649,
+          "discomfort": 90,
+          "pain": 108,
+          "burp": 214
+        }
+      },
+      "donate": {
+        "samples": 2492,
+        "recordings": 457,
+        "accuracy": 0.9755,
+        "pain_recall": 1.0,
+        "false_pain_rate": 0.0004,
+        "predictions": {
+          "pain": 91,
+          "burp": 42,
+          "hungry": 2090,
+          "discomfort": 116,
+          "temperature": 25,
+          "lonely": 6,
+          "sleepy": 122
+        }
+      },
+      "dynamic": {
+        "samples": 2079,
+        "recordings": 354,
+        "accuracy": 0.9711,
+        "pain_recall": 1.0,
+        "false_pain_rate": 0.0081,
+        "predictions": {
+          "burp": 69,
+          "discomfort": 125,
+          "hungry": 1519,
+          "pain": 118,
+          "sleepy": 186,
+          "temperature": 13,
+          "lonely": 37,
+          "startle": 12
+        }
+      },
+      "ifpalvd": {
+        "samples": 189,
+        "recordings": 21,
+        "accuracy": 1.0,
+        "pain_recall": 1.0,
+        "false_pain_rate": null,
+        "predictions": {
+          "pain": 189
+        },
+        "recording_pain": {
+          "recordings": 21,
+          "pain_recall": 1.0,
+          "mean_pain_probability": 0.6453,
+          "predictions": {
+            "pain": 21
+          },
+          "rows": [
+            {
+              "file": "kasus 10_POST_2.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6417
+            },
+            {
+              "file": "kasus 10_PRE_1.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6474
+            },
+            {
+              "file": "kasus 11_POST_3.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6397
+            },
+            {
+              "file": "kasus 13_POST_1.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6472
+            },
+            {
+              "file": "kasus 14_POST_1.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6407
+            },
+            {
+              "file": "kasus 15_POST_2.wav",
+              "predicted": "pain",
+              "pain_probability": 0.641
+            },
+            {
+              "file": "kasus 17_POST_2.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6547
+            },
+            {
+              "file": "kasus 18_POST_1.wav",
+              "predicted": "pain",
+              "pain_probability": 0.643
+            },
+            {
+              "file": "kasus 19_POST_1.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6574
+            },
+            {
+              "file": "kasus 1_POST_1.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6455
+            },
+            {
+              "file": "kasus 23_POST_3.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6392
+            },
+            {
+              "file": "kasus 24_POST_1.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6499
+            },
+            {
+              "file": "kasus 25_POST_2.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6408
+            },
+            {
+              "file": "kasus 26_POST_1.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6519
+            },
+            {
+              "file": "kasus 27_POST_2.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6396
+            },
+            {
+              "file": "kasus 3_PRE_3.wav",
+              "predicted": "pain",
+              "pain_probability": 0.642
+            },
+            {
+              "file": "kasus 6_POST_2.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6541
+            },
+            {
+              "file": "kasus 7_POST_2.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6487
+            },
+            {
+              "file": "kasus 7_PRE_2.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6415
+            },
+            {
+              "file": "kasus 8_POST_1.wav",
+              "predicted": "pain",
+              "pain_probability": 0.6425
+            },
+            {
+              "file": "kasus 9_POST_1.wav",
+              "predicted": "pain",
+              "pain_probability": 0.642
+            }
+          ]
+        }
+      }
+    },
+    "source_recordings_seen_by_model": true
+  },
+  "background_holdout": {
+    "available": true,
+    "cache": "/Users/mubao/.cache/cry-agent/noise_robust_cause_pain_v3.npz",
+    "background_split": "fold 3",
+    "source_recordings_seen_by_final_model": true,
+    "samples": 1867,
+    "accuracy": 0.8581,
+    "balanced_accuracy": 0.9214,
+    "pain_recall": 1.0,
+    "false_pain_rate": 0.0192,
+    "predictions": {
+      "pain": 132,
+      "burp": 91,
+      "hungry": 756,
+      "lonely": 294,
+      "discomfort": 261,
+      "sleepy": 328,
+      "temperature": 3,
+      "startle": 2
+    }
+  },
+  "low_snr_descriptive": {
+    "available": true,
+    "cache": "/Users/mubao/.cache/cry-agent/low_snr_pain_fold3_v1.npz",
+    "source_recordings_seen_by_final_model": true,
+    "samples": 728,
+    "accuracy": 0.6497,
+    "balanced_accuracy": 0.6497,
+    "pain_recall": 0.6497,
+    "false_pain_rate": null,
+    "predictions": {
+      "hungry": 118,
+      "pain": 473,
+      "discomfort": 26,
+      "sleepy": 87,
+      "lonely": 5,
+      "burp": 19
+    },
+    "by_snr": {
+      "3.0": {
+        "samples": 182,
+        "accuracy": 0.533,
+        "balanced_accuracy": 0.533,
+        "pain_recall": 0.533,
+        "false_pain_rate": null,
+        "predictions": {
+          "hungry": 32,
+          "pain": 97,
+          "discomfort": 7,
+          "sleepy": 38,
+          "burp": 5,
+          "lonely": 3
+        }
+      },
+      "5.0": {
+        "samples": 182,
+        "accuracy": 0.6209,
+        "balanced_accuracy": 0.6209,
+        "pain_recall": 0.6209,
+        "false_pain_rate": null,
+        "predictions": {
+          "hungry": 32,
+          "pain": 113,
+          "sleepy": 23,
+          "discomfort": 7,
+          "burp": 7
+        }
+      },
+      "8.0": {
+        "samples": 182,
+        "accuracy": 0.6813,
+        "balanced_accuracy": 0.6813,
+        "pain_recall": 0.6813,
+        "false_pain_rate": null,
+        "predictions": {
+          "hungry": 33,
+          "pain": 124,
+          "sleepy": 15,
+          "discomfort": 7,
+          "burp": 2,
+          "lonely": 1
+        }
+      },
+      "10.0": {
+        "samples": 182,
+        "accuracy": 0.7637,
+        "balanced_accuracy": 0.7637,
+        "pain_recall": 0.7637,
+        "false_pain_rate": null,
+        "predictions": {
+          "pain": 139,
+          "hungry": 21,
+          "sleepy": 11,
+          "lonely": 1,
+          "discomfort": 5,
+          "burp": 5
+        }
+      }
+    }
+  },
+  "external_household_mixtures": {
+    "direct_correct": 4,
+    "direct_total": 12,
+    "pain_correct": 1,
+    "pain_total": 2,
+    "rows": [
+      {
+        "file": "mix_01_hungry_quiet_nursery_20db.wav",
+        "expected": "hungry",
+        "predicted": "hungry",
+        "correct": true,
+        "confidence": 0.5014,
+        "pain_probability": 0.0713
+      },
+      {
+        "file": "mix_02_sleepy_air_conditioner_15db.wav",
+        "expected": "sleepy",
+        "predicted": "lonely",
+        "correct": false,
+        "confidence": 0.5715,
+        "pain_probability": 0.0049
+      },
+      {
+        "file": "mix_03_pain_ceiling_fan_10db.wav",
+        "expected": "pain",
+        "predicted": "pain",
+        "correct": true,
+        "confidence": 0.5137,
+        "pain_probability": 0.5137
+      },
+      {
+        "file": "mix_04_burp_plastic_wrapper_10db.wav",
+        "expected": "burp",
+        "predicted": "sleepy",
+        "correct": false,
+        "confidence": 0.5687,
+        "pain_probability": 0.0481
+      },
+      {
+        "file": "mix_05_discomfort_tv_murmur_8db.wav",
+        "expected": "discomfort",
+        "predicted": "hungry",
+        "correct": false,
+        "confidence": 0.7899,
+        "pain_probability": 0.0455
+      },
+      {
+        "file": "mix_06_hungry_air_conditioner_5db.wav",
+        "expected": "hungry",
+        "predicted": "hungry",
+        "correct": true,
+        "confidence": 0.5644,
+        "pain_probability": 0.0224
+      },
+      {
+        "file": "realmix_01_hungry_vacuum_cleaner_10db.wav",
+        "expected": "hungry",
+        "predicted": "sleepy",
+        "correct": false,
+        "confidence": 0.4731,
+        "pain_probability": 0.1016
+      },
+      {
+        "file": "realmix_02_sleepy_rain_8db.wav",
+        "expected": "sleepy",
+        "predicted": "lonely",
+        "correct": false,
+        "confidence": 0.6632,
+        "pain_probability": 0.0057
+      },
+      {
+        "file": "realmix_03_pain_washing_machine_10db.wav",
+        "expected": "pain",
+        "predicted": "hungry",
+        "correct": false,
+        "confidence": 0.6119,
+        "pain_probability": 0.2188
+      },
+      {
+        "file": "realmix_04_burp_footsteps_8db.wav",
+        "expected": "burp",
+        "predicted": "hungry",
+        "correct": false,
+        "confidence": 0.4807,
+        "pain_probability": 0.0444
+      },
+      {
+        "file": "realmix_05_discomfort_laughing_8db.wav",
+        "expected": "discomfort",
+        "predicted": "hungry",
+        "correct": false,
+        "confidence": 0.6777,
+        "pain_probability": 0.0115
+      },
+      {
+        "file": "realmix_06_hungry_door_wood_creaks_8db.wav",
+        "expected": "hungry",
+        "predicted": "hungry",
+        "correct": true,
+        "confidence": 0.5098,
+        "pain_probability": 0.2377
+      }
+    ]
+  }
+}

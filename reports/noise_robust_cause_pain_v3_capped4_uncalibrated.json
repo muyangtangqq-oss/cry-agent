@@ -1,0 +1,382 @@
+{
+  "schema": "cry-agent-noise-robust-cause-v1",
+  "generated_at": "2026-12-10T20:10:47",
+  "playback": "none",
+  "clean_cache": "/Users/mubao/.cache/cry-agent/train8_peak_pain_v3_capped4.npz",
+  "clean_segments": 9538,
+  "recordings": 2988,
+  "core_pain_multiplier": 2,
+  "probability_calibration": false,
+  "excluded_challenge_source_files": [
+    "1309B82C-F146-46F0-A723-45345AFA6EA8-1430059849-1.0-f-04-hu.wav",
+    "af30880e-5f98-4dc0-b37a-be6b21fa0ba3-1431240072536-1.7-m-26-bu.wav",
+    "d6cda191-4962-4308-9a36-46d5648a95ed-1431700390946-1.7-m-04-bp.wav",
+    "eea17285-4ab9-4d34-a2f5-55fc8c866ac6-1431887695278-1.7-f-26-ti.wav",
+    "f5b29377-7cd6-4688-942c-5a07add39dc5-1437480263225-1.7-f-26-dc.wav"
+  ],
+  "train_noise_segments": 8042,
+  "validation_noise_segments": 1867,
+  "final_training_noise_segments": 9909,
+  "clean_distribution": {
+    "burp": 502,
+    "discomfort": 1068,
+    "hungry": 4591,
+    "lonely": 812,
+    "pain": 778,
+    "sleepy": 1703,
+    "startle": 37,
+    "temperature": 47
+  },
+  "runs": {
+    "baseline": {
+      "clean": {
+        "n": 6261,
+        "accuracy": 0.7603,
+        "balanced_accuracy": 0.3431,
+        "recall": [
+          0.4576,
+          0.2587,
+          0.9121,
+          0.0,
+          0.4289,
+          0.6874,
+          0.0,
+          0.0
+        ]
+      },
+      "noise": {
+        "n": 4900,
+        "accuracy": 0.4476,
+        "balanced_accuracy": 0.2524,
+        "recall": [
+          0.6236,
+          0.1787,
+          0.4885,
+          0.0,
+          0.2971,
+          0.4313,
+          0.0,
+          0.0
+        ]
+      },
+      "validation_noise": {
+        "n": 2145,
+        "accuracy": 0.427,
+        "balanced_accuracy": 0.2527,
+        "recall": [
+          0.6271,
+          0.1977,
+          0.375,
+          0.0,
+          0.3077,
+          0.514,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "noise_aug": {
+      "clean": {
+        "n": 6261,
+        "accuracy": 0.7601,
+        "balanced_accuracy": 0.34,
+        "recall": [
+          0.4473,
+          0.2564,
+          0.9147,
+          0.0,
+          0.414,
+          0.6874,
+          0.0,
+          0.0
+        ]
+      },
+      "noise": {
+        "n": 4900,
+        "accuracy": 0.6663,
+        "balanced_accuracy": 0.3019,
+        "recall": [
+          0.4101,
+          0.2161,
+          0.7991,
+          0.0,
+          0.3,
+          0.6899,
+          0.0,
+          0.0
+        ]
+      },
+      "validation_noise": {
+        "n": 2145,
+        "accuracy": 0.6256,
+        "balanced_accuracy": 0.3271,
+        "recall": [
+          0.4746,
+          0.2599,
+          0.659,
+          0.0,
+          0.4396,
+          0.7835,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "noise_aug_clean2": {
+      "clean": {
+        "n": 6261,
+        "accuracy": 0.7694,
+        "balanced_accuracy": 0.3499,
+        "recall": [
+          0.4679,
+          0.2821,
+          0.9232,
+          0.0,
+          0.4439,
+          0.6819,
+          0.0,
+          0.0
+        ]
+      },
+      "noise": {
+        "n": 4900,
+        "accuracy": 0.6598,
+        "balanced_accuracy": 0.3014,
+        "recall": [
+          0.4129,
+          0.2075,
+          0.7871,
+          0.0,
+          0.3147,
+          0.6889,
+          0.0,
+          0.0
+        ]
+      },
+      "validation_noise": {
+        "n": 2145,
+        "accuracy": 0.6336,
+        "balanced_accuracy": 0.3325,
+        "recall": [
+          0.4703,
+          0.2938,
+          0.6784,
+          0.0,
+          0.4396,
+          0.7779,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "selected_mode": "noise_aug_clean2",
+  "apply_policy": "secondary cause path only when audio is OOD",
+  "external_environment": [
+    {
+      "file": "mix_01_hungry_quiet_nursery_20db.wav",
+      "expected": "hungry",
+      "predicted": "hungry",
+      "confidence": 0.6149,
+      "correct": true,
+      "probabilities": {
+        "burp": 0.0223,
+        "discomfort": 0.0092,
+        "hungry": 0.6149,
+        "lonely": 0.2703,
+        "pain": 0.0458,
+        "sleepy": 0.036,
+        "startle": 0.0006,
+        "temperature": 0.001
+      }
+    },
+    {
+      "file": "mix_02_sleepy_air_conditioner_15db.wav",
+      "expected": "sleepy",
+      "predicted": "lonely",
+      "confidence": 0.5717,
+      "correct": false,
+      "probabilities": {
+        "burp": 0.0049,
+        "discomfort": 0.0296,
+        "hungry": 0.314,
+        "lonely": 0.5717,
+        "pain": 0.004,
+        "sleepy": 0.0747,
+        "startle": 0.0004,
+        "temperature": 0.0008
+      }
+    },
+    {
+      "file": "mix_03_pain_ceiling_fan_10db.wav",
+      "expected": "pain",
+      "predicted": "pain",
+      "confidence": 0.6036,
+      "correct": true,
+      "probabilities": {
+        "burp": 0.006,
+        "discomfort": 0.0075,
+        "hungry": 0.3335,
+        "lonely": 0.0162,
+        "pain": 0.6036,
+        "sleepy": 0.0288,
+        "startle": 0.0041,
+        "temperature": 0.0004
+      }
+    },
+    {
+      "file": "mix_04_burp_plastic_wrapper_10db.wav",
+      "expected": "burp",
+      "predicted": "sleepy",
+      "confidence": 0.5945,
+      "correct": false,
+      "probabilities": {
+        "burp": 0.0084,
+        "discomfort": 0.0753,
+        "hungry": 0.2675,
+        "lonely": 0.0029,
+        "pain": 0.05,
+        "sleepy": 0.5945,
+        "startle": 0.0004,
+        "temperature": 0.001
+      }
+    },
+    {
+      "file": "mix_05_discomfort_tv_murmur_8db.wav",
+      "expected": "discomfort",
+      "predicted": "hungry",
+      "confidence": 0.7949,
+      "correct": false,
+      "probabilities": {
+        "burp": 0.0154,
+        "discomfort": 0.019,
+        "hungry": 0.7949,
+        "lonely": 0.0524,
+        "pain": 0.0199,
+        "sleepy": 0.0968,
+        "startle": 0.001,
+        "temperature": 0.0005
+      }
+    },
+    {
+      "file": "mix_06_hungry_air_conditioner_5db.wav",
+      "expected": "hungry",
+      "predicted": "hungry",
+      "confidence": 0.5249,
+      "correct": true,
+      "probabilities": {
+        "burp": 0.003,
+        "discomfort": 0.0504,
+        "hungry": 0.5249,
+        "lonely": 0.3449,
+        "pain": 0.0139,
+        "sleepy": 0.0616,
+        "startle": 0.0005,
+        "temperature": 0.0009
+      }
+    },
+    {
+      "file": "realmix_01_hungry_vacuum_cleaner_10db.wav",
+      "expected": "hungry",
+      "predicted": "sleepy",
+      "confidence": 0.5523,
+      "correct": false,
+      "probabilities": {
+        "burp": 0.1998,
+        "discomfort": 0.0424,
+        "hungry": 0.1212,
+        "lonely": 0.0128,
+        "pain": 0.0695,
+        "sleepy": 0.5523,
+        "startle": 0.0008,
+        "temperature": 0.0013
+      }
+    },
+    {
+      "file": "realmix_02_sleepy_rain_8db.wav",
+      "expected": "sleepy",
+      "predicted": "lonely",
+      "confidence": 0.6617,
+      "correct": false,
+      "probabilities": {
+        "burp": 0.0034,
+        "discomfort": 0.0287,
+        "hungry": 0.113,
+        "lonely": 0.6617,
+        "pain": 0.0056,
+        "sleepy": 0.1864,
+        "startle": 0.0003,
+        "temperature": 0.0009
+      }
+    },
+    {
+      "file": "realmix_03_pain_washing_machine_10db.wav",
+      "expected": "pain",
+      "predicted": "hungry",
+      "confidence": 0.6132,
+      "correct": false,
+      "probabilities": {
+        "burp": 0.0062,
+        "discomfort": 0.0069,
+        "hungry": 0.6132,
+        "lonely": 0.0223,
+        "pain": 0.2174,
+        "sleepy": 0.1324,
+        "startle": 0.0009,
+        "temperature": 0.0007
+      }
+    },
+    {
+      "file": "realmix_04_burp_footsteps_8db.wav",
+      "expected": "burp",
+      "predicted": "hungry",
+      "confidence": 0.4802,
+      "correct": false,
+      "probabilities": {
+        "burp": 0.0052,
+        "discomfort": 0.1002,
+        "hungry": 0.4802,
+        "lonely": 0.0039,
+        "pain": 0.0438,
+        "sleepy": 0.3651,
+        "startle": 0.0007,
+        "temperature": 0.0009
+      }
+    },
+    {
+      "file": "realmix_05_discomfort_laughing_8db.wav",
+      "expected": "discomfort",
+      "predicted": "hungry",
+      "confidence": 0.675,
+      "correct": false,
+      "probabilities": {
+        "burp": 0.0202,
+        "discomfort": 0.1446,
+        "hungry": 0.675,
+        "lonely": 0.0027,
+        "pain": 0.0117,
+        "sleepy": 0.1446,
+        "startle": 0.0006,
+        "temperature": 0.0006
+      }
+    },
+    {
+      "file": "realmix_06_hungry_door_wood_creaks_8db.wav",
+      "expected": "hungry",
+      "predicted": "hungry",
+      "confidence": 0.4161,
+      "correct": true,
+      "probabilities": {
+        "burp": 0.007,
+        "discomfort": 0.0414,
+        "hungry": 0.4161,
+        "lonely": 0.0638,
+        "pain": 0.3198,
+        "sleepy": 0.15,
+        "startle": 0.0009,
+        "temperature": 0.0009
+      }
+    }
+  ],
+  "elapsed_seconds": 549.0
+}

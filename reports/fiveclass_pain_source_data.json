@@ -1,0 +1,54 @@
+{
+  "schema": "cry-agent-fiveclass-source-audit-v1",
+  "playback": "none",
+  "source": {
+    "dataset": "rahult25/five-class-infant-cry-audio-datase",
+    "license": "CC-BY-SA-4.0",
+    "stated_labels": "uploader-provided infant-cry reason labels",
+    "clinical_label_confirmation": false
+  },
+  "base_cache": "/Users/mubao/.cache/cry-agent/train8_peak_pain_v2.npz",
+  "output_cache": "/Users/mubao/.cache/cry-agent/train8_peak_pain_v3.npz",
+  "archive": "/Users/mubao/cry-data/fiveclass_cry_ccbysa.zip",
+  "base_segments": 6899,
+  "base_recordings": 2269,
+  "missing_base_recordings": [],
+  "added_recordings": 724,
+  "added_files_by_class": {
+    "discomfort": 156,
+    "hungry": 175,
+    "lonely": 239,
+    "pain": 6,
+    "sleepy": 148
+  },
+  "added_segments_by_class": {
+    "discomfort": 2226,
+    "hungry": 2692,
+    "lonely": 735,
+    "pain": 30,
+    "sleepy": 2248
+  },
+  "rejected": {
+    "clipped_or_augmented": 2844,
+    "duplicate_bytes": 514,
+    "non_wav": 45
+  },
+  "rejection_examples": {},
+  "class_mapping": {
+    "belly pain": "pain",
+    "burping": "burp",
+    "cold_hot": "temperature",
+    "discomfort": "discomfort",
+    "hungry": "hungry",
+    "lonely": "lonely",
+    "scared": "startle",
+    "tired": "sleepy"
+  },
+  "limitations": [
+    "The pain label is an uploader-provided belly-pain label, not clinical confirmation.",
+    "Only undecorated raw WAV entries are considered; clipped and augmented copies are excluded before feature extraction.",
+    "Exact byte and decoded-PCM duplicates are removed against the full base cache and within the archive.",
+    "The archive redistributes Donate-a-Cry recordings and other corpora; duplicates are not counted as new."
+  ],
+  "elapsed_seconds": 50.8
+}

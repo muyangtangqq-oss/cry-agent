@@ -53,6 +53,11 @@ class PipelineResult:
     ood_decision: str = "ok"
     trusted: bool = True
     judge_model: str = ""
+    non_cry_gate: bool = False
+    non_cry_probability: float | None = None
+    noise_robust_cause: str | None = None
+    noise_robust_confidence: float | None = None
+    audio_cause_source: str = "primary"
 
 
 class CryAgentPipeline:
@@ -86,6 +91,12 @@ class CryAgentPipeline:
         self.ood_min_margin = float(ood_gate.get("min_margin", 0.30))
         self.ood_cry_gate_high = float(
             ood_gate.get("cry_gate_high", 0.75)
+        )
+        self.audio_only_cause_certainty = float(
+            ood_gate.get("audio_only_cause_certainty", 0.75)
+        )
+        self.noise_robust_ood_min_confidence = float(
+            ood_gate.get("noise_robust_ood_min_confidence", 0.70)
         )
         self.ood_hard_factor = float(ood_gate.get("hard_factor", 1.6))
         self.low_trust_min_confidence = float(
@@ -182,6 +193,12 @@ class CryAgentPipeline:
         low_trust = False
         audio_non_cry = False
         cry_probability = None
+        non_cry_probability = None
+        non_cry_gate = False
+        noise_robust_cause = None
+        noise_robust_confidence = None
+        noise_robust_confident = False
+        audio_cause_source = "primary"
         ood_decision = "ok"
         audio_rms, audio_flatness = (
             self._audio_stats(audio_path, audio_array)
@@ -221,7 +238,34 @@ class CryAgentPipeline:
                 audio_raw_cause = audio_result["cause"]
                 audio_raw_conf = audio_result["confidence"]
                 cry_probability = audio_result.get("cry_probability")
-                if audio_result.get("cry_gate"):
+                non_cry_probability = audio_result.get("non_cry_probability")
+                non_cry_gate = bool(audio_result.get("non_cry_gate", False))
+                noise_robust_cause = audio_result.get(
+                    "noise_robust_cause"
+                )
+                noise_robust_confidence = audio_result.get(
+                    "noise_robust_confidence"
+                )
+                audio_cause_source = str(audio_result.get(
+                    "audio_cause_source", "primary"
+                ))
+                noise_robust_confident = bool(
+                    audio_cause_source == "noise-robust-ood"
+                    and noise_robust_confidence is not None
+                    and float(noise_robust_confidence)
+                    >= (
+                        self.noise_robust_ood_min_confidence
+                        if noise_robust_cause == "pain"
+                        else min(
+                            0.50,
+                            self.noise_robust_ood_min_confidence,
+                        )
+                    )
+                )
+                if non_cry_gate:
+                    audio_non_cry = True
+                    ood_decision = "non_cry_secondary"
+                elif audio_result.get("cry_gate"):
                     audio_non_cry = True
                     ood_decision = "non_cry"
                 audio_ood = bool(audio_result.get("ood", False))
@@ -256,7 +300,11 @@ class CryAgentPipeline:
                     and audio_raw_conf >= self.ood_high_confidence
                     and margin >= self.ood_min_margin
                 )
-                confident = confident or gate_confident
+                confident = (
+                    confident
+                    or gate_confident
+                    or noise_robust_confident
+                )
 
                 audio_raw = {
                     "probabilities": probabilities,
@@ -332,12 +380,42 @@ class CryAgentPipeline:
         # Escalate flag or medium confidence → Tachyone
         # Low confidence → Jev
         judge_model = ""
+        has_context_input = bool(context_values) or any(
+            float(getattr(profile, field_name, 0.0) or 0.0) > 0.0
+            for field_name in (
+                "last_feed_time",
+                "last_sleep_end",
+                "last_diaper_change",
+            )
+        )
+        evidence_signals = []
+        if postures or face_state:
+            evidence_signals.append(vision_sig)
+        if has_context_input:
+            evidence_signals.append(context_sig)
+        if (
+            room_temp is not None
+            or ambient_noise_db is not None
+            or env_values
+        ):
+            evidence_signals.append(env_sig)
         non_audio_strong = [
-            sig for sig in (vision_sig, context_sig, env_sig)
+            sig for sig in evidence_signals
             if sig.value not in ("unknown", "neutral", "normal")
             and sig.confidence >= 0.55
         ]
-        if ood_decision in ("blocked", "noise_like", "non_cry"):
+        low_audio_certainty = bool(
+            not non_audio_strong
+            and cry_probability is not None
+            and float(cry_probability) < self.audio_only_cause_certainty
+            and not (
+                noise_robust_confident
+                or audio_cause_source == "primary-pain-safety"
+            )
+        )
+        if ood_decision in (
+            "blocked", "noise_like", "non_cry", "non_cry_secondary"
+        ):
             escalate = False
             if (non_audio_strong and fused_cause != "unknown"
                     and fused_conf >= 0.30):
@@ -351,7 +429,10 @@ class CryAgentPipeline:
                 final_conf = 0.1
                 model = (
                     {"noise_like": "noise-gate",
-                     "non_cry": "cry-gate"}.get(ood_decision, "ood-gate")
+                     "non_cry": "cry-gate",
+                     "non_cry_secondary": "non-cry-gate"}.get(
+                         ood_decision, "ood-gate"
+                     )
                 )
         elif ood_decision == "silent":
             escalate = False
@@ -364,6 +445,16 @@ class CryAgentPipeline:
                 final_cause = "unknown"
                 final_conf = 0.1
                 model = "silence-gate"
+        elif low_audio_certainty:
+            # The low cry-gate threshold keeps quiet cries in the pipeline.
+            # It does not justify assigning a cause from audio alone, because
+            # continuous household sounds can also clear that threshold.
+            escalate = False
+            final_cause = "unknown"
+            final_conf = 0.1
+            model = "cry-certainty-gate"
+            low_trust = True
+            ood_decision = "low_cry_certainty"
         elif low_trust:
             # Unfamiliar channel, but the audio evidence is strong and only
             # mildly out of distribution. Return the best local guess without
@@ -475,6 +566,18 @@ class CryAgentPipeline:
             ood_decision=ood_decision,
             trusted=not (
                 audio_ood or session_ood or low_trust or audio_noise_like
+                or audio_non_cry
             ),
             judge_model=judge_model,
+            non_cry_gate=non_cry_gate,
+            non_cry_probability=(
+                round(float(non_cry_probability), 3)
+                if non_cry_probability is not None else None
+            ),
+            noise_robust_cause=noise_robust_cause,
+            noise_robust_confidence=(
+                round(float(noise_robust_confidence), 3)
+                if noise_robust_confidence is not None else None
+            ),
+            audio_cause_source=audio_cause_source,
         )
