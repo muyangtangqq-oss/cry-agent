@@ -371,6 +371,41 @@ def source_candidates():
             ),
         },
         {
+            "id": "give_public_examples",
+            "name": "GIVE infant emotion vocalization examples",
+            "url": "https://osf.io/nd894/",
+            "labels": (
+                "Positive, Neutral, or Negative audio-context valence plus "
+                "babble, cry, growl, laugh, squeal, or vocalization type; no "
+                "cry cause or clinical-pain outcome"
+            ),
+            "groups": (
+                "36 public examples from 16 speaker IDs and 26 source "
+                "recordings; the validated metadata describes 120 core items "
+                "from 30 speakers, and the complete database requires a CISA "
+                "academic request"
+            ),
+            "license": (
+                "No OSF project-level raw-audio reuse license is declared; the "
+                "article's CC BY 4.0 license does not by itself license audio"
+            ),
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": True,
+            "decision": (
+                "Exploratory speaker-aware vocal-type pressure set only. The "
+                "36 selected examples have zero exact training overlap and no "
+                "training feature match at 0.95 or above; the highest training "
+                "similarity is 0.801835. The frozen primary/secondary gate "
+                "accepts 10/11 cry files but also 13/25 non-cry vocalizations, "
+                "including all four squeals. The public examples are not a "
+                "population sample, the valence labels are context-derived "
+                "rather than cry causes, and audio reuse terms remain "
+                "unresolved. They cannot support formal cause, pain, or "
+                "non-cry evaluation."
+            ),
+        },
+        {
             "id": "osf_father_anger_stimuli",
             "name": "OSF father-anger cry and babble stimuli",
             "url": "https://osf.io/x24az/",
@@ -1403,7 +1438,14 @@ def main():
             "cause/pain labels and one project states no audio license. "
             "CryCeleb is another strong speaker-grouped stress lead, pending "
             "gated access, license verification, and an overlap check against "
-            "the Ubenwa trigger cohort."
+            "the Ubenwa trigger cohort. GIVE adds the first newly found public "
+            "infant set in this pass with speaker and source-recording IDs: 36 "
+            "selected public examples have zero exact training overlap and no "
+            "training feature match at 0.95 or above, but the frozen cry gate "
+            "accepts 13/25 non-cry vocalizations, including all four squeals. "
+            "That pressure result is exploratory because the examples are "
+            "selected, the full audio remains gated, and reuse terms are "
+            "unresolved."
         ),
         "elapsed_seconds": None,
     }
