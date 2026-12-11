@@ -284,6 +284,117 @@ def source_candidates():
             ),
         },
         {
+            "id": "cryceleb",
+            "name": "Ubenwa CryCeleb",
+            "url": "https://huggingface.co/datasets/Ubenwa/CryCeleb2023",
+            "labels": (
+                "Manually segmented newborn cries for speaker verification; "
+                "baby identity is available, but no cry cause or clinical-pain "
+                "outcome"
+            ),
+            "groups": (
+                "More than six hours from 786 newborns; metadata schema "
+                "includes baby_id, period, chronological_index, file_name, "
+                "and train/validation/test split"
+            ),
+            "license": (
+                "Code repository is Apache-2.0, but that does not establish a "
+                "license for the gated audio; dataset access requires a "
+                "Hugging Face login"
+            ),
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": True,
+            "decision": (
+                "Strong speaker-grouped cry-domain stress candidate, but not "
+                "yet auditable for cause or pain. Audio is gated and its "
+                "reuse license was not verified. It is also an Ubenwa dataset, "
+                "so child overlap with the separately described Ubenwa trigger "
+                "cohort must be ruled out before claiming source independence."
+            ),
+        },
+        {
+            "id": "osf_melodic_interval_stimuli",
+            "name": "OSF melodic-interval infant cry and babble examples",
+            "url": "https://osf.io/vfzh9/",
+            "labels": (
+                "Five Freesound clips titled as crying and five titled as "
+                "babble or cooing; the associated study measures melodic "
+                "interval structure"
+            ),
+            "groups": (
+                "10 public WAV files, one source recording per file; no child "
+                "or session identifier"
+            ),
+            "license": (
+                "Mixed per-file Freesound licenses: six CC0, one CC BY 3.0, "
+                "one CC BY 4.0, and two CC BY-NC 4.0; no separate OSF project "
+                "license"
+            ),
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Offline audit verified 10 files and 350 two-second model "
+                "segments. Internal and training exact byte/PCM overlap were "
+                "zero, no segment reached 0.95 training similarity, and the "
+                "highest training similarity was 0.841457. The balanced "
+                "cry/babble sample is useful only for exploratory "
+                "false-trigger stress because the labels are source titles, "
+                "the recordings have no child key, and two files are "
+                "non-commercial."
+            ),
+        },
+        {
+            "id": "osf_feedback_learning_cries",
+            "name": "OSF feedback-learning infant cry clips",
+            "url": "https://osf.io/kqzcm/",
+            "labels": (
+                "Thirty files supplied as infant-cry stimuli for a feedback-"
+                "learning study; no event-level cause or clinical label"
+            ),
+            "groups": (
+                "30 public WAV files numbered 01-30; no child, session, "
+                "recording source, or upstream file identifier"
+            ),
+            "license": "No project-level or per-file raw-audio license stated",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Offline audit verified 30 files and found zero internal "
+                "byte/PCM duplicates and zero exact training overlap. The "
+                "highest training feature similarity was 0.841457 across the "
+                "combined 40-file OSF audit. It remains exploratory only: the "
+                "package has no child grouping, no non-cry controls, no "
+                "causes, and no reusable audio license."
+            ),
+        },
+        {
+            "id": "osf_father_anger_stimuli",
+            "name": "OSF father-anger cry and babble stimuli",
+            "url": "https://osf.io/x24az/",
+            "labels": (
+                "One cry-condition and one babble-condition audio file sourced "
+                "from Barr et al. (2014); no event-level cause or pain label"
+            ),
+            "groups": (
+                "Two long composite WAV stimuli; no child, session, or "
+                "source-recording manifest"
+            ),
+            "license": "No OSF project-level raw-audio license stated",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Useful as a false-trigger lead because both cry and babble "
+                "conditions are downloadable, but not audited or promoted: "
+                "the two files are long composites with no child or upstream "
+                "source mapping, and the OSF project states no raw-audio reuse "
+                "license."
+            ),
+        },
+        {
             "id": "debarbaro_fuss_cry",
             "name": "deBarbaroFussCry naturalistic distress corpus",
             "url": "https://doi.org/10.21415/e2cw-me19",
@@ -1286,7 +1397,13 @@ def main():
             "BabbleCor currently exposes labels but no source audio, while "
             "SpeechMaturity is a larger child-disjunct sound-type lead whose "
             "audio submodules remain private and whose child overlap with "
-            "BabbleCor may have to be excluded."
+            "BabbleCor may have to be excluded. A separate offline audit of "
+            "two public OSF stimulus projects verified 40 WAV files with zero "
+            "exact training overlap, but neither exposes child/session IDs or "
+            "cause/pain labels and one project states no audio license. "
+            "CryCeleb is another strong speaker-grouped stress lead, pending "
+            "gated access, license verification, and an overlap check against "
+            "the Ubenwa trigger cohort."
         ),
         "elapsed_seconds": None,
     }

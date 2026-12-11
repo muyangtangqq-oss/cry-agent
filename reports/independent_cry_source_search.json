@@ -534,6 +534,54 @@
       "decision": "Strong pending independent sound-type pressure-set lead, but not yet auditable. Its child-disjunct protocol is appropriate for grouped evaluation, while the unpublished audio and possible child overlap with BabbleCor prevent a claim of source independence. Any future audit must access lawfully obtainable audio and exclude overlapping child IDs before computing hashes or frozen-model metrics."
     },
     {
+      "id": "cryceleb",
+      "name": "Ubenwa CryCeleb",
+      "url": "https://huggingface.co/datasets/Ubenwa/CryCeleb2023",
+      "labels": "Manually segmented newborn cries for speaker verification; baby identity is available, but no cry cause or clinical-pain outcome",
+      "groups": "More than six hours from 786 newborns; metadata schema includes baby_id, period, chronological_index, file_name, and train/validation/test split",
+      "license": "Code repository is Apache-2.0, but that does not establish a license for the gated audio; dataset access requires a Hugging Face login",
+      "audio_public": false,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": true,
+      "decision": "Strong speaker-grouped cry-domain stress candidate, but not yet auditable for cause or pain. Audio is gated and its reuse license was not verified. It is also an Ubenwa dataset, so child overlap with the separately described Ubenwa trigger cohort must be ruled out before claiming source independence."
+    },
+    {
+      "id": "osf_melodic_interval_stimuli",
+      "name": "OSF melodic-interval infant cry and babble examples",
+      "url": "https://osf.io/vfzh9/",
+      "labels": "Five Freesound clips titled as crying and five titled as babble or cooing; the associated study measures melodic interval structure",
+      "groups": "10 public WAV files, one source recording per file; no child or session identifier",
+      "license": "Mixed per-file Freesound licenses: six CC0, one CC BY 3.0, one CC BY 4.0, and two CC BY-NC 4.0; no separate OSF project license",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Offline audit verified 10 files and 350 two-second model segments. Internal and training exact byte/PCM overlap were zero, no segment reached 0.95 training similarity, and the highest training similarity was 0.841457. The balanced cry/babble sample is useful only for exploratory false-trigger stress because the labels are source titles, the recordings have no child key, and two files are non-commercial."
+    },
+    {
+      "id": "osf_feedback_learning_cries",
+      "name": "OSF feedback-learning infant cry clips",
+      "url": "https://osf.io/kqzcm/",
+      "labels": "Thirty files supplied as infant-cry stimuli for a feedback-learning study; no event-level cause or clinical label",
+      "groups": "30 public WAV files numbered 01-30; no child, session, recording source, or upstream file identifier",
+      "license": "No project-level or per-file raw-audio license stated",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Offline audit verified 30 files and found zero internal byte/PCM duplicates and zero exact training overlap. The highest training feature similarity was 0.841457 across the combined 40-file OSF audit. It remains exploratory only: the package has no child grouping, no non-cry controls, no causes, and no reusable audio license."
+    },
+    {
+      "id": "osf_father_anger_stimuli",
+      "name": "OSF father-anger cry and babble stimuli",
+      "url": "https://osf.io/x24az/",
+      "labels": "One cry-condition and one babble-condition audio file sourced from Barr et al. (2014); no event-level cause or pain label",
+      "groups": "Two long composite WAV stimuli; no child, session, or source-recording manifest",
+      "license": "No OSF project-level raw-audio license stated",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": false,
+      "decision": "Useful as a false-trigger lead because both cry and babble conditions are downloadable, but not audited or promoted: the two files are long composites with no child or upstream source mapping, and the OSF project states no raw-audio reuse license."
+    },
+    {
       "id": "debarbaro_fuss_cry",
       "name": "deBarbaroFussCry naturalistic distress corpus",
       "url": "https://doi.org/10.21415/e2cw-me19",
@@ -942,6 +990,6 @@
       "decision": "Public URLs do not establish reusable audio rights or stable source-to-file provenance."
     }
   ],
-  "conclusion": "ENESBabyCries is the strongest newly found independent three-cause validation source, subject to its raw-audio license. Its dedicated audit found zero exact overlap with training but also exposed a major generalization gap: candidate v2 scored 7.59%, the existing production SVC 25.57%, and the majority baseline 39.82%. IFPaLVD is not independent because it is already represented in the training cache. USF-MNPAD-I and the Ubenwa trigger subset remain stronger clinical validation leads but are access-controlled. deBarbaroFussCry is the strongest new independent fuss/cry/non-distress candidate for false-trigger testing, pending authenticated access. BABYCRY-UJM-AXA has substantial duplicate structure and is only a detection/domain-stress source. NotunKuriBD is rejected as a repackaged collection with 763 exact training overlaps, no infant/session grouping, and an undefined negative class. The Hugging Face Baidu repackage is also rejected: 468 of its 918 labeled files are exact training-cache copies, including all hungry, uncomfortable, and sleepy samples, and it has no infant/session key. The early-autism corpus is accepted only as a subject-grouped domain stress set: it has zero exact training overlap and its internal duplicates remain within subjects, but it has no cause or clinical-pain event labels. The public Warlaumont home-vocalization slice is accepted only as another subject-grouped non-cause stress set: its labels cover vocalization types and adult utterance direction, not cry cause or pain. Baby2020 and Baby Chillanto remain potentially useful cause and clinical-pain leads, but neither now exposes an auditable public audio package with grouping and reuse terms. The J-BPE benchmark is another repackage of a previously audited Kaggle mirror, while CRYSTAL adds grouped methods and outputs on the existing Donate-a-Cry source rather than new independent audio. InfantCry-DBL is also source-contained: the active cache already holds 1,339 recordings and 1,717 segments from its Tier-1 and Tier-2 directories. The public Dryad caregiver-infant package contains arousal, sensor, and vocal-event tables but no microphone recordings, so it cannot support audio evaluation by itself. BabbleCor currently exposes labels but no source audio, while SpeechMaturity is a larger child-disjunct sound-type lead whose audio submodules remain private and whose child overlap with BabbleCor may have to be excluded.",
-  "elapsed_seconds": 3.3
+  "conclusion": "ENESBabyCries is the strongest newly found independent three-cause validation source, subject to its raw-audio license. Its dedicated audit found zero exact overlap with training but also exposed a major generalization gap: candidate v2 scored 7.59%, the existing production SVC 25.57%, and the majority baseline 39.82%. IFPaLVD is not independent because it is already represented in the training cache. USF-MNPAD-I and the Ubenwa trigger subset remain stronger clinical validation leads but are access-controlled. deBarbaroFussCry is the strongest new independent fuss/cry/non-distress candidate for false-trigger testing, pending authenticated access. BABYCRY-UJM-AXA has substantial duplicate structure and is only a detection/domain-stress source. NotunKuriBD is rejected as a repackaged collection with 763 exact training overlaps, no infant/session grouping, and an undefined negative class. The Hugging Face Baidu repackage is also rejected: 468 of its 918 labeled files are exact training-cache copies, including all hungry, uncomfortable, and sleepy samples, and it has no infant/session key. The early-autism corpus is accepted only as a subject-grouped domain stress set: it has zero exact training overlap and its internal duplicates remain within subjects, but it has no cause or clinical-pain event labels. The public Warlaumont home-vocalization slice is accepted only as another subject-grouped non-cause stress set: its labels cover vocalization types and adult utterance direction, not cry cause or pain. Baby2020 and Baby Chillanto remain potentially useful cause and clinical-pain leads, but neither now exposes an auditable public audio package with grouping and reuse terms. The J-BPE benchmark is another repackage of a previously audited Kaggle mirror, while CRYSTAL adds grouped methods and outputs on the existing Donate-a-Cry source rather than new independent audio. InfantCry-DBL is also source-contained: the active cache already holds 1,339 recordings and 1,717 segments from its Tier-1 and Tier-2 directories. The public Dryad caregiver-infant package contains arousal, sensor, and vocal-event tables but no microphone recordings, so it cannot support audio evaluation by itself. BabbleCor currently exposes labels but no source audio, while SpeechMaturity is a larger child-disjunct sound-type lead whose audio submodules remain private and whose child overlap with BabbleCor may have to be excluded. A separate offline audit of two public OSF stimulus projects verified 40 WAV files with zero exact training overlap, but neither exposes child/session IDs or cause/pain labels and one project states no audio license. CryCeleb is another strong speaker-grouped stress lead, pending gated access, license verification, and an overlap check against the Ubenwa trigger cohort.",
+  "elapsed_seconds": 3.6
 }
