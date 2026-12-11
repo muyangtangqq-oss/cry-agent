@@ -247,7 +247,11 @@ def source_candidates():
                 "testing false-trigger behavior and graded distress. The "
                 "predecessor also provides 44,129 binary five-second clips. "
                 "Neither has cry-cause labels, and downloading requires the "
-                "site's authenticated member flow and data-use conditions."
+                "site's authenticated member flow and data-use conditions. "
+                "The related HomeBank DOIs are the 2021 cry corpus "
+                "`10.21415/y4j3-qg85` and the 2026 fuss/cry corpus "
+                "`10.21415/e2cw-me19`; they are not an additional independent "
+                "source."
             ),
         },
         {
@@ -298,6 +302,32 @@ def source_candidates():
                 "within one subject. It has no cause, non-cry, or pain-event "
                 "labels, and its 18-53 month age range is far above the newborn "
                 "target, so it cannot measure cause or clinical-pain accuracy."
+            ),
+        },
+        {
+            "id": "warlaumont_home_vocalizations",
+            "name": "Warlaumont home vocalization public slice",
+            "url": "https://doi.org/10.6084/m9.figshare.6108392",
+            "labels": (
+                "Event-level canonical, non-canonical non-reflexive, reflexive, "
+                "and vegetative infant vocalizations plus adult utterance "
+                "direction; no cry cause or clinical-pain label"
+            ),
+            "groups": (
+                "10 detached five-minute sections from 4 anonymized children; "
+                "476 infant and 783 adult annotated events"
+            ),
+            "license": "CC BY 4.0",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": True,
+            "decision": (
+                "Accepted only as an independent subject-grouped domain stress "
+                "set. The verified archive has zero exact training overlap and "
+                "no candidate segment reaches 0.95 feature similarity to "
+                "training. It labels vocalization classes, not cry events or "
+                "causes; 16 malformed ELAN ranges are excluded from duration "
+                "summaries."
             ),
         },
         {
@@ -923,6 +953,10 @@ def main():
             "stress set: it has zero exact training overlap and its internal "
             "duplicates remain within subjects, but it has no cause or "
             "clinical-pain event labels."
+            " The public Warlaumont home-vocalization slice is accepted only "
+            "as another subject-grouped non-cause stress set: its labels cover "
+            "vocalization types and adult utterance direction, not cry cause "
+            "or pain."
         ),
         "elapsed_seconds": None,
     }

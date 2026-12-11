@@ -519,7 +519,7 @@
       "audio_public": true,
       "cause_training_candidate": false,
       "noncause_or_domain_candidate": true,
-      "decision": "Strong new independent fuss/cry/non-distress candidate for testing false-trigger behavior and graded distress. The predecessor also provides 44,129 binary five-second clips. Neither has cry-cause labels, and downloading requires the site's authenticated member flow and data-use conditions."
+      "decision": "Strong new independent fuss/cry/non-distress candidate for testing false-trigger behavior and graded distress. The predecessor also provides 44,129 binary five-second clips. Neither has cry-cause labels, and downloading requires the site's authenticated member flow and data-use conditions. The related HomeBank DOIs are the 2021 cry corpus `10.21415/y4j3-qg85` and the 2026 fuss/cry corpus `10.21415/e2cw-me19`; they are not an additional independent source."
     },
     {
       "id": "notunkuribd",
@@ -544,6 +544,18 @@
       "cause_training_candidate": false,
       "noncause_or_domain_candidate": true,
       "decision": "Accepted only as an independent subject-grouped domain stress set. The archive has 62 children and 550 files with zero exact training overlap; all 15 exact internal duplicate groups stay within one subject. It has no cause, non-cry, or pain-event labels, and its 18-53 month age range is far above the newborn target, so it cannot measure cause or clinical-pain accuracy."
+    },
+    {
+      "id": "warlaumont_home_vocalizations",
+      "name": "Warlaumont home vocalization public slice",
+      "url": "https://doi.org/10.6084/m9.figshare.6108392",
+      "labels": "Event-level canonical, non-canonical non-reflexive, reflexive, and vegetative infant vocalizations plus adult utterance direction; no cry cause or clinical-pain label",
+      "groups": "10 detached five-minute sections from 4 anonymized children; 476 infant and 783 adult annotated events",
+      "license": "CC BY 4.0",
+      "audio_public": true,
+      "cause_training_candidate": false,
+      "noncause_or_domain_candidate": true,
+      "decision": "Accepted only as an independent subject-grouped domain stress set. The verified archive has zero exact training overlap and no candidate segment reaches 0.95 feature similarity to training. It labels vocalization classes, not cry events or causes; 16 malformed ELAN ranges are excluded from duration summaries."
     },
     {
       "id": "bouchet_dryad",
@@ -786,6 +798,6 @@
       "decision": "Public URLs do not establish reusable audio rights or stable source-to-file provenance."
     }
   ],
-  "conclusion": "ENESBabyCries is the strongest newly found independent three-cause validation source, subject to its raw-audio license. Its dedicated audit found zero exact overlap with training but also exposed a major generalization gap: candidate v2 scored 7.59%, the existing production SVC 25.57%, and the majority baseline 39.82%. IFPaLVD is not independent because it is already represented in the training cache. USF-MNPAD-I and the Ubenwa trigger subset remain stronger clinical validation leads but are access-controlled. deBarbaroFussCry is the strongest new independent fuss/cry/non-distress candidate for false-trigger testing, pending authenticated access. BABYCRY-UJM-AXA has substantial duplicate structure and is only a detection/domain-stress source. NotunKuriBD is rejected as a repackaged collection with 763 exact training overlaps, no infant/session grouping, and an undefined negative class. The early-autism corpus is accepted only as a subject-grouped domain stress set: it has zero exact training overlap and its internal duplicates remain within subjects, but it has no cause or clinical-pain event labels.",
-  "elapsed_seconds": 4.3
+  "conclusion": "ENESBabyCries is the strongest newly found independent three-cause validation source, subject to its raw-audio license. Its dedicated audit found zero exact overlap with training but also exposed a major generalization gap: candidate v2 scored 7.59%, the existing production SVC 25.57%, and the majority baseline 39.82%. IFPaLVD is not independent because it is already represented in the training cache. USF-MNPAD-I and the Ubenwa trigger subset remain stronger clinical validation leads but are access-controlled. deBarbaroFussCry is the strongest new independent fuss/cry/non-distress candidate for false-trigger testing, pending authenticated access. BABYCRY-UJM-AXA has substantial duplicate structure and is only a detection/domain-stress source. NotunKuriBD is rejected as a repackaged collection with 763 exact training overlaps, no infant/session grouping, and an undefined negative class. The early-autism corpus is accepted only as a subject-grouped domain stress set: it has zero exact training overlap and its internal duplicates remain within subjects, but it has no cause or clinical-pain event labels. The public Warlaumont home-vocalization slice is accepted only as another subject-grouped non-cause stress set: its labels cover vocalization types and adult utterance direction, not cry cause or pain.",
+  "elapsed_seconds": 3.5
 }
