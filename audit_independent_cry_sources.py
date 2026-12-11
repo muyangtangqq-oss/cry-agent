@@ -280,6 +280,38 @@ def source_candidates():
             ),
         },
         {
+            "id": "baidu_hf_baby_cry",
+            "name": "Baidu baby-cry Hugging Face repackage",
+            "url": (
+                "https://huggingface.co/datasets/"
+                "p-j-r-1-2-3/Baby-Cry-Classification-Baidu"
+            ),
+            "labels": (
+                "Folder labels for awake, diaper, hug, hungry, sleepy, and "
+                "uncomfortable; the 228 test files are unlabeled"
+            ),
+            "groups": (
+                "1,146 WAV files; no infant, session, source-recording, "
+                "device, or upstream URL field"
+            ),
+            "license": (
+                "Apache-2.0 uploader card; upstream audio rights and "
+                "provenance are unspecified"
+            ),
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Rejected for independent evaluation and training. A full "
+                "offline audit found 468 exact byte-and-PCM training overlaps "
+                "among 918 labeled files, covering all 160 hungry, all 160 "
+                "uncomfortable, and all 144 sleepy files. Four unlabeled test "
+                "files also match training. The archive has no grouping key or "
+                "documented event protocol, and twelve files use an "
+                "implausible 1.6 kHz sample rate."
+            ),
+        },
+        {
             "id": "autism_cry_2020",
             "name": "Early autism screening infant cry corpus",
             "url": "https://doi.org/10.7910/DVN/LSTBQW",
@@ -949,10 +981,13 @@ def main():
             "a detection/domain-stress source. NotunKuriBD is rejected as a "
             "repackaged collection with 763 exact training overlaps, no "
             "infant/session grouping, and an undefined negative class. The "
-            "early-autism corpus is accepted only as a subject-grouped domain "
-            "stress set: it has zero exact training overlap and its internal "
-            "duplicates remain within subjects, but it has no cause or "
-            "clinical-pain event labels."
+            "Hugging Face Baidu repackage is also rejected: 468 of its 918 "
+            "labeled files are exact training-cache copies, including all "
+            "hungry, uncomfortable, and sleepy samples, and it has no "
+            "infant/session key. The early-autism corpus is accepted only as "
+            "a subject-grouped domain stress set: it has zero exact training "
+            "overlap and its internal duplicates remain within subjects, but "
+            "it has no cause or clinical-pain event labels."
             " The public Warlaumont home-vocalization slice is accepted only "
             "as another subject-grouped non-cause stress set: its labels cover "
             "vocalization types and adult utterance direction, not cry cause "
