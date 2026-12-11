@@ -224,6 +224,66 @@ def source_candidates():
             ),
         },
         {
+            "id": "babblecor",
+            "name": "BabbleCor",
+            "url": "https://doi.org/10.17605/osf.io/rz4tx",
+            "labels": (
+                "Canonical, non-canonical, junk, crying, and laughing "
+                "vocalization categories; no cry cause or clinical-pain label"
+            ),
+            "groups": (
+                "65,091 annotations for 14,982 clips, with 52 child/session "
+                "identifiers and 48 distinct child IDs"
+            ),
+            "license": (
+                "Public project currently exposes annotation CSVs, processing "
+                "scripts, and rater survey data; no raw-audio license is stated"
+            ),
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Not auditable as independent audio evidence. The original "
+                "data endpoint currently returns 401, while the public project "
+                "contains metadata and labels but no source recordings. Its "
+                "8,106 disputed clips make the annotation distribution useful "
+                "for protocol design, but no waveform, source hash, or frozen-"
+                "model result can be produced from the public package alone."
+            ),
+        },
+        {
+            "id": "speech_maturity",
+            "name": "SpeechMaturity",
+            "url": "https://osf.io/tf3hq",
+            "labels": (
+                "Canonical, non-canonical, junk, crying, and laughing "
+                "vocalization categories; no cry cause or clinical-pain label"
+            ),
+            "groups": (
+                "Full release describes more than 1 million annotations and "
+                "roughly 250,000 clips from over 400 children; the 2025 "
+                "analysis uses 242,004 annotations for 64,636 balanced clips "
+                "from 222 children and exposes a child_ID field"
+            ),
+            "license": (
+                "OSF README and annotation schema are public; audio is held in "
+                "private submodules that currently return 401, and no raw-audio "
+                "license is stated"
+            ),
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Strong pending independent sound-type pressure-set lead, but "
+                "not yet auditable. Its child-disjunct protocol is appropriate "
+                "for grouped evaluation, while the unpublished audio and "
+                "possible child overlap with BabbleCor prevent a claim of "
+                "source independence. Any future audit must access lawfully "
+                "obtainable audio and exclude overlapping child IDs before "
+                "computing hashes or frozen-model metrics."
+            ),
+        },
+        {
             "id": "debarbaro_fuss_cry",
             "name": "deBarbaroFussCry naturalistic distress corpus",
             "url": "https://doi.org/10.21415/e2cw-me19",
@@ -414,6 +474,32 @@ def source_candidates():
                 "Not independent: the current training cache already contains "
                 "all 21 pain-and-cry recordings as 189 labeled segments. Keep "
                 "it in grouped source-held-out training experiments only."
+            ),
+        },
+        {
+            "id": "infantcry_dbl",
+            "name": "InfantCry-DBL",
+            "url": "https://doi.org/10.17632/x493z8nmwc.2",
+            "labels": (
+                "Dunstan Baby Language `eairh`, `eh`, `heh`, `neh`, and "
+                "`owh` categories"
+            ),
+            "groups": (
+                "1,551 WAV clips: 337 canonical instructional clips and 1,214 "
+                "in-the-wild clips; no published infant identity"
+            ),
+            "license": "CC BY 4.0",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Not independent. The current training cache already uses "
+                "this exact corpus under sources `dbl` and `dbl_tier2`: 337 "
+                "Tier-1 recordings (482 segments) and 1,002 Tier-2 recordings "
+                "(1,235 segments). The five Dunstan categories are "
+                "parent/annotator state descriptions rather than validated "
+                "clinical outcomes, and the public manifest does not expose an "
+                "infant ID."
             ),
         },
         {
@@ -817,16 +903,24 @@ def source_candidates():
             "id": "dryad_caregiver_infant",
             "name": "Dryad caregiver-infant naturalistic recordings",
             "url": "https://doi.org/10.5061/dryad.612jm6473",
-            "labels": "Caregiver response and infant arousal; no cry-cause label",
-            "groups": "Naturalistic caregiver-infant recordings",
+            "labels": (
+                "Event-level cry, laugh, squeal, growl, vowel, and syllable "
+                "annotations plus caregiver vocal type; no cry-cause label"
+            ),
+            "groups": (
+                "91 recruited infant-caregiver dyads, 74 with paired autonomic "
+                "data; event and arousal tables only"
+            ),
             "license": "CC0 1.0",
-            "audio_public": True,
+            "audio_public": False,
             "cause_training_candidate": False,
-            "noncause_or_domain_candidate": True,
+            "noncause_or_domain_candidate": False,
             "decision": (
-                "A possible domain-shift or arousal stress source, but it has "
-                "no event-level cause or clinical pain labels and has not been "
-                "downloaded or duplicate-audited."
+                "Not auditable as an independent audio corpus. The verified "
+                "CC0 package contains arousal, GPS, accelerometer, and vocal "
+                "event tables but no microphone recordings. Its event timings "
+                "could support future stress analysis only if raw audio is "
+                "lawfully obtained separately."
             ),
         },
         {
@@ -1184,7 +1278,15 @@ def main():
             "The J-BPE benchmark is another repackage of a previously audited "
             "Kaggle mirror, while CRYSTAL adds grouped methods and outputs on "
             "the existing Donate-a-Cry source rather than new independent "
-            "audio."
+            "audio. InfantCry-DBL is also source-contained: the active cache "
+            "already holds 1,339 recordings and 1,717 segments from its Tier-1 "
+            "and Tier-2 directories. The public Dryad caregiver-infant package "
+            "contains arousal, sensor, and vocal-event tables but no microphone "
+            "recordings, so it cannot support audio evaluation by itself. "
+            "BabbleCor currently exposes labels but no source audio, while "
+            "SpeechMaturity is a larger child-disjunct sound-type lead whose "
+            "audio submodules remain private and whose child overlap with "
+            "BabbleCor may have to be excluded."
         ),
         "elapsed_seconds": None,
     }

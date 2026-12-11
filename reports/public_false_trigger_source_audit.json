@@ -1,0 +1,289 @@
+{
+  "schema": "cry-agent-public-false-trigger-audit-v1",
+  "playback": "none",
+  "scope": "Offline archive decoding, hashes, 95-dimensional features, and frozen primary/secondary gate scores. No output audio device was opened and no raw audio was written into the repository.",
+  "gate": {
+    "primary_model": "/Users/mubao/.config/cry-agent/models/cry_gate.joblib",
+    "primary_threshold": 0.07,
+    "secondary_model": "/Users/mubao/.config/cry-agent/models/non_cry_gate.joblib",
+    "secondary_threshold": 0.575,
+    "secondary_primary_max": 0.6
+  },
+  "sources": {
+    "tut_development": {
+      "url": "https://doi.org/10.5281/zenodo.401395",
+      "license": "non-commercial terms; source includes Freesound events",
+      "labels": "Event-level baby cry, female scream, glass, gunshot, alarm, and other rare-sound classes",
+      "inventory": {
+        "archive_bytes": 639119477,
+        "archive_md5": "dc4b7eb77078b4cf1b670c6362679473",
+        "audio_files": 160,
+        "decoded_and_feature_audited_files": 160,
+        "feature_segments": 1536,
+        "classes": {
+          "babycry": 34,
+          "glassbreak": 65,
+          "gunshot": 61
+        }
+      },
+      "overlap": {
+        "internal_byte_duplicate_files": 0,
+        "exact_training_byte_files": 0,
+        "exact_training_pcm_files": 0,
+        "feature_segments_at_threshold": {
+          "0.999": 15,
+          "0.995": 15,
+          "0.99": 15,
+          "0.98": 15,
+          "0.95": 15
+        }
+      },
+      "frozen_gate_pressure": {
+        "files": 160,
+        "accepted": 35,
+        "accepted_rate": 0.21875,
+        "non_cry_files": 126,
+        "non_cry_accepted": 6,
+        "non_cry_acceptance_rate": 0.047619,
+        "by_class": {
+          "babycry": {
+            "files": 34,
+            "primary_rejected": 2,
+            "secondary_rejected": 5,
+            "accepted": 29,
+            "acceptance_rate": 0.852941
+          },
+          "glassbreak": {
+            "files": 65,
+            "primary_rejected": 54,
+            "secondary_rejected": 61,
+            "accepted": 4,
+            "acceptance_rate": 0.061538
+          },
+          "gunshot": {
+            "files": 61,
+            "primary_rejected": 58,
+            "secondary_rejected": 57,
+            "accepted": 2,
+            "acceptance_rate": 0.032787
+          }
+        }
+      },
+      "decode_failures": [],
+      "decode_failure_count": 0
+    },
+    "tut_evaluation": {
+      "url": "https://doi.org/10.5281/zenodo.1160455",
+      "license": "non-commercial terms; source includes Freesound events",
+      "labels": "Event-level baby cry, female scream, glass, gunshot, alarm, and other rare-sound classes",
+      "inventory": {
+        "archive_bytes": 139074956,
+        "archive_md5": "5c037df9c1012411a1f2c1325fe20163",
+        "audio_files": 83,
+        "decoded_and_feature_audited_files": 83,
+        "feature_segments": 537,
+        "classes": {
+          "babycry": 19,
+          "glassbreak": 35,
+          "gunshot": 29
+        }
+      },
+      "overlap": {
+        "internal_byte_duplicate_files": 0,
+        "exact_training_byte_files": 0,
+        "exact_training_pcm_files": 0,
+        "feature_segments_at_threshold": {
+          "0.999": 0,
+          "0.995": 0,
+          "0.99": 0,
+          "0.98": 0,
+          "0.95": 0
+        }
+      },
+      "frozen_gate_pressure": {
+        "files": 83,
+        "accepted": 18,
+        "accepted_rate": 0.216867,
+        "non_cry_files": 64,
+        "non_cry_accepted": 3,
+        "non_cry_acceptance_rate": 0.046875,
+        "by_class": {
+          "babycry": {
+            "files": 19,
+            "primary_rejected": 2,
+            "secondary_rejected": 4,
+            "accepted": 15,
+            "acceptance_rate": 0.789474
+          },
+          "glassbreak": {
+            "files": 35,
+            "primary_rejected": 32,
+            "secondary_rejected": 33,
+            "accepted": 2,
+            "acceptance_rate": 0.057143
+          },
+          "gunshot": {
+            "files": 29,
+            "primary_rejected": 28,
+            "secondary_rejected": 28,
+            "accepted": 1,
+            "acceptance_rate": 0.034483
+          }
+        }
+      },
+      "decode_failures": [],
+      "decode_failure_count": 0
+    },
+    "csibe": {
+      "url": "https://doi.org/10.5281/zenodo.1243714",
+      "license": "CC BY 4.0",
+      "labels": "Bedroom and household sound classes including baby cry; no cause, clinical-pain, infant, or session labels",
+      "inventory": {
+        "archive_bytes": 333234151,
+        "archive_md5": "a625fa505e87e547f647c8c0cbf1c41f",
+        "audio_files": 5954,
+        "decoded_and_feature_audited_files": 5954,
+        "feature_segments": 5954,
+        "classes": {
+          "ambient_noise_1": 1150,
+          "baby_cry_2": 240,
+          "bell_3": 343,
+          "cat_meow_4": 325,
+          "cicada_5": 260,
+          "dog_bark_6": 431,
+          "fart_7": 518,
+          "guitar_8": 405,
+          "laugh_9": 398,
+          "parrot_10": 309,
+          "piano_11": 310,
+          "speech_12": 713,
+          "traffic_13": 309,
+          "vacuum_cleaner_14": 243
+        }
+      },
+      "overlap": {
+        "internal_byte_duplicate_files": 0,
+        "exact_training_byte_files": 0,
+        "exact_training_pcm_files": 0,
+        "feature_segments_at_threshold": {
+          "0.999": 0,
+          "0.995": 0,
+          "0.99": 0,
+          "0.98": 0,
+          "0.95": 0
+        }
+      },
+      "frozen_gate_pressure": {
+        "files": 5954,
+        "accepted": 991,
+        "accepted_rate": 0.166443,
+        "non_cry_files": 5714,
+        "non_cry_accepted": 812,
+        "non_cry_acceptance_rate": 0.142107,
+        "by_class": {
+          "ambient_noise_1": {
+            "files": 1150,
+            "primary_rejected": 1122,
+            "secondary_rejected": 1147,
+            "accepted": 3,
+            "acceptance_rate": 0.002609
+          },
+          "baby_cry_2": {
+            "files": 240,
+            "primary_rejected": 48,
+            "secondary_rejected": 37,
+            "accepted": 179,
+            "acceptance_rate": 0.745833
+          },
+          "bell_3": {
+            "files": 343,
+            "primary_rejected": 256,
+            "secondary_rejected": 236,
+            "accepted": 87,
+            "acceptance_rate": 0.253644
+          },
+          "cat_meow_4": {
+            "files": 325,
+            "primary_rejected": 47,
+            "secondary_rejected": 129,
+            "accepted": 187,
+            "acceptance_rate": 0.575385
+          },
+          "cicada_5": {
+            "files": 260,
+            "primary_rejected": 260,
+            "secondary_rejected": 260,
+            "accepted": 0,
+            "acceptance_rate": 0.0
+          },
+          "dog_bark_6": {
+            "files": 431,
+            "primary_rejected": 429,
+            "secondary_rejected": 424,
+            "accepted": 0,
+            "acceptance_rate": 0.0
+          },
+          "fart_7": {
+            "files": 518,
+            "primary_rejected": 508,
+            "secondary_rejected": 514,
+            "accepted": 4,
+            "acceptance_rate": 0.007722
+          },
+          "guitar_8": {
+            "files": 405,
+            "primary_rejected": 300,
+            "secondary_rejected": 340,
+            "accepted": 50,
+            "acceptance_rate": 0.123457
+          },
+          "laugh_9": {
+            "files": 398,
+            "primary_rejected": 271,
+            "secondary_rejected": 329,
+            "accepted": 58,
+            "acceptance_rate": 0.145729
+          },
+          "parrot_10": {
+            "files": 309,
+            "primary_rejected": 200,
+            "secondary_rejected": 302,
+            "accepted": 1,
+            "acceptance_rate": 0.003236
+          },
+          "piano_11": {
+            "files": 310,
+            "primary_rejected": 151,
+            "secondary_rejected": 149,
+            "accepted": 135,
+            "acceptance_rate": 0.435484
+          },
+          "speech_12": {
+            "files": 713,
+            "primary_rejected": 452,
+            "secondary_rejected": 382,
+            "accepted": 231,
+            "acceptance_rate": 0.323983
+          },
+          "traffic_13": {
+            "files": 309,
+            "primary_rejected": 299,
+            "secondary_rejected": 297,
+            "accepted": 10,
+            "acceptance_rate": 0.032362
+          },
+          "vacuum_cleaner_14": {
+            "files": 243,
+            "primary_rejected": 145,
+            "secondary_rejected": 191,
+            "accepted": 46,
+            "acceptance_rate": 0.1893
+          }
+        }
+      },
+      "decode_failures": [],
+      "decode_failure_count": 0
+    }
+  },
+  "elapsed_seconds": 265.7
+}

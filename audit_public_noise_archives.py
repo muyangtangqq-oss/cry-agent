@@ -383,8 +383,7 @@ def audit_source(key, config, training, gates, max_files):
         },
         "overlap": {
             "internal_byte_duplicate_files": (
-                len(raw_hashes) != len(set(raw_hashes.values()))
-                and len(raw_hashes) - len(set(raw_hashes.values()))
+                len(raw_hashes) - len(set(raw_hashes.values()))
             ),
             "exact_training_byte_files": len(
                 candidate_bytes & set(training["by_byte"])
