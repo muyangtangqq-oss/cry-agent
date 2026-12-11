@@ -95,6 +95,8 @@ pip install librosa soundfile scikit-learn joblib imbalanced-learn httpx pyyaml
 
 # Train (downloads Donate-a-Cry + uses InfantCry-DBL + DynamicSuperb)
 python train_combined_v2.py
+# Or retrain from cached features without raw DBL/DS downloads:
+python train_combined_v2.py --cache ~/.cache/cry-agent/train8_peak.npz
 
 # Optional: minority-class augmentation comparison (writes models_aug/)
 python train_augmented.py
@@ -110,7 +112,9 @@ python train_non_cry_gate.py
 # Optional: train the OOD-only cause model with household-noise augmentation
 python train_noise_robust_cause.py
 # The training run writes the runtime-loadable model contract to
-# ~/.config/cry-agent/models/noise_robust_cause/
+# $CRY_AGENT_MODEL_DIR/noise_robust_cause/ (default ~/.config/cry-agent/models).
+# Flat installs must name the config noise_robust_cause_config.json;
+# noise_robust_cause.json in that directory is the evaluation report.
 
 # Test without hardware
 python tachyone_server.py 8901 &
@@ -442,8 +446,11 @@ clean cries plus real/synthetic household mixtures. The primary clean model
 still handles in-distribution audio. On eight classes, grouped validation rose
 from `57.1% / 22.2%` to `71.4% / 26.2%` accuracy / balanced accuracy for noisy
 training mixtures; the independent background fold reported `63.6% / 26.2%`.
-Challenge-source recordings were excluded from training, and the external
-12-mixture direct-cause result improved from `3/12` to `5/12`.
+The noise model itself excluded the five challenge source recordings. Until
+the 2026-12-11 source-disjoint retrain, the primary classifier and both gates
+still trained on them, so the older 12-mixture `5/12` direct-cause result was
+a noise-model-only metric, not an end-to-end external result. The retrained
+source-disjoint stack is reported below.
 
 The production candidate now also includes 1,002 deduplicated
 InfantCry-DBL Tier-2 recordings as auxiliary domain data. They add 107 pain
@@ -483,10 +490,13 @@ production; see
 The noise-adapted path is accepted only for OOD audio with confidence
 `>= 0.70`; it remains `trusted=false`. A confident primary `pain` result is
 preserved instead of being replaced by a lower-margin noisy `hungry` result.
-With the surrounding OOD and cause-certainty gates, the end-to-end external
-mixture result is `4/12`, up from `3/12`, while environment rejection remains
-`16/16`. Harmonic separation was evaluated but is disabled because its
-independent balanced accuracy was materially worse.
+The environment regression now excludes its five cry sources and eight
+ESC-50 background recordings from every training path. With the surrounding
+OOD and cause-certainty gates, the source-disjoint end-to-end result is
+`2/12` and environment rejection is `14/16`. Earlier `4/12` and `16/16` were
+measured with those recordings present in training and are not external
+generalization results. Harmonic separation was evaluated but is disabled
+because its independent balanced accuracy was materially worse.
 
 ```bash
 CRY_AGENT_NOISE_ROBUST_CAUSE=0                     # disable the OOD cause path

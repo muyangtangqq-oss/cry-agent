@@ -35,6 +35,10 @@ from sklearn.preprocessing import LabelEncoder, StandardScaler
 from sklearn.svm import SVC
 
 from augment import augment, channel_augment
+from external_challenges import (
+    challenge_source_files,
+    validate_challenge_sources,
+)
 from feature_norm import apply_file_means, apply_owner_means, file_mean_map
 from train_combined_v2 import (
     DBL_DIR,
@@ -47,20 +51,26 @@ from train_combined_v2 import (
     segs,
 )
 
-DEFAULT_MODEL_DIR = os.path.expanduser("~/.config/cry-agent/models")
+DEFAULT_MODEL_DIR = os.path.expanduser(os.environ.get(
+    "CRY_AGENT_MODEL_DIR",
+    "~/.config/cry-agent/models",
+))
 OUTPUT_DIR = os.path.expanduser("~/.config/cry-agent/models_aug")
 
 
-def _iter_class_dirs(base, mapping, source_name):
+def _iter_class_dirs(base, mapping, source_name, exclude_files=None):
     if not os.path.isdir(base):
         print(f"  skip missing extra data dir: {base}")
         return
+    excluded = set(exclude_files or ())
     for class_name in sorted(os.listdir(base)):
         class_dir = os.path.join(base, class_name)
         if not os.path.isdir(class_dir):
             continue
         label = mapping.get(class_name, class_name) if mapping else class_name
         for wav in sorted(glob.glob(os.path.join(class_dir, "*.wav"))):
+            if os.path.basename(wav) in excluded:
+                continue
             try:
                 y, sr = librosa.load(wav, sr=SR)
             except Exception:
@@ -69,21 +79,28 @@ def _iter_class_dirs(base, mapping, source_name):
                 yield seg.astype(np.float32), label, source_name, wav
 
 
-def iter_raw_segments(extra_dirs=None):
+def iter_raw_segments(extra_dirs=None, exclude_files=None):
+    excluded = set(exclude_files or ())
     sources = [
         ("donate", DONATE_DIR, DONATE_MAP),
         ("dbl", DBL_DIR, DUNSTAN_MAP),
         ("dynamic", DS_DIR, None),
     ]
     for source_name, base, mapping in sources:
-        yield from _iter_class_dirs(base, mapping, source_name)
+        yield from _iter_class_dirs(
+            base, mapping, source_name, exclude_files=excluded
+        )
     for idx, extra in enumerate(extra_dirs or []):
-        yield from _iter_class_dirs(extra, None, f"extra{idx}")
+        yield from _iter_class_dirs(
+            extra, None, f"extra{idx}", exclude_files=excluded
+        )
 
 
-def load_raw(extra_dirs=None):
+def load_raw(extra_dirs=None, exclude_files=None):
     raw, labels, sources, files = [], [], [], []
-    for seg, label, source, path in iter_raw_segments(extra_dirs):
+    for seg, label, source, path in iter_raw_segments(
+        extra_dirs, exclude_files=exclude_files
+    ):
         raw.append(seg)
         labels.append(label)
         sources.append(source)
@@ -232,7 +249,11 @@ def run(args):
     print("AUGMENTED TRAINING — minority-class pitch/stretch/gain/noise")
     print("=" * 72)
     print("[1/5] Loading raw segments...")
-    raw, labels, sources, files = load_raw(args.extra_data)
+    excluded = challenge_source_files()
+    validate_challenge_sources(DONATE_DIR)
+    raw, labels, sources, files = load_raw(
+        args.extra_data, exclude_files=excluded
+    )
     counts = Counter(labels)
     print(f"  segments={len(raw)} sources={len(set(files))} "
           f"time={time.time() - t0:.0f}s")
@@ -395,6 +416,7 @@ def run(args):
         "n_segments": len(raw),
         "n_features": int(np.asarray(base_feats).shape[1]),
         "classes": list(le.classes_),
+        "excluded_challenge_source_files": sorted(excluded),
         "feature_loudness": "rms" if args.rms_loudness else "peak",
         "file_cmvn": bool(args.file_cmvn),
         "session_norm": bool(args.session_norm),

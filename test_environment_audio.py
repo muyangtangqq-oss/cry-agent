@@ -19,6 +19,10 @@ from scipy.signal import butter, sosfilt
 from audio_inference import CryAudioClassifier
 from baby_profile import BabyProfile
 from config import load_config
+from external_challenges import (
+    validate_background_sources,
+    validate_challenge_sources,
+)
 from pipeline import CryAgentPipeline
 
 SR = 16000
@@ -561,6 +565,9 @@ def main():
     parser.add_argument("--generate-only", action="store_true")
     parser.add_argument("--evaluate-only", action="store_true")
     args = parser.parse_args()
+
+    validate_challenge_sources(CRY_ROOT)
+    validate_background_sources(REAL_ENV_ROOT)
 
     if args.evaluate_only:
         manifest_path = os.path.join(

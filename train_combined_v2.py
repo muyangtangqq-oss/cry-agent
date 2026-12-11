@@ -18,6 +18,12 @@ from imblearn.pipeline import Pipeline as ImbPipeline
 from imblearn.over_sampling import SVMSMOTE
 import joblib
 
+from external_challenges import (
+    challenge_source_files,
+    validate_challenge_paths,
+    validate_challenge_sources,
+)
+
 DONATE_DIR = os.environ.get(
     "CRY_DONATE_DIR",
     os.path.expanduser(
@@ -29,7 +35,10 @@ DBL_DIR = os.environ.get(
 DS_DIR = os.environ.get(
     "CRY_DS_DIR",
     "/Users/kl/Documents/Codex/2026-11-23/you-2/work/cry-agent/data/dynamic-superb")
-MODEL_DIR = os.path.expanduser("~/.config/cry-agent/models")
+MODEL_DIR = os.path.expanduser(os.environ.get(
+    "CRY_AGENT_MODEL_DIR",
+    "~/.config/cry-agent/models",
+))
 SR = 16000
 SEG_DUR = 2.0
 
@@ -71,19 +80,30 @@ def segs(y, sr=SR):
     for i in range(0,len(y)-sl+1,hop): s.append(y[i:i+sl])
     return s
 
-def load_dir(base, label_map=None):
-    samples, labels = [], []
-    for cn in os.listdir(base):
+def iter_class_wavs(base, label_map=None, exclude_files=None):
+    """Yield (wav path, mapped label), applying training-source exclusions."""
+    excluded = set(exclude_files or ())
+    for cn in sorted(os.listdir(base)):
         cd = os.path.join(base, cn)
         if not os.path.isdir(cd): continue
         mapped = label_map.get(cn, cn) if label_map else cn
-        for wf in glob.glob(os.path.join(cd, "*.wav")):
-            try:
-                y,sr = librosa.load(wf, sr=SR)
-                for s in segs(y,sr):
-                    f = extract_features(s,sr)
-                    if f is not None: samples.append(f); labels.append(mapped)
-            except: pass
+        for wf in sorted(glob.glob(os.path.join(cd, "*.wav"))):
+            if os.path.basename(wf) in excluded:
+                continue
+            yield wf, mapped
+
+
+def load_dir(base, label_map=None, exclude_files=None):
+    samples, labels = [], []
+    for wf, mapped in iter_class_wavs(
+        base, label_map, exclude_files=exclude_files
+    ):
+        try:
+            y,sr = librosa.load(wf, sr=SR)
+            for s in segs(y,sr):
+                f = extract_features(s,sr)
+                if f is not None: samples.append(f); labels.append(mapped)
+        except: pass
     return samples, labels
 
 def _center_source(feats):
@@ -94,26 +114,59 @@ def _center_source(feats):
 
 
 def train(session_norm=False, session_window=0, session_min_history=5,
-          model_dir=None):
+          model_dir=None, cache_path=None):
     model_dir = model_dir or MODEL_DIR
+    excluded = challenge_source_files()
     print("="*60)
     print("COMBINED V2: Donate-a-Cry + InfantCry-DBL + DynamicSuperb")
     print("="*60)
     print("\n[1/3] Loading all datasets...")
     t0 = time.time()
-    s1,l1 = load_dir(DONATE_DIR, DONATE_MAP)
-    s2,l2 = load_dir(DBL_DIR, DUNSTAN_MAP)
-    s3,l3 = load_dir(DS_DIR)
-    if session_norm:
-        print("  Session centering: on (per-source mean during training)")
-        s1, s2, s3 = (
-            _center_source(s1), _center_source(s2), _center_source(s3)
+    if cache_path:
+        data = np.load(os.path.expanduser(cache_path), allow_pickle=True)
+        files = data["files"].astype(str)
+        cached_names = {os.path.basename(path) for path in files}
+        missing = sorted(excluded - cached_names)
+        if missing:
+            raise FileNotFoundError(
+                "challenge sources are missing from the cached features: "
+                f"{missing}"
+            )
+        validate_challenge_paths(files)
+        keep = np.asarray([
+            os.path.basename(path) not in excluded for path in files
+        ])
+        X = data["X"].astype(np.float32)[keep]
+        y = data["y"].astype(str)[keep]
+        sources = (
+            data["sources"].astype(str)[keep]
+            if "sources" in data
+            else np.full(len(X), "cache")
         )
-    X = np.array(s1+s2+s3)
-    y = np.array(l1+l2+l3)
+        if session_norm:
+            for source in np.unique(sources):
+                rows = sources == source
+                X[rows] -= X[rows].mean(axis=0, keepdims=True)
+        print(f"  Cache: {cache_path} (excluded {len(excluded)} sources)")
+        print(f"  Sources: {dict(zip(*np.unique(sources, return_counts=True)))}")
+    else:
+        validate_challenge_sources(DONATE_DIR)
+        s1,l1 = load_dir(
+            DONATE_DIR, DONATE_MAP, exclude_files=excluded
+        )
+        s2,l2 = load_dir(DBL_DIR, DUNSTAN_MAP, exclude_files=excluded)
+        s3,l3 = load_dir(DS_DIR, exclude_files=excluded)
+        if session_norm:
+            print("  Session centering: on (per-source mean during training)")
+            s1, s2, s3 = (
+                _center_source(s1), _center_source(s2), _center_source(s3)
+            )
+        X = np.array(s1+s2+s3)
+        y = np.array(l1+l2+l3)
     from collections import Counter
     print(f"  Segments: {len(X)}  Features: {X.shape[1]}  Time: {time.time()-t0:.0f}s")
-    print(f"  Sources: donate={len(s1)}, dbl={len(s2)}, dynamic={len(s3)}")
+    if not cache_path:
+        print(f"  Sources: donate={len(s1)}, dbl={len(s2)}, dynamic={len(s3)}")
     print(f"  Distribution: {Counter(y)}")
 
     le = LabelEncoder()
@@ -153,10 +206,17 @@ def train(session_norm=False, session_window=0, session_min_history=5,
     joblib.dump(final, os.path.join(model_dir, "cry_classifier.joblib"))
     joblib.dump(le, os.path.join(model_dir, "label_encoder.joblib"))
     with open(os.path.join(model_dir,"model_config.json"),"w") as f:
-        json.dump({"model_type":"svm_rbf","training":"donate+dbl+dynamic",
+        json.dump({"model_type":"svm_rbf",
+            "training": (
+                "cached 8-class features + SVMSMOTE; "
+                "challenge sources excluded"
+                if cache_path else
+                "donate+dbl+dynamic; challenge sources excluded"
+            ),
             "n_features":X.shape[1],"classes":list(le.classes_),
             "cv_accuracy":round(acc,3),"cv_balanced_accuracy":round(bal,3),
             "sample_rate":SR,"feature_loudness":"peak",
+            "excluded_challenge_source_files": sorted(excluded),
             "session_norm": bool(session_norm),
             "session_window": int(session_window),
             "session_min_history": int(session_min_history),
@@ -175,10 +235,16 @@ if __name__ == "__main__":
                         help="rolling window at inference; 0 = expanding")
     parser.add_argument("--session-min-history", type=int, default=5)
     parser.add_argument("--model-dir", default=None)
+    parser.add_argument(
+        "--cache",
+        default=None,
+        help="Train from cached 8-class features, e.g. train8_peak.npz",
+    )
     args = parser.parse_args()
     train(
         session_norm=args.session_norm,
         session_window=args.session_window,
         session_min_history=args.session_min_history,
         model_dir=args.model_dir,
+        cache_path=args.cache,
     )

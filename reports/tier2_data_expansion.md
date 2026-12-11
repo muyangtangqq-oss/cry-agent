@@ -32,8 +32,11 @@ independent fold-3 validation mixtures. The final selected mode is
 
 The expanded fold-3 model reaches `63.4% / 33.2%` accuracy / balanced
 accuracy, with pain recall increasing from about `35.9%` to `44.0%`.
-The external fold-1 direct-cause challenge remains `5/12`; no improvement
-or regression was observed there.
+The noise-model direct fold-1 challenge remains `5/12`; no improvement
+or regression was observed there. This is not an end-to-end external result:
+until the 2026-12-11 source-disjoint retrain, the primary classifier and
+gates still trained on the five challenge source recordings. See
+`reports/environment_audio.md` for the retrained `2/12` result.
 
 | Low-SNR strategy | 3 dB | 5 dB | 8 dB | 10 dB | Overall |
 |---|---:|---:|---:|---:|---:|

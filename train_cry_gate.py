@@ -27,12 +27,21 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
+from external_challenges import (
+    challenge_source_files,
+    environment_regression_background_files,
+    is_challenge_source_name,
+    validate_challenge_paths,
+)
 from train_combined_v2 import extract_features, segs
 
 POS_CACHE = os.path.expanduser("~/.cache/cry-agent/train8_peak.npz")
 NEG_CACHE = os.path.expanduser("~/.cache/cry-agent/cry_gate_neg.npz")
 ESC_PARQUET = os.path.expanduser("~/cry-data/esc50/esc50-0.parquet")
-MODEL_DIR = os.path.expanduser("~/.config/cry-agent/models")
+MODEL_DIR = os.path.expanduser(os.environ.get(
+    "CRY_AGENT_MODEL_DIR",
+    "~/.config/cry-agent/models",
+))
 MIC_DIR = os.path.expanduser("~/.cache/cry-agent/gate_mic")
 
 
@@ -42,11 +51,25 @@ def _feature_one(args):
 
 
 def build_negatives(path, jobs):
+    def keep_backgrounds(X, category, fold, clip):
+        category = np.asarray(category)
+        fold = np.asarray(fold, dtype=int)
+        clip = np.asarray(clip)
+        excluded = environment_regression_background_files()
+        keep = np.asarray([
+            os.path.basename(str(value)) not in excluded for value in clip
+        ])
+        return X[keep], category[keep], fold[keep], clip[keep]
+
     if os.path.exists(NEG_CACHE):
         data = np.load(NEG_CACHE, allow_pickle=True)
         print(f"loaded negatives {NEG_CACHE} {data['X'].shape}", flush=True)
-        return (data["X"], data["category"].astype(str),
-                data["fold"].astype(int), data["clip"].astype(str))
+        return keep_backgrounds(
+            data["X"],
+            data["category"].astype(str),
+            data["fold"].astype(int),
+            data["clip"].astype(str),
+        )
 
     table = pq.read_table(path, columns=["filename", "fold", "category", "audio"])
     rows = table.to_pylist()
@@ -82,7 +105,7 @@ def build_negatives(path, jobs):
         NEG_CACHE, X=X, category=categories, fold=folds, clip=clips
     )
     print(f"  shape={X.shape} time={time.time() - t0:.0f}s", flush=True)
-    return X, categories, folds, clips
+    return keep_backgrounds(X, categories, folds, clips)
 
 
 def make_model():
@@ -94,13 +117,16 @@ def make_model():
     ])
 
 
-def build_real_mic(mic_dir):
+def build_real_mic(mic_dir, excluded=None):
+    excluded = set(excluded or ())
     meta_path = os.path.join(mic_dir, "meta.json")
     if not os.path.exists(meta_path):
         return np.empty((0, 95), dtype=np.float32), np.empty(0), np.empty(0)
     meta = json.load(open(meta_path))
     X, y, groups = [], [], []
     for row in meta:
+        if is_challenge_source_name(row["file"], excluded):
+            continue
         path = os.path.join(mic_dir, row["file"])
         try:
             audio, sr = librosa.load(path, sr=16000, mono=True)
@@ -115,6 +141,20 @@ def build_real_mic(mic_dir):
             groups.append("mic_" + row["file"])
     return (np.asarray(X, dtype=np.float32), np.asarray(y, dtype=int),
             np.asarray(groups, dtype=str))
+
+
+def exclude_challenge_positives(X, files, sources, excluded):
+    """Drop cached positive rows whose source is an external challenge."""
+    excluded = set(excluded or ())
+    keep = np.asarray([
+        os.path.basename(os.fspath(path)) not in excluded for path in files
+    ])
+    return (
+        X[keep],
+        np.asarray(files)[keep],
+        np.asarray(sources)[keep],
+        keep,
+    )
 
 
 def choose_real_threshold(y, p, max_fpr=0.10, min_tpr=0.85):
@@ -169,12 +209,17 @@ def main():
     parser.add_argument("--folds", type=int, default=5)
     args = parser.parse_args()
 
+    excluded = challenge_source_files()
     pos = np.load(POS_CACHE, allow_pickle=True)
     Xp, files, sources = pos["X"].astype(np.float32), pos["files"].astype(str), pos["sources"].astype(str)
+    validate_challenge_paths(files)
+    Xp, files, sources, _ = exclude_challenge_positives(
+        Xp, files, sources, excluded
+    )
     Xn, neg_cat, neg_fold, neg_clip = build_negatives(
         ESC_PARQUET, args.jobs
     )
-    Xm, ym, gm = build_real_mic(args.mic_dir)
+    Xm, ym, gm = build_real_mic(args.mic_dir, excluded=excluded)
 
     rng = np.random.default_rng(42)
     n_pos = min(len(Xp), int(len(Xn) * 1.5))
@@ -256,7 +301,14 @@ def main():
         "cross_corpus_auc": float(cross_auc),
         "cross_corpus": cross,
         "max_fpr": args.max_fpr,
-        "negatives_source": "ESC-50 fold shard 0, excluding crying_baby",
+        "negatives_source": (
+            "ESC-50 excluding crying_baby and the exact environment "
+            "regression backgrounds"
+        ),
+        "excluded_challenge_source_files": sorted(excluded),
+        "excluded_environment_background_files": sorted(
+            environment_regression_background_files()
+        ),
         "mic_recordings": int(len({g for g in gm})),
         "mic_samples": int(len(Xm)),
         "mic_weight": args.mic_weight,

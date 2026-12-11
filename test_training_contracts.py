@@ -6,12 +6,28 @@ from pathlib import Path
 from unittest.mock import patch
 
 import joblib
+import numpy as np
+import soundfile as sf
 from sklearn.preprocessing import LabelEncoder
 
+import audio_inference
+import train_cry_gate
+import train_non_cry_gate
+from external_challenges import (
+    challenge_source_files,
+    environment_regression_background_files,
+    file_sha256_16,
+    load_background_manifest,
+    validate_challenge_sources,
+)
 from audio_inference import CryAudioClassifier
 import train_noise_robust_cause as noise_trainer
+from train_augmented import _iter_class_dirs
+from train_combined_v2 import iter_class_wavs
 from train_non_cry_gate import (
     challenge_exclusions as non_cry_challenge_exclusions,
+    load_mic_data,
+    load_public_data,
 )
 from train_noise_robust_cause import (
     challenge_exclusions as noise_challenge_exclusions,
@@ -24,11 +40,40 @@ class DummyPrimaryModel:
         return [[0.5, 0.5] for _ in features]
 
 
+def _write_test_wav(path, seconds=1.0):
+    sample_rate = 16000
+    samples = int(sample_rate * seconds)
+    t = np.arange(samples, dtype=np.float32) / sample_rate
+    sf.write(
+        str(path),
+        0.1 * np.sin(2 * np.pi * 220.0 * t),
+        sample_rate,
+        subtype="PCM_16",
+    )
+
+
 def main():
     manifest_path = "manifests/environment_challenge_sources.json"
     exclusions = non_cry_challenge_exclusions(manifest_path)
     assert len(exclusions) == 5, exclusions
     assert noise_challenge_exclusions(manifest_path) == exclusions
+    environment_manifest = json.load(
+        open("test_audio/environment/manifest.json", encoding="utf-8")
+    )
+    challenge_sources = {
+        row["source_file"]
+        for row in environment_manifest["files"]
+        if row.get("kind") == "cry_mix"
+    }
+    assert exclusions == challenge_sources, (exclusions, challenge_sources)
+    environments = {
+        row["environment_file"] for row in load_background_manifest()["files"]
+    }
+    assert environments == {
+        row["file"]
+        for row in environment_manifest["files"]
+        if row["file"].startswith("realenv_")
+    }
     report = json.load(open("reports/non_cry_gate.json", encoding="utf-8"))
     assert exclusions == set(report["excluded_challenge_positive_files"])
     assert noise_trainer.CHALLENGE_MANIFEST == manifest_path
@@ -48,6 +93,181 @@ def main():
         {"file", "expected", "predicted", "correct"} <= set(row)
         for row in environment_rows
     )
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        class_dir = root / "hungry"
+        class_dir.mkdir()
+        challenge_name = sorted(exclusions)[0]
+        (class_dir / challenge_name).write_bytes(b"")
+        (class_dir / "normal.wav").write_bytes(b"")
+        rows = list(iter_class_wavs(
+            root, {"hungry": "hungry"}, exclude_files=exclusions
+        ))
+        assert [os.path.basename(path) for path, _ in rows] == ["normal.wav"]
+
+        _write_test_wav(class_dir / "challenge.wav")
+        _write_test_wav(class_dir / "normal.wav")
+        aug_rows = list(_iter_class_dirs(
+            root,
+            {"hungry": "hungry"},
+            "donate",
+            exclude_files={"challenge.wav"},
+        ))
+        assert {Path(row[3]).name for row in aug_rows} == {"normal.wav"}
+
+        source_root = root / "donate"
+        source_dir = source_root / "hungry"
+        source_dir.mkdir(parents=True)
+        source = source_dir / "challenge.wav"
+        source.write_bytes(b"abc")
+        manifest = root / "challenge-manifest.json"
+        manifest.write_text(json.dumps({
+            "schema": "cry-agent-external-challenge-sources-v1",
+            "files": [{
+                "kind": "cry_mix",
+                "source_corpus": "Donate-a-Cry",
+                "source_file": "challenge.wav",
+                "source_sha256_16": file_sha256_16(source),
+            }],
+        }), encoding="utf-8")
+        validate_challenge_sources(source_root, manifest_path=manifest)
+        source.write_bytes(b"abd")
+        try:
+            validate_challenge_sources(source_root, manifest_path=manifest)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("challenge source hash mismatch must fail")
+        source.unlink()
+        try:
+            validate_challenge_sources(source_root, manifest_path=manifest)
+        except FileNotFoundError:
+            pass
+        else:
+            raise AssertionError("missing challenge source must fail")
+
+        backgrounds = environment_regression_background_files()
+        assert len(backgrounds) == 8
+        assert len(load_background_manifest()["files"]) == 8
+        neg_cache = root / "neg-cache.npz"
+        np.savez_compressed(
+            neg_cache,
+            X=np.zeros((4, 2), dtype=np.float32),
+            category=np.array(["rain", "rain", "fan", "tv"]),
+            fold=np.array([1, 1, 1, 2]),
+            clip=np.array([
+                "1-100210-A-36.wav",
+                "1-other-A-0.wav",
+                "1-21896-A-35.wav",
+                "1-other2.wav",
+            ]),
+        )
+        with patch.object(train_cry_gate, "NEG_CACHE", str(neg_cache)):
+            _, _, folds, clips = train_cry_gate.build_negatives(
+                "unused", jobs=1
+            )
+        assert list(clips) == ["1-other-A-0.wav", "1-other2.wav"]
+        assert list(folds) == [1, 2]
+
+        pos_cache = root / "pos-cache.npz"
+        np.savez_compressed(
+            pos_cache,
+            X=np.zeros((2, 95), dtype=np.float32),
+            files=np.array(["challenge.wav", "normal.wav"]),
+            sources=np.array(["donate", "dynamic"]),
+        )
+        non_cry_neg_cache = root / "non-cry-neg-cache.npz"
+        np.savez_compressed(
+            non_cry_neg_cache,
+            X=np.zeros((2, 95), dtype=np.float32),
+            clip=np.array(["1-100210-A-36.wav", "1-other.wav"]),
+            category=np.array(["rain", "fan"]),
+            fold=np.array([1, 1]),
+        )
+        with (
+            patch.object(train_non_cry_gate, "POS_CACHE", str(pos_cache)),
+            patch.object(
+                train_non_cry_gate, "NEG_CACHE", str(non_cry_neg_cache)
+            ),
+        ):
+            _, y, groups, _, _, _ = load_public_data({"challenge.wav"})
+        assert len(y) == 2
+        assert "cry:challenge.wav" not in groups
+        assert "neg:1-100210-A-36.wav" not in groups
+        assert "neg:1-other.wav" in groups
+
+        noise_cache = root / "noise-cache.npz"
+        noise_meta = np.asarray([
+            {
+                "file": "challenge.wav",
+                "label": "hungry",
+                "background": "rain.wav",
+                "background_fold": 2,
+            },
+            {
+                "file": "normal.wav",
+                "label": "hungry",
+                "background": "1-100210-A-36.wav",
+                "background_fold": 2,
+            },
+            {
+                "file": "normal2.wav",
+                "label": "hungry",
+                "background": "rain.wav",
+                "background_fold": 1,
+            },
+            {
+                "file": "normal3.wav",
+                "label": "hungry",
+                "background": "synthetic:rain:1",
+                "background_fold": None,
+            },
+        ], dtype=object)
+        np.savez_compressed(
+            noise_cache,
+            train_x=np.zeros((4, 2), dtype=np.float32),
+            train_meta=noise_meta,
+            validation_x=np.zeros((4, 2), dtype=np.float32),
+            validation_meta=noise_meta,
+        )
+        with (
+            patch.object(noise_trainer, "NOISE_CACHE", str(noise_cache)),
+            patch.object(
+                noise_trainer,
+                "challenge_exclusions",
+                lambda: {"challenge.wav"},
+            ),
+            patch.object(
+                noise_trainer,
+                "environment_regression_background_files",
+                lambda: {"1-100210-A-36.wav"},
+            ),
+        ):
+            bank = noise_trainer.build_cache(1, rebuild=False)
+        assert bank["train_x"].shape[0] == 1
+        assert [row["file"] for row in bank["train_meta"]] == ["normal3.wav"]
+        assert bank["validation_x"].shape[0] == 1
+        assert [
+            row["file"] for row in bank["validation_meta"]
+        ] == ["normal3.wav"]
+
+        mic_dir = root / "mic"
+        mic_dir.mkdir()
+        _write_test_wav(mic_dir / "cry_challenge.wav")
+        _write_test_wav(mic_dir / "ambient.wav")
+        (mic_dir / "meta.json").write_text(json.dumps([
+            {"file": "cry_challenge.wav", "label": "cry"},
+            {"file": "ambient.wav", "label": "ambient"},
+        ]), encoding="utf-8")
+        _, _, gate_groups = train_cry_gate.build_real_mic(
+            str(mic_dir), excluded={"challenge.wav"}
+        )
+        assert all("cry_challenge" not in str(group) for group in gate_groups)
+        _, _, mic_groups, _, _, _ = load_mic_data(
+            str(mic_dir), 1.0, excluded={"challenge.wav"}
+        )
+        assert all("cry_challenge" not in str(group) for group in mic_groups)
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -122,6 +342,9 @@ def main():
             "noise_robust_label_encoder.joblib"
         )
         assert Path(paths["config"]).name == "model_config.json"
+        assert Path(paths["report"]).name == (
+            "noise_robust_cause_report.json"
+        )
 
         environment_keys = (
             "CRY_AGENT_CRY_GATE",
@@ -192,9 +415,181 @@ def main():
                 else:
                     os.environ[key] = value
 
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        classes = [
+            "burp", "discomfort", "hungry", "lonely",
+            "pain", "sleepy", "startle", "temperature",
+        ]
+
+        def write_primary(directory):
+            directory.mkdir()
+            model_path = directory / "cry_classifier.joblib"
+            encoder_path = directory / "label_encoder.joblib"
+            joblib.dump(DummyPrimaryModel(), model_path)
+            encoder = LabelEncoder().fit(classes)
+            joblib.dump(encoder, encoder_path)
+            (directory / "model_config.json").write_text(
+                json.dumps({
+                    "classes": classes,
+                    "feature_loudness": "peak",
+                    "file_cmvn": False,
+                    "session_norm": False,
+                }),
+                encoding="utf-8",
+            )
+            return model_path, encoder_path
+
+        global_dir = root / "global"
+        custom_dir = root / "custom"
+        global_model, global_encoder = write_primary(global_dir)
+        custom_model, custom_encoder = write_primary(custom_dir)
+        joblib.dump(
+            DummyPrimaryModel(), global_dir / "noise_robust_cause.joblib"
+        )
+        joblib.dump(
+            LabelEncoder().fit(classes),
+            global_dir / "noise_robust_label_encoder.joblib",
+        )
+        (global_dir / "noise_robust_cause.json").write_text(
+            json.dumps({
+                "schema": "cry-agent-noise-robust-cause-config-v1",
+                "noise_robust_cause": True,
+                "n_features": 95,
+                "classes": classes,
+                "feature_loudness": "peak",
+                "file_cmvn": False,
+                "session_norm": False,
+            }),
+            encoding="utf-8",
+        )
+
+        keys = (
+            "CRY_AGENT_CRY_GATE",
+            "CRY_AGENT_NON_CRY_GATE",
+            "CRY_AGENT_NOISE_ROBUST_CAUSE",
+            "CRY_AGENT_NOISE_ROBUST_CAUSE_PATH",
+            "CRY_AGENT_NOISE_ROBUST_LABEL_PATH",
+            "CRY_AGENT_NOISE_ROBUST_CONFIG_PATH",
+        )
+        previous = {key: os.environ.get(key) for key in keys}
+        try:
+            os.environ["CRY_AGENT_CRY_GATE"] = "0"
+            os.environ["CRY_AGENT_NON_CRY_GATE"] = "0"
+            os.environ["CRY_AGENT_NOISE_ROBUST_CAUSE"] = "1"
+            for key in keys[3:]:
+                os.environ.pop(key, None)
+            with patch.object(
+                audio_inference, "MODEL_DIR", str(global_dir)
+            ):
+                custom = CryAudioClassifier(
+                    model_path=custom_model,
+                    label_encoder_path=custom_encoder,
+                    ood_enabled=False,
+                )
+                assert custom.noise_robust_cause is None, (
+                    "custom primary dir must not inherit the global "
+                    "legacy noise model"
+                )
+                parent = CryAudioClassifier(
+                    model_path=global_model,
+                    label_encoder_path=global_encoder,
+                    ood_enabled=False,
+                )
+                assert parent.noise_robust_cause is not None
+
+                flat_dir = root / "flat"
+                flat_model, flat_encoder = write_primary(flat_dir)
+                joblib.dump(
+                    DummyPrimaryModel(),
+                    flat_dir / "noise_robust_cause.joblib",
+                )
+                joblib.dump(
+                    LabelEncoder().fit(classes),
+                    flat_dir / "noise_robust_label_encoder.joblib",
+                )
+                flat_config = {
+                    "schema": "cry-agent-noise-robust-cause-config-v1",
+                    "noise_robust_cause": True,
+                    "n_features": 95,
+                    "classes": classes,
+                    "feature_loudness": "peak",
+                    "file_cmvn": False,
+                    "session_norm": False,
+                }
+                (
+                    flat_dir / "noise_robust_cause_config.json"
+                ).write_text(json.dumps(flat_config), encoding="utf-8")
+                flat = CryAudioClassifier(
+                    model_path=flat_model,
+                    label_encoder_path=flat_encoder,
+                    ood_enabled=False,
+                )
+                assert flat.noise_robust_cause is not None
+
+                report_dir = root / "flat_report"
+                report_model, report_encoder = write_primary(report_dir)
+                joblib.dump(
+                    DummyPrimaryModel(),
+                    report_dir / "noise_robust_cause.joblib",
+                )
+                joblib.dump(
+                    LabelEncoder().fit(classes),
+                    report_dir / "noise_robust_label_encoder.joblib",
+                )
+                (report_dir / "noise_robust_cause.json").write_text(
+                    json.dumps({
+                        "schema": (
+                            "cry-agent-noise-robust-cause-report-v1"
+                        ),
+                        "selected_mode": "noise_aug",
+                    }),
+                    encoding="utf-8",
+                )
+                try:
+                    CryAudioClassifier(
+                        model_path=report_model,
+                        label_encoder_path=report_encoder,
+                        ood_enabled=False,
+                    )
+                except ValueError as exc:
+                    assert "noise_robust_cause_config.json" in str(exc)
+                else:
+                    raise AssertionError(
+                        "a report file must not be accepted as a flat config"
+                    )
+        finally:
+            for key, value in previous.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+
+    with tempfile.TemporaryDirectory() as tmp:
+        custom_models = Path(tmp) / "custom_models"
+        previous_noise_dir = os.environ.pop(
+            "CRY_AGENT_NOISE_MODEL_DIR", None
+        )
+        try:
+            with patch.dict(
+                os.environ,
+                {"CRY_AGENT_MODEL_DIR": str(custom_models)},
+            ):
+                assert noise_trainer.default_noise_model_dir() == str(
+                    custom_models / "noise_robust_cause"
+                )
+        finally:
+            if previous_noise_dir is not None:
+                os.environ["CRY_AGENT_NOISE_MODEL_DIR"] = previous_noise_dir
+
     print("challenge exclusions are versioned and match the training report")
     print("environment regression keeps its separate labeled manifest")
     print("missing, invalid, and empty challenge manifests fail closed")
+    print("primary/gate training excludes challenge sources and backgrounds")
+    print("custom model directories do not inherit global noise artifacts")
+    print("noise cache hits are filtered against the challenge manifest")
+    print("flat legacy layouts use a distinct config filename")
+    print("training output defaults follow CRY_AGENT_MODEL_DIR")
     print("training writes the complete runtime-loadable noise model contract")
     print("runtime rejects invalid schemas and incomplete artifact paths")
     print("Training contract tests passed.")

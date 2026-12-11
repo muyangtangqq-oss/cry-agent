@@ -1,13 +1,13 @@
 {
   "schema": "cry-agent-non-cry-gate-v1",
-  "generated_at": "2026-12-10T14:42:07",
+  "generated_at": "2026-12-11T17:41:15",
   "model": "/Users/mubao/.config/cry-agent/models/non_cry_gate.joblib",
   "algorithm": "ExtraTreesClassifier",
   "features": 95,
   "samples": {
-    "total": 7153,
-    "cry": 5086,
-    "non_cry": 2067
+    "total": 7132,
+    "cry": 5081,
+    "non_cry": 2051
   },
   "excluded_challenge_positive_files": [
     "1309B82C-F146-46F0-A723-45345AFA6EA8-1430059849-1.0-f-04-hu.wav",
@@ -16,25 +16,35 @@
     "eea17285-4ab9-4d34-a2f5-55fc8c866ac6-1431887695278-1.7-f-26-ti.wav",
     "f5b29377-7cd6-4688-942c-5a07add39dc5-1437480263225-1.7-f-26-dc.wav"
   ],
+  "excluded_environment_background_files": [
+    "1-100210-A-36.wav",
+    "1-137-A-32.wav",
+    "1-155858-A-25.wav",
+    "1-17367-A-10.wav",
+    "1-1791-A-26.wav",
+    "1-21896-A-35.wav",
+    "1-21934-A-38.wav",
+    "1-51805-A-33.wav"
+  ],
   "validation": {
     "method": "StratifiedGroupKFold by source recording",
     "folds": 5,
-    "auc_non_cry": 0.989796,
-    "threshold": 0.575,
-    "cry_reject_rate": 0.0096,
-    "non_cry_recall": 0.8128,
-    "balanced_accuracy": 0.9016
+    "auc_non_cry": 0.989539,
+    "threshold": 0.57,
+    "cry_reject_rate": 0.0098,
+    "non_cry_recall": 0.8152,
+    "balanced_accuracy": 0.9027
   },
-  "threshold": 0.575,
+  "threshold": 0.57,
   "primary_max_cry_probability": 0.6,
   "per_category": {
     "airplane": {
       "samples": 46,
-      "recall": 0.7826
+      "recall": 0.8043
     },
     "breathing": {
       "samples": 44,
-      "recall": 1.0
+      "recall": 0.9545
     },
     "brushing_teeth": {
       "samples": 48,
@@ -46,19 +56,19 @@
     },
     "car_horn": {
       "samples": 36,
-      "recall": 0.7778
+      "recall": 0.75
     },
     "cat": {
       "samples": 38,
-      "recall": 0.5789
+      "recall": 0.5526
     },
     "chainsaw": {
       "samples": 46,
-      "recall": 0.9348
+      "recall": 0.8696
     },
     "chirping_birds": {
       "samples": 32,
-      "recall": 0.625
+      "recall": 0.5625
     },
     "church_bells": {
       "samples": 40,
@@ -66,15 +76,15 @@
     },
     "clapping": {
       "samples": 38,
-      "recall": 0.8158
+      "recall": 0.7632
     },
     "clock_alarm": {
       "samples": 48,
-      "recall": 0.875
+      "recall": 0.8542
     },
     "clock_tick": {
-      "samples": 38,
-      "recall": 0.6842
+      "samples": 36,
+      "recall": 0.6667
     },
     "coughing": {
       "samples": 44,
@@ -82,7 +92,7 @@
     },
     "cow": {
       "samples": 40,
-      "recall": 0.725
+      "recall": 0.775
     },
     "crackling_fire": {
       "samples": 42,
@@ -90,19 +100,19 @@
     },
     "crickets": {
       "samples": 40,
-      "recall": 0.9
+      "recall": 0.925
     },
     "crow": {
       "samples": 48,
-      "recall": 0.6667
+      "recall": 0.7292
     },
     "dog": {
       "samples": 36,
-      "recall": 0.5278
+      "recall": 0.5556
     },
     "door_wood_creaks": {
-      "samples": 46,
-      "recall": 0.7826
+      "samples": 44,
+      "recall": 0.8182
     },
     "door_wood_knock": {
       "samples": 36,
@@ -110,7 +120,7 @@
     },
     "drinking_sipping": {
       "samples": 42,
-      "recall": 0.881
+      "recall": 0.9048
     },
     "engine": {
       "samples": 44,
@@ -121,12 +131,12 @@
       "recall": 0.9762
     },
     "footsteps": {
-      "samples": 40,
-      "recall": 0.7
+      "samples": 38,
+      "recall": 0.7368
     },
     "frog": {
       "samples": 34,
-      "recall": 0.9118
+      "recall": 0.9412
     },
     "glass_breaking": {
       "samples": 32,
@@ -142,19 +152,19 @@
     },
     "hen": {
       "samples": 32,
-      "recall": 0.4688
+      "recall": 0.5312
     },
     "insects": {
       "samples": 48,
-      "recall": 0.75
+      "recall": 0.7292
     },
     "keyboard_typing": {
-      "samples": 40,
-      "recall": 0.875
+      "samples": 38,
+      "recall": 0.8684
     },
     "laughing": {
-      "samples": 44,
-      "recall": 0.5227
+      "samples": 42,
+      "recall": 0.4762
     },
     "mic_ambient": {
       "samples": 15,
@@ -162,11 +172,11 @@
     },
     "mic_noise": {
       "samples": 75,
-      "recall": 0.92
+      "recall": 0.9067
     },
     "mic_speech": {
       "samples": 15,
-      "recall": 0.6
+      "recall": 0.5333
     },
     "mouse_click": {
       "samples": 32,
@@ -174,19 +184,19 @@
     },
     "pig": {
       "samples": 32,
-      "recall": 0.3438
+      "recall": 0.4062
     },
     "pouring_water": {
       "samples": 44,
-      "recall": 0.75
+      "recall": 0.7727
     },
     "rain": {
-      "samples": 42,
-      "recall": 0.9762
+      "samples": 40,
+      "recall": 1.0
     },
     "rooster": {
       "samples": 44,
-      "recall": 0.6591
+      "recall": 0.7273
     },
     "sea_waves": {
       "samples": 36,
@@ -194,11 +204,11 @@
     },
     "sheep": {
       "samples": 40,
-      "recall": 0.725
+      "recall": 0.7
     },
     "siren": {
       "samples": 32,
-      "recall": 0.625
+      "recall": 0.5625
     },
     "sneezing": {
       "samples": 46,
@@ -214,34 +224,34 @@
     },
     "toilet_flush": {
       "samples": 42,
-      "recall": 0.8333
+      "recall": 0.8571
     },
     "train": {
       "samples": 42,
       "recall": 1.0
     },
     "vacuum_cleaner": {
-      "samples": 32,
-      "recall": 0.9688
+      "samples": 30,
+      "recall": 0.9667
     },
     "washing_machine": {
-      "samples": 34,
-      "recall": 0.9412
+      "samples": 32,
+      "recall": 0.875
     },
     "water_drops": {
       "samples": 32,
-      "recall": 0.6562
+      "recall": 0.75
     },
     "wind": {
       "samples": 44,
-      "recall": 0.8182
+      "recall": 0.8636
     }
   },
   "cross_corpus": null,
   "mic_weight": 4.0,
   "input_sources": {
     "cry": "Donate-a-Cry, InfantCry-DBL, DynamicSuperb",
-    "non_cry": "ESC-50 excluding crying_baby",
+    "non_cry": "ESC-50 excluding crying_baby and the exact environment regression backgrounds",
     "hard_negatives": "device-recorded noise, speech and ambient clips"
   }
 }
