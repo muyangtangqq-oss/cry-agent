@@ -461,14 +461,20 @@ chronological per-family holdouts and leave-one-family-out evaluation for
 unseen households. Metrics retain the fixed eight-class support and class order.
 Artifacts are keyed by model fingerprint, score schema, and class order; a
 mismatch falls back to the uncalibrated probabilities and cannot auto-promote
-across models. A candidate must also pass log-loss, accuracy, ECE, false-pain,
-and pain-recall gates.
+across models. The fingerprint hashes the score-producing model artifacts and
+effective prediction settings; display-only model names are rejected. A
+candidate must also pass log-loss, accuracy, ECE, false-pain, and pain-recall
+gates. Leave-one-family-out evaluation applies the same pain support,
+false-pain, and pain-recall checks to the aggregate and to each family with
+enough held-out support.
 
 Unsupported `unknown` results remain visible in the pilot but are excluded from
 calibration. Same-database outbox retries protect startup when the derived
 learning database is temporarily unavailable. Withdrawal removes household
 events from the learning store, active-learning queue, and training export, and
-invalidates existing calibration artifacts.
+invalidates existing calibration artifacts. Learning, active-learning, and
+calibration operations synchronize the pilot outbox first, so this removal
+takes effect even without a service restart.
 
 ```bash
 python test_parent_feedback.py

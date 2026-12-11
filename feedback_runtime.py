@@ -11,12 +11,14 @@ from typing import Any, Mapping, Sequence
 
 from feedback_learning import (
     CLASSES,
+    SCORE_SCHEMA,
+    SYNTHETIC_MODEL_FINGERPRINT,
     CalibrationArtifact,
     FeedbackDataError,
     FeedbackStore,
     LearningConfig,
     LearningLoop,
-    compatibility_contract,
+    normalize_class_order,
 )
 
 
@@ -128,23 +130,17 @@ class FamilyFeedbackRuntime:
                 )
             except (TypeError, json.JSONDecodeError):
                 class_order = CLASSES
-            contract = compatibility_contract(
-                str(row.get("model") or "pilot"),
-                score_schema=str(
-                    row.get("score_schema")
-                    or "cry-agent-cause-probabilities-v1"
-                ),
-                class_order=class_order or CLASSES,
-                model_fingerprint=row.get("model_fingerprint"),
-            )
+            class_order = normalize_class_order(class_order or CLASSES)
             self.store.add_event(
                 family_id=str(row["family_id"]),
                 predicted_cause=predicted_cause,
                 probabilities=probabilities,
-                model_version=str(contract["model_version"]),
-                model_fingerprint=str(contract["model_fingerprint"]),
-                score_schema=str(contract["score_schema"]),
-                class_order=contract["class_order"],
+                model_version=str(row.get("model") or "pilot"),
+                model_fingerprint=row.get("model_fingerprint"),
+                score_schema=str(
+                    row.get("score_schema") or SCORE_SCHEMA
+                ),
+                class_order=class_order,
                 occurred_at=float(row["ts"]),
                 trusted=bool(row.get("trusted", True)),
                 ood=bool(row.get("ood", False)),
@@ -236,6 +232,7 @@ class FamilyFeedbackRuntime:
         }
 
     def active_learning_candidates(self, limit: int = 20) -> list[dict[str, Any]]:
+        self.sync_all()
         return self.store.active_learning_candidates(limit)
 
     def calibrate(
@@ -248,6 +245,7 @@ class FamilyFeedbackRuntime:
         score_schema: str | None = None,
         class_order: Sequence[str] | None = None,
     ) -> dict[str, Any]:
+        self.sync_all()
         artifact = CalibrationArtifact.load(
             self.loop.champion_path, missing_ok=True
         )
@@ -312,6 +310,7 @@ class FamilyFeedbackRuntime:
     def run_cycle(
         self, *, profile: str = "safe-default", auto_promote: bool = False
     ) -> dict[str, Any]:
+        self.sync_all()
         if profile == "synthetic-smoke":
             test_mode = os.environ.get(
                 "CRY_AGENT_FEEDBACK_TEST_MODE", "0"
@@ -330,6 +329,7 @@ class FamilyFeedbackRuntime:
         return report
 
     def summary(self) -> dict[str, Any]:
+        self.sync_all()
         artifact = CalibrationArtifact.load(
             self.loop.champion_path, missing_ok=True
         )
@@ -343,6 +343,7 @@ class FamilyFeedbackRuntime:
         return payload
 
     def learning_runs(self, limit: int = 20) -> list[dict[str, Any]]:
+        self.sync_all()
         return self.store.learning_runs(limit)
 
     def seed_test_data(
@@ -397,6 +398,9 @@ class FamilyFeedbackRuntime:
                     cause=predicted,
                     confidence=max(probabilities.values()),
                     model="synthetic-full-app-v1",
+                    model_fingerprint=SYNTHETIC_MODEL_FINGERPRINT,
+                    score_schema=SCORE_SCHEMA,
+                    class_order=CLASSES,
                     fused_cause=predicted,
                     fused_confidence=max(probabilities.values()),
                     audio_cause=predicted,

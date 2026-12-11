@@ -29,7 +29,12 @@ import statistics
 import time
 from collections import Counter, defaultdict
 
-from feedback_learning import CLASSES, compatibility_contract
+from feedback_learning import (
+    CLASSES,
+    SCORE_SCHEMA,
+    normalize_class_order,
+    validate_model_fingerprint,
+)
 
 DEFAULT_ROOT = os.path.expanduser("~/.config/cry-agent/pilot")
 CONSENT_VERSION = "pilot-1.0"
@@ -384,22 +389,20 @@ class PilotStore:
                 separators=(",", ":"),
             ),
         }
-        class_order = tuple(
+        class_order = normalize_class_order(
             _attr(result, "class_order", None) or CLASSES
         )
         score_schema = str(
             _attr(result, "score_schema")
-            or "cry-agent-cause-probabilities-v1"
+            or SCORE_SCHEMA
         )
-        model_fingerprint = _attr(result, "model_fingerprint")
-        contract = compatibility_contract(
-            payload["model"] or "pilot",
-            score_schema=score_schema,
-            class_order=class_order,
-            model_fingerprint=model_fingerprint,
-        )
-        model_fingerprint = contract["model_fingerprint"]
-        class_order = tuple(contract["class_order"])
+        model_fingerprint = str(
+            _attr(result, "model_fingerprint") or ""
+        ).strip()
+        if model_fingerprint:
+            model_fingerprint = validate_model_fingerprint(
+                model_fingerprint
+            )
         with self._connect() as conn:
             cur = conn.execute("""
                 INSERT INTO events (

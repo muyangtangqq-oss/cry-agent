@@ -14,11 +14,13 @@ application without changing the production worktree or service.
 3. The authenticated `/api/pilot/feedback` route records the parent's answer
    and synchronizes it to the learning store.
 4. `/api/feedback-learning/cycle` runs a chronological per-family shadow test
-   and a leave-one-family-out unseen-household test.
+   and a leave-one-family-out unseen-household test. Every learning operation
+   first synchronizes the pilot outbox, so withdrawn households cannot remain
+   usable merely because the service has not restarted.
 5. A candidate replaces the isolated champion artifact only when the
    configured safety gates pass.
 6. `/api/feedback-learning/calibrate` applies the active artifact only when the
-   model fingerprint, score schema, and class order match.
+   artifact-derived model fingerprint, score schema, and class order match.
 
 `/api/classify` records a pilot event when called with a household bearer
 token. Its response includes `pilot_event_id`, which is the event later shown
@@ -88,6 +90,11 @@ missing support is reported explicitly rather than omitted from balanced
 accuracy or macro F1. The synthetic test data intentionally has no pain
 labels, so the safe profile must reject promotion.
 
+The family-disjoint gate checks pain and non-pain support, false-pain rate, and
+pain-recall regression in the aggregate. For every held-out family with enough
+support, it also checks that family's false-pain rate and pain-recall
+regression, so a good average cannot hide a risky new household.
+
 `synthetic-smoke` lowers sample-count and family-disjoint promotion
 requirements for local integration testing. It must not be used to justify a
 production rollout.
@@ -96,4 +103,14 @@ Unsupported predictions such as `unknown` remain visible to the household but
 are skipped by the calibration store. A derived-store failure is recorded in
 the pilot outbox instead of failing event creation or application startup.
 Withdrawal removes that family's derived-learning events and invalidates the
-current artifacts before the next cycle.
+current artifacts. Cycle, summary, learning-run, active-learning, and
+calibration operations synchronize first, including when withdrawal was the
+immediately preceding operation in the same process.
+
+The model fingerprint is a SHA-256 digest of the actual classifier, label
+encoder, model configuration, OOD and cry-gate artifacts, any loaded family
+adapter, scenario configuration, score-producing source, effective audio
+settings, decision branch, and judge identifier. Display labels such as
+`fusion` or `tachyone` are never promoted into fingerprints. Events without a
+valid artifact-derived fingerprint remain visible for feedback, but are
+excluded from calibration and cannot promote a model.

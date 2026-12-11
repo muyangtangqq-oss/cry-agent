@@ -10,7 +10,11 @@ import tempfile
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from feedback_learning import CLASSES, compatibility_contract
+from feedback_learning import (
+    CLASSES,
+    SYNTHETIC_MODEL_FINGERPRINT,
+    compatibility_contract,
+)
 
 
 ROOT = Path(tempfile.mkdtemp(prefix="cry-agent-full-app-test-"))
@@ -41,6 +45,7 @@ def main():
     model_contract = compatibility_contract(
         "synthetic-full-app-v1",
         class_order=CLASSES,
+        model_fingerprint=SYNTHETIC_MODEL_FINGERPRINT,
     )
     admin_headers = {
         "Authorization": "Bearer admin-integration-token-0123456789"

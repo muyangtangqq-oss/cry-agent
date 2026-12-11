@@ -7,7 +7,11 @@ from unittest.mock import MagicMock, patch
 from fastapi.testclient import TestClient
 
 import api_server
-from feedback_learning import CLASSES
+from feedback_learning import (
+    CLASSES,
+    SCORE_SCHEMA,
+    SYNTHETIC_MODEL_FINGERPRINT,
+)
 from pilot import PilotStore
 from feedback_runtime import FamilyFeedbackRuntime
 
@@ -19,6 +23,9 @@ def fake_result(cause="hungry", confidence=0.82):
         cause=cause,
         confidence=confidence,
         model="fusion",
+        model_fingerprint=SYNTHETIC_MODEL_FINGERPRINT,
+        score_schema=SCORE_SCHEMA,
+        class_order=CLASSES,
         judge_model="",
         fused_cause=cause,
         fused_confidence=confidence,

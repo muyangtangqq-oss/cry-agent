@@ -15,7 +15,6 @@ The production integration point is deliberately narrow:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import os
@@ -41,12 +40,37 @@ CLASSES: tuple[str, ...] = (
     "startle",
     "temperature",
 )
-SCORE_SCHEMA = "cry-agent-cause-probabilities-v1"
+SCORE_SCHEMA = "cry-agent-fused-cause-probabilities-v1"
+SYNTHETIC_MODEL_FINGERPRINT = f"sha256:{'c' * 64}"
 FEEDBACK_STATUSES = frozenset(("correct", "wrong", "unknown"))
 
 
 class FeedbackDataError(ValueError):
     """Raised when feedback or probability data is invalid."""
+
+
+def normalize_class_order(class_order: Sequence[str]) -> tuple[str, ...]:
+    ordered_classes = tuple(str(value) for value in class_order)
+    if set(ordered_classes) != set(CLASSES) or len(ordered_classes) != len(CLASSES):
+        raise FeedbackDataError(
+            f"class order must contain exactly: {list(CLASSES)}"
+        )
+    return ordered_classes
+
+
+def validate_model_fingerprint(model_fingerprint: str | None) -> str:
+    fingerprint = str(model_fingerprint or "").strip()
+    prefix = "sha256:"
+    digest = fingerprint.removeprefix(prefix)
+    if (
+        not fingerprint.startswith(prefix)
+        or len(digest) != 64
+        or any(character not in "0123456789abcdef" for character in digest)
+    ):
+        raise FeedbackDataError(
+            "model_fingerprint must be a sha256:<64 lowercase hex> digest"
+        )
+    return fingerprint
 
 
 def compatibility_contract(
@@ -57,20 +81,10 @@ def compatibility_contract(
     model_fingerprint: str | None = None,
 ) -> dict[str, Any]:
     """Build the compatibility key used by training and artifact application."""
-    ordered_classes = tuple(str(value) for value in class_order)
-    if set(ordered_classes) != set(CLASSES) or len(ordered_classes) != len(CLASSES):
-        raise FeedbackDataError(
-            f"class order must contain exactly: {list(CLASSES)}"
-        )
+    ordered_classes = normalize_class_order(class_order)
     schema = str(score_schema or SCORE_SCHEMA)
     version = str(model_version or "unknown")
-    fingerprint = str(model_fingerprint or "").strip()
-    if not fingerprint:
-        material = json.dumps(
-            [version, schema, list(ordered_classes)],
-            separators=(",", ":"),
-        )
-        fingerprint = hashlib.sha256(material.encode("utf-8")).hexdigest()
+    fingerprint = validate_model_fingerprint(model_fingerprint)
     return {
         "model_version": version,
         "model_fingerprint": fingerprint,
@@ -304,12 +318,22 @@ class FeedbackStore:
         ranked = sorted(normalized, reverse=True)
         confidence = ranked[0]
         margin = ranked[0] - ranked[1]
-        contract = compatibility_contract(
-            model_version,
-            score_schema=score_schema,
-            class_order=class_order,
-            model_fingerprint=model_fingerprint,
-        )
+        ordered_classes = normalize_class_order(class_order)
+        schema = str(score_schema or SCORE_SCHEMA)
+        if model_fingerprint:
+            contract = compatibility_contract(
+                model_version,
+                score_schema=schema,
+                class_order=ordered_classes,
+                model_fingerprint=model_fingerprint,
+            )
+            stored_fingerprint = contract["model_fingerprint"]
+            stored_schema = contract["score_schema"]
+            stored_classes = contract["class_order"]
+        else:
+            stored_fingerprint = ""
+            stored_schema = schema
+            stored_classes = ordered_classes
         event_id = event_id or f"evt_{uuid.uuid4().hex}"
         with self._connect() as connection:
             connection.execute(
@@ -340,11 +364,11 @@ class FeedbackStore:
                     ),
                     confidence,
                     margin,
-                    contract["model_version"],
-                    contract["model_fingerprint"],
-                    contract["score_schema"],
+                    str(model_version or "unknown"),
+                    stored_fingerprint,
+                    stored_schema,
                     json.dumps(
-                        list(contract["class_order"]), separators=(",", ":")
+                        list(stored_classes), separators=(",", ":")
                     ),
                     int(bool(trusted)),
                     int(bool(ood)),
@@ -431,13 +455,12 @@ class FeedbackStore:
             stored_order = tuple(json.loads(row["class_order_json"] or "[]"))
         except (TypeError, json.JSONDecodeError):
             stored_order = ()
-        class_order = stored_order or CLASSES
-        contract = compatibility_contract(
-            model_version,
-            score_schema=str(row["score_schema"] or SCORE_SCHEMA),
-            class_order=class_order,
-            model_fingerprint=str(row["model_fingerprint"] or ""),
-        )
+        class_order = normalize_class_order(stored_order or CLASSES)
+        model_fingerprint = str(row["model_fingerprint"] or "").strip()
+        if model_fingerprint:
+            model_fingerprint = validate_model_fingerprint(
+                model_fingerprint
+            )
         return EventRecord(
             event_id=str(row["event_id"]),
             family_id=str(row["family_id"]),
@@ -447,9 +470,9 @@ class FeedbackStore:
             confidence=float(row["confidence"]),
             margin=float(row["margin"]),
             model_version=model_version,
-            model_fingerprint=str(contract["model_fingerprint"]),
-            score_schema=str(contract["score_schema"]),
-            class_order=tuple(contract["class_order"]),
+            model_fingerprint=model_fingerprint,
+            score_schema=str(row["score_schema"] or SCORE_SCHEMA),
+            class_order=class_order,
             trusted=bool(row["trusted"]),
             ood=bool(row["ood"]),
             context=json.loads(row["context_json"] or "{}"),
@@ -520,6 +543,8 @@ class FeedbackStore:
                 uncertainty += 0.25
             if event.ood:
                 uncertainty += 0.25
+            if not event.model_fingerprint:
+                uncertainty += 0.25
             reasons = []
             if event.confidence < 0.60:
                 reasons.append("low_confidence")
@@ -529,6 +554,8 @@ class FeedbackStore:
                 reasons.append("low_trust")
             if event.ood:
                 reasons.append("ood")
+            if not event.model_fingerprint:
+                reasons.append("unverified_model_fingerprint")
             ranked.append(
                 {
                     "event_id": event.event_id,
@@ -957,6 +984,10 @@ def fit_calibration(
     reliable = [event for event in events if event.reliable_label() is not None]
     if not reliable:
         raise FeedbackDataError("no reliable feedback is available")
+    if any(not event.model_fingerprint for event in reliable):
+        raise FeedbackDataError(
+            "calibration events are missing model fingerprints"
+        )
     contracts = {
         (
             event.model_fingerprint,
@@ -1192,7 +1223,11 @@ def family_disjoint_evaluation(
     correct_feedback_weight: float = 0.75,
 ) -> dict[str, Any]:
     """Evaluate leave-one-family-out calibration for unseen households."""
-    reliable = [event for event in events if event.reliable_label() is not None]
+    reliable = [
+        event
+        for event in events
+        if event.reliable_label() is not None and event.model_fingerprint
+    ]
     by_family: dict[str, list[EventRecord]] = defaultdict(list)
     for event in reliable:
         by_family[event.family_id].append(event)
@@ -1223,24 +1258,37 @@ def family_disjoint_evaluation(
             family_prior_strength=family_prior_strength,
             correct_weight=correct_feedback_weight,
         )
+        fold_labels: list[str] = []
+        fold_base_rows: list[list[float]] = []
+        fold_calibrated_rows: list[list[float]] = []
         for event in evaluation:
-            labels.append(str(event.reliable_label()))
-            base_rows.append(list(event.probabilities))
-            calibrated_rows.append(
-                artifact.apply(
-                    event.probabilities,
-                    event.family_id,
-                    model_version=event.model_version,
-                    model_fingerprint=event.model_fingerprint,
-                    score_schema=event.score_schema,
-                    class_order=event.class_order,
-                )
+            label = str(event.reliable_label())
+            base_row = list(event.probabilities)
+            calibrated_row = artifact.apply(
+                event.probabilities,
+                event.family_id,
+                model_version=event.model_version,
+                model_fingerprint=event.model_fingerprint,
+                score_schema=event.score_schema,
+                class_order=event.class_order,
             )
+            labels.append(label)
+            base_rows.append(base_row)
+            calibrated_rows.append(calibrated_row)
+            fold_labels.append(label)
+            fold_base_rows.append(base_row)
+            fold_calibrated_rows.append(calibrated_row)
         folds.append(
             {
                 "held_out_family": held_out,
                 "train_events": len(training),
                 "evaluation_events": len(evaluation),
+                "metrics": {
+                    "base": _metrics(fold_base_rows, fold_labels),
+                    "calibrated": _metrics(
+                        fold_calibrated_rows, fold_labels
+                    ),
+                },
             }
         )
     return {
@@ -1391,6 +1439,71 @@ class LearningLoop:
                     > unseen_base["ece"] + config.max_ece_increase
                 ):
                     reasons.append("family_disjoint_calibration_regression")
+                if config.require_pain_evaluation:
+                    if (
+                        unseen_candidate.get("n_pain", 0)
+                        < config.min_pain_eval_events
+                        or unseen_candidate.get("n_non_pain", 0)
+                        < config.min_non_pain_eval_events
+                    ):
+                        reasons.append(
+                            "family_disjoint_insufficient_pain_evaluation"
+                        )
+                    else:
+                        if (
+                            unseen_candidate["false_pain_rate"] is None
+                            or unseen_candidate["false_pain_rate"]
+                            > config.max_false_pain_rate
+                        ):
+                            reasons.append(
+                                "family_disjoint_false_pain_rate_above_limit"
+                            )
+                        if (
+                            unseen_candidate["pain_recall"] is None
+                            or unseen_base.get("pain_recall") is None
+                            or unseen_candidate["pain_recall"]
+                            < unseen_base["pain_recall"]
+                            - config.max_pain_recall_drop
+                        ):
+                            reasons.append(
+                                "family_disjoint_pain_recall_regression"
+                            )
+                    for fold in unseen.get("folds", []):
+                        base = (fold.get("metrics") or {}).get(
+                            "base", {}
+                        )
+                        candidate_fold = (
+                            fold.get("metrics") or {}
+                        ).get("calibrated", {})
+                        family_id = fold.get("held_out_family", "?")
+                        if (
+                            candidate_fold.get("n_non_pain", 0)
+                            >= config.min_non_pain_eval_events
+                            and (
+                                candidate_fold.get("false_pain_rate") is None
+                                or candidate_fold["false_pain_rate"]
+                                > config.max_false_pain_rate
+                            )
+                        ):
+                            reasons.append(
+                                "family_disjoint_fold_false_pain_rate:"
+                                f"{family_id}"
+                            )
+                        if (
+                            candidate_fold.get("n_pain", 0)
+                            >= config.min_pain_eval_events
+                            and (
+                                candidate_fold.get("pain_recall") is None
+                                or base.get("pain_recall") is None
+                                or candidate_fold["pain_recall"]
+                                < base["pain_recall"]
+                                - config.max_pain_recall_drop
+                            )
+                        ):
+                            reasons.append(
+                                "family_disjoint_fold_pain_recall:"
+                                f"{family_id}"
+                            )
         return reasons
 
     def reset_artifacts(self) -> None:
@@ -1403,6 +1516,12 @@ class LearningLoop:
 
     def run_cycle(self, *, auto_promote: bool = False) -> dict[str, Any]:
         all_reliable = self.store.list_events(reliable_only=True)
+        missing_fingerprint = sum(
+            not event.model_fingerprint for event in all_reliable
+        )
+        identified = [
+            event for event in all_reliable if event.model_fingerprint
+        ]
         champion = CalibrationArtifact.load(
             self.champion_path, missing_ok=True
         )
@@ -1416,8 +1535,9 @@ class LearningLoop:
                 "reasons": reasons,
                 "events": {
                     "all_reliable": len(all_reliable),
+                    "missing_model_fingerprint": missing_fingerprint,
                     "reliable": 0,
-                    "incompatible": len(all_reliable),
+                    "incompatible": len(identified),
                     "train": 0,
                     "evaluation": 0,
                 },
@@ -1442,7 +1562,7 @@ class LearningLoop:
             )
             reliable = [
                 event
-                for event in all_reliable
+                for event in identified
                 if (
                     event.model_version,
                     event.model_fingerprint,
@@ -1453,7 +1573,7 @@ class LearningLoop:
             ]
         else:
             groups: dict[tuple[Any, ...], list[EventRecord]] = defaultdict(list)
-            for event in all_reliable:
+            for event in identified:
                 groups[
                     (
                         event.model_version,
@@ -1473,13 +1593,15 @@ class LearningLoop:
                 reliable = groups[key]
             else:
                 reliable = []
-        incompatible_events = len(all_reliable) - len(reliable)
+        incompatible_events = len(identified) - len(reliable)
         train, evaluation = temporal_split(
             reliable, train_fraction=self.config.train_fraction
         )
         if not train:
             reasons = ["no_reliable_training_events"]
-            if all_reliable and incompatible_events == len(all_reliable):
+            if all_reliable and not identified:
+                reasons = ["no_feedback_with_model_fingerprint"]
+            elif identified and incompatible_events == len(identified):
                 reasons = ["no_feedback_for_active_model"]
             report = {
                 "decision": "insufficient_data",
@@ -1487,6 +1609,7 @@ class LearningLoop:
                 "reasons": reasons,
                 "events": {
                     "all_reliable": len(all_reliable),
+                    "missing_model_fingerprint": missing_fingerprint,
                     "reliable": len(reliable),
                     "incompatible": incompatible_events,
                     "train": 0,
@@ -1557,6 +1680,7 @@ class LearningLoop:
             "reasons": reasons,
             "events": {
                 "all_reliable": len(all_reliable),
+                "missing_model_fingerprint": missing_fingerprint,
                 "reliable": len(reliable),
                 "incompatible": incompatible_events,
                 "train": len(train),
@@ -1619,6 +1743,7 @@ def seed_demo_data(
                 predicted_cause=predicted,
                 probabilities=probabilities,
                 model_version="synthetic-global-v1",
+                model_fingerprint=SYNTHETIC_MODEL_FINGERPRINT,
                 occurred_at=start + family_index * 1000 + index * 60,
                 trusted=index % 17 != 0,
                 ood=index % 19 == 0,

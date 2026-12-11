@@ -21,6 +21,11 @@ from scenario_engine import Scenario, load_scenario
 from tachyone_client import TachyoneClient
 from judge_factory import build_cloud_judge
 from baby_profile import BabyProfile
+from model_identity import (
+    SCORE_SCHEMA,
+    decision_stack_fingerprint,
+    score_stack_fingerprint,
+)
 
 
 @dataclass
@@ -39,6 +44,9 @@ class PipelineResult:
     latency_ms: float
     per_signal: dict
     all_scores: dict
+    model_fingerprint: str = ""
+    score_schema: str = SCORE_SCHEMA
+    class_order: tuple[str, ...] = ()
     scenario: str = "baby_cry"
     audio_ood: bool = False
     session_ood: bool = False
@@ -107,6 +115,10 @@ class CryAgentPipeline:
         if self.audio_clf is None:
             self.audio_clf = self.scenario.build_audio_classifier()
         return self.audio_clf
+
+    def scoring_identity(self) -> str:
+        """Fingerprint the actual artifacts and configuration producing scores."""
+        return score_stack_fingerprint(self.scenario, self.audio_clf)
 
     @staticmethod
     def _audio_stats(audio_path=None, audio_array=None):
@@ -445,6 +457,11 @@ class CryAgentPipeline:
                         final_cause, final_conf, model = fused_cause, fused_conf, "fusion"
 
         latency = (time.perf_counter() - t0) * 1000
+        model_fingerprint = decision_stack_fingerprint(
+            score_stack_fingerprint(self.scenario, audio_clf),
+            model,
+            judge_model,
+        )
 
         return PipelineResult(
             cause=final_cause,
@@ -461,6 +478,9 @@ class CryAgentPipeline:
             latency_ms=round(latency, 1),
             per_signal=fused["per_signal"],
             all_scores=fused["all_scores"],
+            model_fingerprint=model_fingerprint,
+            score_schema=SCORE_SCHEMA,
+            class_order=tuple(self.scenario.classes or self.cfg.cry_causes),
             scenario=self.scenario.name,
             audio_ood=audio_ood,
             session_ood=session_ood,

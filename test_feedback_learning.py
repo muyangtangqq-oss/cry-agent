@@ -12,6 +12,8 @@ from feedback_learning import (
     FeedbackStore,
     LearningConfig,
     LearningLoop,
+    SCORE_SCHEMA,
+    SYNTHETIC_MODEL_FINGERPRINT,
     family_disjoint_evaluation,
     fit_calibration,
     import_pilot_database,
@@ -19,6 +21,9 @@ from feedback_learning import (
 )
 from feedback_runtime import FamilyFeedbackRuntime
 from pilot import PilotStore
+
+
+TEST_MODEL_FINGERPRINT = SYNTHETIC_MODEL_FINGERPRINT
 
 
 def event_probabilities(actual, predicted="hungry"):
@@ -49,12 +54,14 @@ class FeedbackStoreTests(unittest.TestCase):
                 family_id="family_A",
                 predicted_cause="hungry",
                 probabilities=event_probabilities("hungry"),
+                model_fingerprint=TEST_MODEL_FINGERPRINT,
             )
             store.record_feedback(correct, status="correct")
             wrong = store.add_event(
                 family_id="family_A",
                 predicted_cause="hungry",
                 probabilities=event_probabilities("discomfort"),
+                model_fingerprint=TEST_MODEL_FINGERPRINT,
             )
             store.record_feedback(
                 wrong, status="wrong", actual_cause="discomfort"
@@ -63,6 +70,7 @@ class FeedbackStoreTests(unittest.TestCase):
                 family_id="family_A",
                 predicted_cause="hungry",
                 probabilities=event_probabilities("sleepy"),
+                model_fingerprint=TEST_MODEL_FINGERPRINT,
             )
             store.record_feedback(unknown, status="unknown")
             pending = store.add_event(
@@ -71,6 +79,7 @@ class FeedbackStoreTests(unittest.TestCase):
                 probabilities={"hungry": 0.36, "sleepy": 0.34},
                 trusted=False,
                 ood=True,
+                model_fingerprint=TEST_MODEL_FINGERPRINT,
             )
 
             self.assertEqual(store.get_event(correct).reliable_label(), "hungry")
@@ -90,6 +99,7 @@ class FeedbackStoreTests(unittest.TestCase):
                 family_id="family_A",
                 predicted_cause="hungry",
                 probabilities=event_probabilities("sleepy"),
+                model_fingerprint=TEST_MODEL_FINGERPRINT,
             )
             with self.assertRaises(FeedbackDataError):
                 store.record_feedback(event_id, status="wrong")
@@ -99,6 +109,37 @@ class FeedbackStoreTests(unittest.TestCase):
                 allow_partial_wrong=True,
             )
             self.assertIsNone(store.get_event(event_id).reliable_label())
+
+    def test_missing_model_fingerprint_is_never_used_for_training(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = FeedbackStore(Path(root) / "feedback.db")
+            event_id = store.add_event(
+                family_id="family_A",
+                predicted_cause="hungry",
+                probabilities=event_probabilities("hungry"),
+            )
+            store.record_feedback(event_id, status="correct")
+            with self.assertRaisesRegex(
+                FeedbackDataError, "missing model fingerprints"
+            ):
+                fit_calibration(store.list_events(reliable_only=True))
+            loop = LearningLoop(
+                store,
+                Path(root) / "artifacts",
+                config=LearningConfig(
+                    min_train_events=1,
+                    min_eval_events=1,
+                    min_families=1,
+                    require_pain_evaluation=False,
+                    require_family_disjoint_evaluation=False,
+                ),
+            )
+            report = loop.run_cycle(auto_promote=True)
+            self.assertFalse(report["promoted"])
+            self.assertIn(
+                "no_feedback_with_model_fingerprint",
+                report["reasons"],
+            )
 
 
 class CalibrationTests(unittest.TestCase):
@@ -113,6 +154,7 @@ class CalibrationTests(unittest.TestCase):
                         "discomfort", predicted="hungry"
                     ),
                     occurred_at=1000 + index,
+                    model_fingerprint=TEST_MODEL_FINGERPRINT,
                 )
                 store.record_feedback(
                     event_id,
@@ -135,6 +177,7 @@ class CalibrationTests(unittest.TestCase):
                 family_id="new_family",
                 predicted_cause="hungry",
                 probabilities=event_probabilities("sleepy"),
+                model_fingerprint=TEST_MODEL_FINGERPRINT,
             )
             store.record_feedback(
                 event_id, status="wrong", actual_cause="sleepy"
@@ -163,6 +206,7 @@ class CalibrationTests(unittest.TestCase):
                 predicted_cause="hungry",
                 probabilities=event_probabilities("sleepy"),
                 model_version="classifier-v1",
+                model_fingerprint=TEST_MODEL_FINGERPRINT,
             )
             store.record_feedback(
                 event_id, status="wrong", actual_cause="sleepy"
@@ -174,7 +218,7 @@ class CalibrationTests(unittest.TestCase):
                 event.probabilities,
                 event.family_id,
                 model_version="classifier-v2",
-                model_fingerprint="different-model",
+                model_fingerprint=f"sha256:{'d' * 64}",
                 score_schema=event.score_schema,
                 class_order=event.class_order,
             )
@@ -196,6 +240,7 @@ class CalibrationTests(unittest.TestCase):
                     predicted_cause="hungry",
                     probabilities=event_probabilities("hungry"),
                     model_version=model_version,
+                    model_fingerprint=TEST_MODEL_FINGERPRINT,
                 )
                 store.record_feedback(event_id, status="correct")
             with self.assertRaisesRegex(
@@ -238,6 +283,7 @@ class CalibrationTests(unittest.TestCase):
                     predicted_cause="hungry",
                     probabilities=event_probabilities("pain"),
                     occurred_at=index,
+                    model_fingerprint=TEST_MODEL_FINGERPRINT,
                 )
                 store.record_feedback(
                     event_id, status="wrong", actual_cause="pain"
@@ -247,6 +293,7 @@ class CalibrationTests(unittest.TestCase):
                 predicted_cause="hungry",
                 probabilities=event_probabilities("hungry"),
                 occurred_at=101,
+                model_fingerprint=TEST_MODEL_FINGERPRINT,
             )
             store.record_feedback(event_id, status="correct")
             artifact = fit_calibration(
@@ -320,6 +367,7 @@ class LearningLoopTests(unittest.TestCase):
                     probabilities=event_probabilities("hungry"),
                     model_version="classifier-v2",
                     occurred_at=100_000 + index,
+                    model_fingerprint=f"sha256:{'e' * 64}",
                 )
                 store.record_feedback(event_id, status="correct")
             mixed = loop.run_cycle(auto_promote=True)
@@ -363,6 +411,111 @@ class LearningLoopTests(unittest.TestCase):
             self.assertEqual(report["decision"], "shadow_rejected")
             self.assertIn(
                 "insufficient_pain_evaluation", report["reasons"]
+            )
+
+    def test_family_disjoint_pain_gate_checks_aggregate_and_folds(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = FeedbackStore(Path(root) / "feedback.db")
+            loop = LearningLoop(
+                store,
+                Path(root) / "artifacts",
+                config=LearningConfig(
+                    require_pain_evaluation=True,
+                    min_pain_eval_events=5,
+                    min_non_pain_eval_events=10,
+                    max_false_pain_rate=0.02,
+                ),
+            )
+            champion = {
+                "calibrated": {
+                    "log_loss": 0.8,
+                    "accuracy": 0.8,
+                    "ece": 0.1,
+                    "pain_recall": 0.8,
+                    "n_pain": 10,
+                    "n_non_pain": 40,
+                    "false_pain_rate": 0.01,
+                }
+            }
+            candidate = {
+                "calibrated": {
+                    "log_loss": 0.8,
+                    "accuracy": 0.8,
+                    "ece": 0.1,
+                    "pain_recall": 0.8,
+                    "n_pain": 10,
+                    "n_non_pain": 40,
+                    "false_pain_rate": 0.01,
+                }
+            }
+            family_disjoint = {
+                "base": {
+                    "n": 50,
+                    "log_loss": 0.8,
+                    "accuracy": 0.8,
+                    "ece": 0.1,
+                    "pain_recall": 0.9,
+                    "n_pain": 10,
+                    "n_non_pain": 40,
+                    "false_pain_rate": 0.01,
+                },
+                "calibrated": {
+                    "n": 50,
+                    "log_loss": 0.8,
+                    "accuracy": 0.8,
+                    "ece": 0.1,
+                    "pain_recall": 0.7,
+                    "n_pain": 10,
+                    "n_non_pain": 40,
+                    "false_pain_rate": 0.05,
+                },
+                "folds": [
+                    {
+                        "held_out_family": "family_safe",
+                        "metrics": {
+                            "base": {"pain_recall": 0.9},
+                            "calibrated": {
+                                "n_pain": 5,
+                                "n_non_pain": 20,
+                                "pain_recall": 0.9,
+                                "false_pain_rate": 0.0,
+                            },
+                        },
+                    },
+                    {
+                        "held_out_family": "family_risk",
+                        "metrics": {
+                            "base": {"pain_recall": 0.9},
+                            "calibrated": {
+                                "n_pain": 5,
+                                "n_non_pain": 20,
+                                "pain_recall": 0.6,
+                                "false_pain_rate": 0.10,
+                            },
+                        },
+                    },
+                ],
+            }
+            reasons = loop._promotion_reasons(
+                train=[],
+                evaluation=[],
+                champion_metrics=champion,
+                candidate_metrics=candidate,
+                family_disjoint_metrics=family_disjoint,
+            )
+            self.assertIn(
+                "family_disjoint_false_pain_rate_above_limit", reasons
+            )
+            self.assertIn(
+                "family_disjoint_pain_recall_regression", reasons
+            )
+            self.assertIn(
+                "family_disjoint_fold_false_pain_rate:family_risk",
+                reasons,
+            )
+            self.assertIn(
+                "family_disjoint_fold_pain_recall:family_risk",
+                reasons,
             )
 
 
@@ -435,6 +588,9 @@ class PilotRuntimeSafetyTests(unittest.TestCase):
                 "cause": cause,
                 "confidence": 0.8,
                 "model": "classifier-v1",
+                "model_fingerprint": TEST_MODEL_FINGERPRINT,
+                "score_schema": SCORE_SCHEMA,
+                "class_order": CLASSES,
                 "fused_cause": cause,
                 "fused_confidence": 0.8,
                 "audio_cause": cause,
@@ -481,7 +637,38 @@ class PilotRuntimeSafetyTests(unittest.TestCase):
             self.assertIsNone(runtime.store.get_event(f"pilot:{unknown_id}"))
             self.assertIsNotNone(runtime.store.get_event(f"pilot:{valid_id}"))
 
-    def test_withdrawal_purges_derived_events_and_revokes_token(self):
+    def test_pilot_display_name_never_becomes_model_fingerprint(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = PilotStore(root)
+            family = store.add_family(
+                age_days=42, family_id="family_unverified_model"
+            )
+            result = self.result("hungry")
+            result.model_fingerprint = ""
+            event_id = store.log_result(family, result)
+            runtime = FamilyFeedbackRuntime(
+                store, root=os.path.join(root, "feedback")
+            )
+
+            candidate = runtime.active_learning_candidates(limit=20)[0]
+            self.assertIn(
+                "unverified_model_fingerprint", candidate["reasons"]
+            )
+            synced = runtime.store.get_event(f"pilot:{event_id}")
+            self.assertEqual(synced.model_fingerprint, "")
+
+            store.record_feedback(event_id, actual_cause="hungry")
+            report = runtime.run_cycle(profile="safe-default")
+            self.assertFalse(report["promoted"])
+            self.assertEqual(report["events"]["all_reliable"], 1)
+            self.assertEqual(
+                report["events"]["missing_model_fingerprint"], 1
+            )
+            self.assertIn(
+                "no_feedback_with_model_fingerprint", report["reasons"]
+            )
+
+    def test_withdrawal_syncs_before_cycle_and_active_learning(self):
         with tempfile.TemporaryDirectory() as root:
             store = PilotStore(root)
             family = store.add_family(
@@ -503,13 +690,65 @@ class PilotRuntimeSafetyTests(unittest.TestCase):
 
             store.withdraw(family)
             self.assertIsNone(store.authenticate_parent_token(token))
-            stats = runtime.sync_all()
-            self.assertEqual(stats["purged_families"], 1)
-            self.assertIsNone(
+            self.assertIsNotNone(
                 runtime.store.get_event(f"pilot:{event_id}")
             )
             self.assertEqual(
                 runtime.active_learning_candidates(limit=20), []
+            )
+            self.assertIsNone(
+                runtime.store.get_event(f"pilot:{event_id}")
+            )
+            self.assertFalse(runtime.loop.champion_path.exists())
+
+            # The cycle must remain safe when it is the first operation after
+            # withdrawal, without relying on an earlier manual sync.
+            runtime.store.add_event(
+                event_id=f"pilot:{event_id}",
+                family_id=family,
+                predicted_cause="hungry",
+                probabilities=event_probabilities("hungry"),
+                model_fingerprint=TEST_MODEL_FINGERPRINT,
+                trusted=True,
+            )
+            report = runtime.run_cycle(profile="safe-default")
+            self.assertEqual(report["events"]["all_reliable"], 0)
+            self.assertIsNone(
+                runtime.store.get_event(f"pilot:{event_id}")
+            )
+            self.assertFalse(runtime.loop.champion_path.exists())
+
+    def test_withdrawal_syncs_before_calibration(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = PilotStore(root)
+            family = store.add_family(
+                age_days=42, family_id="family_calibrate"
+            )
+            runtime = FamilyFeedbackRuntime(
+                store, root=os.path.join(root, "feedback")
+            )
+            event_id = store.log_result(family, self.result("hungry"))
+            store.record_feedback(event_id, actual_cause="hungry")
+            runtime.sync_feedback(event_id)
+            champion = CalibrationArtifact.identity()
+            champion.version = 1
+            champion.save(runtime.loop.champion_path)
+
+            store.withdraw(family)
+            self.assertIsNotNone(
+                runtime.store.get_event(f"pilot:{event_id}")
+            )
+            result = runtime.calibrate(
+                event_probabilities("hungry"),
+                family,
+                model_version="classifier-v1",
+                model_fingerprint=TEST_MODEL_FINGERPRINT,
+                score_schema=SCORE_SCHEMA,
+                class_order=CLASSES,
+            )
+            self.assertEqual(result["family_support"], 0)
+            self.assertIsNone(
+                runtime.store.get_event(f"pilot:{event_id}")
             )
             self.assertFalse(runtime.loop.champion_path.exists())
 
