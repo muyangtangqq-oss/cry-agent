@@ -86,6 +86,21 @@ def run():
         parent_headers = {"Authorization": f"Bearer {parent_token}"}
         other_headers = {"Authorization": f"Bearer {other_token}"}
         admin_headers = {"Authorization": f"Bearer {admin_token}"}
+        for field, value in (
+            ("cause", "unknown"),
+            ("trusted", False),
+            ("low_trust", True),
+            ("audio_ood", True),
+            ("audio_silent", True),
+            ("audio_noise_like", True),
+            ("audio_non_cry", True),
+            ("ood_decision", "blocked"),
+        ):
+            guarded = fake_result()
+            setattr(guarded, field, value)
+            assert not api_server._family_calibration_allowed(guarded)
+        assert api_server._family_calibration_allowed(fake_result())
+
         with patch.dict(
             os.environ, {"CRY_AGENT_ADMIN_TOKEN": admin_token}, clear=False
         ):
@@ -285,15 +300,34 @@ def run():
                 profile_stub = MagicMock()
                 profile_stub.cry_history = []
                 profile_stub.signal_weights = {}
+                critical_result = fake_result(cause="hungry")
+                critical_result.cause = "pain"
+                critical_result.fused_cause = "hungry"
+                critical_result.critical_override = True
                 with (
                     patch.object(api_server, "profile", profile_stub),
                     patch.object(
                         api_server.pipeline,
                         "run",
-                        return_value=fake_result(),
+                        side_effect=[
+                            fake_result(),
+                            critical_result,
+                        ],
                     ),
                 ):
                     classified = client.post(
+                        "/api/classify",
+                        headers=parent_headers,
+                        data={"family_id": family, "age_days": "42"},
+                        files={
+                            "file": (
+                                "cry.wav",
+                                b"RIFF synthetic test bytes",
+                                "audio/wav",
+                            )
+                        },
+                    )
+                    critical_classified = client.post(
                         "/api/classify",
                         headers=parent_headers,
                         data={"family_id": family, "age_days": "42"},
@@ -316,6 +350,21 @@ def run():
                 assert classified.json()["family_calibration"][
                     "compatibility"
                 ]["matched"] is True
+                assert classified.json()["calibration_applied"] is True
+                assert critical_classified.status_code == 200
+                assert critical_classified.json()["cause"] == "pain"
+                assert critical_classified.json()["raw_cause"] == "pain"
+                assert critical_classified.json()["calibration_applied"] is False
+                assert critical_classified.json()["family_calibration"][
+                    "selected_cause"
+                ] == "sleepy"
+                critical_event_id = critical_classified.json()[
+                    "pilot_event_id"
+                ]
+                critical_event = store.get_event(critical_event_id)
+                assert critical_event["cause"] == "pain"
+                assert critical_event["raw_cause"] == "pain"
+                assert critical_event["critical_override"] == 1
 
                 http_events = client.get(
                     "/api/pilot/events",
@@ -369,7 +418,7 @@ def run():
 
         report = store.report(family)
         assert report["feedback_events"] == 5
-        assert report["feedback_coverage"] == 0.833
+        assert report["feedback_coverage"] == 0.714
         assert report["accuracy_on_feedback"] == 0.5
         assert "unknown" not in report["per_cause_feedback"]
 

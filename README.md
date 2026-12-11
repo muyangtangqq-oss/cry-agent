@@ -484,6 +484,9 @@ the calibrated cause and confidence while retaining explicit raw cause,
 confidence, and scores. Parent feedback sync failures return success with
 `feedback_synced=false` and remain in the retryable outbox. Active-learning
 results expose the integer pilot event ID needed by the parent feedback route.
+Calibration only changes unguarded local-fusion decisions. Critical overrides,
+judge branches, low-trust/OOD paths, and silence, noise, non-cry, unknown, or
+untrusted outcomes keep the pipeline's authoritative cause.
 
 ```bash
 python test_parent_feedback.py

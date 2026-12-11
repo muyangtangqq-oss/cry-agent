@@ -27,9 +27,16 @@ application without changing the production worktree or service.
 `/api/classify` records a pilot event when called with a household bearer
 token. Its response includes `pilot_event_id`, which is the event later shown
 on that household's feedback page. When a compatible family calibration is
-active, the response and stored event use the calibrated cause and confidence;
+active on an unguarded local-fusion decision, the response and stored event use
+the calibrated cause and confidence;
 `raw_cause`, `raw_confidence`, and `all_scores` preserve the pre-calibration
 decision for audit and learning.
+
+Calibration cannot override a safety or terminal decision. Critical overrides,
+judge-selected branches, low-trust or OOD results, silence/noise/non-cry gates,
+unknown results, and untrusted events retain the pipeline cause and confidence.
+For these cases the calibration may still be returned as a diagnostic, while
+`calibration_applied=false` makes the precedence explicit.
 
 ## Authentication
 

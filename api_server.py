@@ -142,6 +142,31 @@ def require_parent_token(
     return family
 
 
+def _family_calibration_allowed(result) -> bool:
+    """Only calibrate unguarded local-fusion decisions."""
+    if getattr(result, "model", "") not in ("fusion", "fusion-fast"):
+        return False
+    if getattr(result, "cause", None) not in CLASSES:
+        return False
+    if bool(getattr(result, "critical_override", False)):
+        return False
+    if not bool(getattr(result, "trusted", True)):
+        return False
+    if bool(getattr(result, "low_trust", False)):
+        return False
+    if bool(getattr(result, "audio_ood", False)):
+        return False
+    if bool(getattr(result, "session_ood", False)):
+        return False
+    if bool(getattr(result, "audio_silent", False)):
+        return False
+    if bool(getattr(result, "audio_noise_like", False)):
+        return False
+    if bool(getattr(result, "audio_non_cry", False)):
+        return False
+    return getattr(result, "ood_decision", "ok") == "ok"
+
+
 @app.post("/api/classify")
 async def classify_audio(
     file: UploadFile = File(...),
@@ -197,6 +222,7 @@ async def classify_audio(
         )
         family_calibration = None
         calibrated_scores = None
+        calibration_applied = False
         effective_cause = result.cause
         effective_confidence = result.confidence
         if family_id and result.all_scores:
@@ -218,12 +244,14 @@ async def classify_audio(
                 if (
                     family_calibration["active_version"] > 0
                     and family_calibration["compatibility"]["matched"]
+                    and _family_calibration_allowed(result)
                 ):
                     calibrated_scores = family_calibration["calibrated"]
                     effective_cause = family_calibration["selected_cause"]
                     effective_confidence = calibrated_scores[
                         effective_cause
                     ]
+                    calibration_applied = True
             except (ValueError, TypeError):
                 family_calibration = None
 
@@ -291,6 +319,7 @@ async def classify_audio(
         "latency_ms": result.latency_ms,
         "all_scores": result.all_scores,
         "calibrated_scores": calibrated_scores,
+        "calibration_applied": calibration_applied,
         "family_calibration": family_calibration,
         "event_index": event_idx,
         "pilot_event_id": pilot_event_id,
