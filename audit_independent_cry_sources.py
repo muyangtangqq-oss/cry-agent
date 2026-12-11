@@ -78,8 +78,15 @@ def fetch_osf_listing():
     rows = []
     url = GIVE_OSF_FOLDER
     while url:
-        with urllib.request.urlopen(url, timeout=30) as response:
-            page = json.load(response)
+        for attempt in range(5):
+            try:
+                with urllib.request.urlopen(url, timeout=30) as response:
+                    page = json.load(response)
+                break
+            except Exception:
+                if attempt == 4:
+                    raise
+                time.sleep(2 ** attempt)
         rows.extend(page["data"])
         url = page.get("links", {}).get("next")
     listing = []
@@ -185,6 +192,74 @@ def source_candidates():
     """Research findings that explain why no new cause training set qualified."""
     return [
         {
+            "id": "enes_babycries",
+            "name": "ENESBabyCries",
+            "url": "https://doi.org/10.17605/OSF.IO/RU7NA",
+            "labels": (
+                "Parent and stopping-action causes; the primary everyday set "
+                "has loneliness, hunger, and discomfort"
+            ),
+            "groups": (
+                "44,605 cry events from 24 infants and 674 sessions; primary "
+                "three-cause set has 39,201 events in 612 sessions"
+            ),
+            "license": (
+                "OSF node license not declared; article CC BY 4.0 does not "
+                "automatically license raw audio for redistribution"
+            ),
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "New strongest independent three-cause validation candidate. "
+                "A dedicated offline audit checks the audio hashes, duplicate "
+                "structure, training overlap, and frozen-model metrics."
+            ),
+        },
+        {
+            "id": "debarbaro_fuss_cry",
+            "name": "deBarbaroFussCry naturalistic distress corpus",
+            "url": "https://doi.org/10.21415/e2cw-me19",
+            "labels": (
+                "Binary cry/no-cry in the 44,129-clip predecessor and "
+                "cry/fuss/non-distress in the newer daylong corpus"
+            ),
+            "groups": (
+                "21 participants; 44,129 five-second binary clips and 174 "
+                "recordings with the newer ternary annotations"
+            ),
+            "license": (
+                "TalkBank membership, citation, deletion, and publication "
+                "notification conditions apply"
+            ),
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": True,
+            "decision": (
+                "Strong new independent fuss/cry/non-distress candidate for "
+                "testing false-trigger behavior and graded distress. The "
+                "predecessor also provides 44,129 binary five-second clips. "
+                "Neither has cry-cause labels, and downloading requires the "
+                "site's authenticated member flow and data-use conditions."
+            ),
+        },
+        {
+            "id": "ifpalvd",
+            "name": "IFPaLVD infant pain vocalization data",
+            "url": "https://doi.org/10.6084/m9.figshare.21422054",
+            "labels": "Clinical pre/post-procedure pain and cry labels",
+            "groups": "21 pain-and-cry recordings with audio in the archive",
+            "license": "raw-audio reuse rights unresolved",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Not independent: the current training cache already contains "
+                "all 21 pain-and-cry recordings as 189 labeled segments. Keep "
+                "it in grouped source-held-out training experiments only."
+            ),
+        },
+        {
             "id": "usf_mnpad_i",
             "name": "USF-MNPAD-I neonatal procedural/postoperative pain dataset",
             "url": "https://doi.org/10.1016/j.dib.2021.106796",
@@ -237,8 +312,10 @@ def source_candidates():
             "decision": (
                 "Independent grouped cry-domain stress candidate for adaptive "
                 "pretraining or robustness tests. It has no pain-event or "
-                "cry-cause labels and has not yet been downloaded or "
-                "near-duplicate audited."
+                "cry-cause labels. A remote content audit found 260 exact CRC "
+                "duplicate groups: 151 same-baby pairs separated by exactly "
+                "151 sequence numbers and 109 cross-baby pairs. It had zero "
+                "exact filename overlap with the current training cache."
             ),
         },
         {
@@ -386,9 +463,10 @@ def source_candidates():
             "noncause_or_domain_candidate": True,
             "decision": (
                 "Potential independent non-cause or vocal-type stress set. "
-                "The archive could not yet be downloaded because the Figshare "
-                "API/download endpoint returned a WAF/403 response; grouping "
-                "and deduplication remain unaudited."
+                "The OpenAlex/OAI record exposes 237 WAV links even though the "
+                "Figshare download endpoint returns WAF/403. Labels are vocal "
+                "types and the file-to-infant grouping remains unclear, so "
+                "deduplication cannot yet qualify it for evaluation."
             ),
         },
         {
@@ -704,12 +782,20 @@ def main():
         "give_public_examples": audit,
         "source_candidates": source_candidates(),
         "conclusion": (
-            "No newly reviewed public source is eligible for another "
-            "independent pain/cause training round. USF-MNPAD-I and the "
-            "Ubenwa trigger subset are stronger clinical validation leads but "
-            "remain access-controlled. BABYCRY-UJM-AXA is the best new public "
-            "grouped domain-stress source and still needs a full download and "
-            "duplicate audit before use."
+            "ENESBabyCries is the strongest newly found independent "
+            "three-cause validation source, subject to its raw-audio license. "
+            "Its dedicated audit found zero exact overlap with training but "
+            "also exposed a major generalization gap: candidate v2 scored "
+            "7.59%, the existing production SVC 25.57%, and the majority "
+            "baseline 39.82%. IFPaLVD is not "
+            "independent because it is already represented in the training "
+            "cache. USF-MNPAD-I and the Ubenwa trigger subset remain stronger "
+            "clinical validation leads but are access-controlled. "
+            "deBarbaroFussCry is the strongest new independent "
+            "fuss/cry/non-distress candidate for false-trigger testing, "
+            "pending authenticated access. "
+            "BABYCRY-UJM-AXA has substantial duplicate structure and is only "
+            "a detection/domain-stress source."
         ),
         "elapsed_seconds": None,
     }
