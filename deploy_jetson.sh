@@ -58,11 +58,17 @@ if [ ! -f ~/.config/cry-agent/models/cry_classifier.joblib ]; then
     # If datasets are cached, retrain
     python3 train_combined_v2.py || {
         echo "Cannot train — datasets not available."
-        echo "Copy model from dev machine:"
-        echo "  scp ~/.config/cry-agent/models/*.joblib jetson@<IP>:~/.config/cry-agent/models/"
+        echo "Copy the complete model tree from the dev machine"
+        echo "(nested contracts and JSON metadata included):"
+        echo "  rsync -a ~/.config/cry-agent/models/ jetson@<IP>:~/.config/cry-agent/models/"
     }
 else
     echo "Model found."
+fi
+
+if [ ! -f ~/.config/cry-agent/models/noise_robust_cause/model_config.json ]; then
+    echo "WARNING: nested noise-robust contract missing; the noisy cause"
+    echo "path stays disabled until the full model tree is copied."
 fi
 
 # 5. Camera check

@@ -13,7 +13,7 @@ the existing household environment regression suite.
 | `noise_aug_clean2` | 77.5% / 28.0% | 70.5% / 25.7% | 63.3% / 26.3% |
 
 Selected mode: `noise_aug`.
-External fold-1 mixture accuracy: 5/12.
+Noise-model direct accuracy on reserved fold-1 mixtures: 5/12.
 
 | Mixture | Expected | Predicted | Confidence |
 |---|---|---|---:|
@@ -30,6 +30,7 @@ External fold-1 mixture accuracy: 5/12.
 | `realmix_05_discomfort_laughing_8db.wav` | discomfort | hungry | 0.994 |
 | `realmix_06_hungry_door_wood_creaks_8db.wav` | hungry | hungry | 0.716 |
 
-The external challenge is reported after selection and is not used to
-choose the model. A noisy secondary model is only useful if it also
-preserves clean recording-level performance.
+This is the noise model alone, not the end-to-end stack; the primary
+classifier and gates have their own source-disjoint environment report.
+A noisy secondary model is only useful if it also preserves clean
+recording-level performance.

@@ -35,6 +35,12 @@ from test_environment_audio import (
 )
 from train_augmented import featurize, make_pipeline
 from train_combined_v2 import SR, extract_features, segs
+from external_challenges import (
+    ENVIRONMENT_REGRESSION_FOLDS,
+    challenge_source_files,
+    environment_regression_background_names,
+    validate_challenge_paths,
+)
 
 CLEAN_CACHE = os.path.expanduser(os.environ.get(
     "CRY_AGENT_CLEAN_CACHE",
@@ -52,21 +58,36 @@ ESC50_PARQUET = os.path.expanduser("~/cry-data/esc50/esc50-0.parquet")
 ENV_MANIFEST = "test_audio/environment/manifest.json"
 ENV_DIR = "test_audio/environment"
 CHALLENGE_MANIFEST = "manifests/environment_challenge_sources.json"
-CHALLENGE_MANIFEST_SCHEMA = "cry-agent-external-challenge-sources-v1"
 REPORT_JSON = os.environ.get(
     "CRY_AGENT_NOISE_REPORT_JSON", "reports/noise_robust_cause.json"
 )
 REPORT_MD = os.environ.get(
     "CRY_AGENT_NOISE_REPORT_MD", "reports/noise_robust_cause.md"
 )
-MODEL_DIR = os.path.expanduser(os.environ.get(
-    "CRY_AGENT_NOISE_MODEL_DIR",
-    "~/.config/cry-agent/models/noise_robust_cause",
+PRIMARY_MODEL_DIR = os.path.expanduser(os.environ.get(
+    "CRY_AGENT_MODEL_DIR",
+    "~/.config/cry-agent/models",
 ))
+
+
+def default_noise_model_dir(primary_model_dir=None):
+    """Resolve the nested noise contract under the deployed model tree."""
+    primary = primary_model_dir or os.path.expanduser(os.environ.get(
+        "CRY_AGENT_MODEL_DIR",
+        "~/.config/cry-agent/models",
+    ))
+    return os.path.expanduser(os.environ.get(
+        "CRY_AGENT_NOISE_MODEL_DIR",
+        os.path.join(primary, "noise_robust_cause"),
+    ))
+
+
+MODEL_DIR = default_noise_model_dir(PRIMARY_MODEL_DIR)
 MODEL_FILENAME = "noise_robust_cause.joblib"
 ENCODER_FILENAME = "noise_robust_label_encoder.joblib"
 CONFIG_FILENAME = "model_config.json"
 REPORT_FILENAME = "noise_robust_cause.json"
+ARTIFACT_REPORT_FILENAME = "noise_robust_cause_report.json"
 
 BACKGROUND_CATEGORIES = (
     "vacuum_cleaner",
@@ -86,27 +107,7 @@ MODES = ("baseline", "noise_aug", "noise_aug_clean2")
 
 
 def challenge_exclusions(manifest_path=CHALLENGE_MANIFEST):
-    manifest_path = os.path.abspath(os.path.expanduser(manifest_path))
-    if not os.path.isfile(manifest_path):
-        raise FileNotFoundError(
-            f"challenge source manifest is required: {manifest_path}"
-        )
-    with open(manifest_path, encoding="utf-8") as handle:
-        manifest = json.load(handle)
-    if manifest.get("schema") != CHALLENGE_MANIFEST_SCHEMA:
-        raise ValueError(
-            f"{manifest_path}: unexpected schema {manifest.get('schema')!r}"
-        )
-    excluded = {
-        row["source_file"]
-        for row in manifest.get("files", [])
-        if row.get("kind") == "cry_mix"
-        and row.get("source_corpus") == "Donate-a-Cry"
-        and row.get("source_file")
-    }
-    if not excluded:
-        raise ValueError(f"{manifest_path}: no external cry sources found")
-    return excluded
+    return challenge_source_files(manifest_path)
 
 
 def load_clean():
@@ -115,6 +116,7 @@ def load_clean():
     y = data["y"].astype(str)
     source = data["sources"].astype(str)
     files = data["files"].astype(str)
+    validate_challenge_paths(files)
     excluded = challenge_exclusions()
     keep = np.asarray([
         os.path.basename(path) not in excluded for path in files
@@ -300,18 +302,59 @@ def build_noise_bank(
     return X, metadata
 
 
+def _cache_keep_mask(metadata):
+    excluded = challenge_exclusions()
+    backgrounds = environment_regression_background_names()
+    keep = []
+    for row in metadata:
+        source = os.path.basename(str(row.get("file", "")))
+        background = os.path.basename(str(row.get("background", "")))
+        fold = row.get("background_fold")
+        if source in excluded:
+            keep.append(False)
+        elif background in backgrounds:
+            keep.append(False)
+        elif (
+            fold is not None
+            and int(fold) in ENVIRONMENT_REGRESSION_FOLDS
+        ):
+            keep.append(False)
+        else:
+            keep.append(True)
+    return np.asarray(keep, dtype=bool)
+
+
+def filter_cached_bank(X, metadata):
+    """Apply the current challenge contract to cached cache rows."""
+    metadata = list(metadata)
+    keep = _cache_keep_mask(metadata)
+    dropped = len(metadata) - int(keep.sum())
+    if dropped:
+        print(
+            f"  filtered {dropped}/{len(metadata)} cached rows that match "
+            "the current external-challenge exclusions",
+            flush=True,
+        )
+    return X[keep], [row for row, flag in zip(metadata, keep) if flag]
+
+
 def build_cache(jobs, rebuild=False):
     if os.path.exists(NOISE_CACHE) and not rebuild:
         data = np.load(NOISE_CACHE, allow_pickle=True)
         print(f"  cache hit: {NOISE_CACHE}")
+        train_x, train_meta = filter_cached_bank(
+            data["train_x"].astype(np.float32),
+            data["train_meta"].tolist(),
+        )
+        validation_x, validation_meta = filter_cached_bank(
+            data["validation_x"].astype(np.float32),
+            data["validation_meta"].tolist(),
+        )
         return {
-            name: data[name]
-            for name in (
-                "train_x",
-                "train_meta",
-                "validation_x",
-                "validation_meta",
-            )
+            "train_x": train_x,
+            "train_meta": np.asarray(train_meta, dtype=object),
+            "validation_x": validation_x,
+            "validation_meta": np.asarray(validation_meta, dtype=object),
         }
 
     backgrounds = background_sets()
@@ -329,8 +372,11 @@ def build_cache(jobs, rebuild=False):
     )
     if os.path.exists(OLD_NOISE_CACHE):
         old = np.load(OLD_NOISE_CACHE, allow_pickle=True)
-        validation_x = old["validation_x"]
+        validation_x = old["validation_x"].astype(np.float32)
         validation_meta = old["validation_meta"].tolist()
+        validation_x, validation_meta = filter_cached_bank(
+            validation_x, validation_meta
+        )
         print("  reused independent validation bank from v1")
     else:
         validation_x, validation_meta = build_noise_bank(
@@ -341,6 +387,10 @@ def build_cache(jobs, rebuild=False):
             prefix="validation",
             jobs=jobs,
         )
+    train_x, train_meta = filter_cached_bank(train_x, train_meta)
+    validation_x, validation_meta = filter_cached_bank(
+        validation_x, validation_meta
+    )
     os.makedirs(os.path.dirname(NOISE_CACHE), exist_ok=True)
     np.savez_compressed(
         NOISE_CACHE,
@@ -694,7 +744,8 @@ def write_report(path_json, path_md, report):
     lines.extend([
         "",
         f"Selected mode: `{report['selected_mode']}`.",
-        f"External fold-1 mixture accuracy: {correct}/{len(external)}.",
+        f"Noise-model direct accuracy on reserved fold-1 mixtures: "
+        f"{correct}/{len(external)}.",
         "",
         "| Mixture | Expected | Predicted | Confidence |",
         "|---|---|---|---:|",
@@ -706,9 +757,10 @@ def write_report(path_json, path_md, report):
         )
     lines.extend([
         "",
-        "The external challenge is reported after selection and is not used to",
-        "choose the model. A noisy secondary model is only useful if it also",
-        "preserves clean recording-level performance.",
+        "This is the noise model alone, not the end-to-end stack; the primary "
+        "classifier and gates have their own source-disjoint environment "
+        "report. A noisy secondary model is only useful if it also preserves "
+        "clean recording-level performance.",
         "",
     ])
     with open(path_md, "w", encoding="utf-8") as handle:
@@ -723,7 +775,7 @@ def write_artifacts(output_dir, model, encoder, config, report):
         "model": os.path.join(output_dir, MODEL_FILENAME),
         "label_encoder": os.path.join(output_dir, ENCODER_FILENAME),
         "config": os.path.join(output_dir, CONFIG_FILENAME),
-        "report": os.path.join(output_dir, REPORT_FILENAME),
+        "report": os.path.join(output_dir, ARTIFACT_REPORT_FILENAME),
     }
     joblib.dump(model, paths["model"])
     joblib.dump(encoder, paths["label_encoder"])

@@ -1,0 +1,69 @@
+{
+  "schema": "cry-agent-environment-regression-backgrounds-v1",
+  "files": [
+    {
+      "kind": "background",
+      "source_corpus": "ESC-50",
+      "category": "vacuum_cleaner",
+      "source_file": "1-100210-A-36.wav",
+      "environment_file": "realenv_01_vacuum_cleaner.wav",
+      "source_sha256_16": "f97e97b0fe0afce3"
+    },
+    {
+      "kind": "background",
+      "source_corpus": "ESC-50",
+      "category": "washing_machine",
+      "source_file": "1-21896-A-35.wav",
+      "environment_file": "realenv_02_washing_machine.wav",
+      "source_sha256_16": "1b4210c50a01caba"
+    },
+    {
+      "kind": "background",
+      "source_corpus": "ESC-50",
+      "category": "rain",
+      "source_file": "1-17367-A-10.wav",
+      "environment_file": "realenv_03_rain.wav",
+      "source_sha256_16": "d732acd2e0c7c404"
+    },
+    {
+      "kind": "background",
+      "source_corpus": "ESC-50",
+      "category": "clock_tick",
+      "source_file": "1-21934-A-38.wav",
+      "environment_file": "realenv_04_clock_tick.wav",
+      "source_sha256_16": "8d26e40e0e382b0d"
+    },
+    {
+      "kind": "background",
+      "source_corpus": "ESC-50",
+      "category": "keyboard_typing",
+      "source_file": "1-137-A-32.wav",
+      "environment_file": "realenv_05_keyboard_typing.wav",
+      "source_sha256_16": "d68e4716f74f073b"
+    },
+    {
+      "kind": "background",
+      "source_corpus": "ESC-50",
+      "category": "door_wood_creaks",
+      "source_file": "1-51805-A-33.wav",
+      "environment_file": "realenv_06_door_wood_creaks.wav",
+      "source_sha256_16": "4cb5f7267a35b54e"
+    },
+    {
+      "kind": "background",
+      "source_corpus": "ESC-50",
+      "category": "footsteps",
+      "source_file": "1-155858-A-25.wav",
+      "environment_file": "realenv_07_footsteps.wav",
+      "source_sha256_16": "cb90f52c7fe7d0d9"
+    },
+    {
+      "kind": "background",
+      "source_corpus": "ESC-50",
+      "category": "laughing",
+      "source_file": "1-1791-A-26.wav",
+      "environment_file": "realenv_08_laughing.wav",
+      "source_sha256_16": "dc6cd665f3d20eed"
+    }
+  ]
+}

@@ -1,32 +1,49 @@
 {
   "model": "/Users/mubao/.config/cry-agent/models/cry_gate.joblib",
   "features": 95,
-  "positives": 2943,
-  "negatives": 1962,
-  "cv_auc": 0.9933448264362634,
-  "threshold": 0.07,
+  "positives": 2919,
+  "negatives": 1946,
+  "cv_auc": 0.9945446312931867,
+  "threshold": 0.63,
   "cv": {
-    "threshold": 0.07,
-    "tpr": 0.9913419913419913,
-    "fpr": 0.14175133043057572,
-    "accuracy": 0.9370808678500986
+    "threshold": 0.425,
+    "tpr": 0.9798251513113652,
+    "fpr": 0.04972650422675286,
+    "accuracy": 0.9679037111334002
   },
-  "cross_corpus_auc": 0.8612755773801144,
+  "cross_corpus_auc": 0.8588956399870106,
   "cross_corpus": {
-    "threshold": 0.07,
-    "tpr": 0.5734094616639478,
+    "threshold": 0.065,
+    "tpr": 0.5580808080808081,
     "fpr": 0.048223350253807105,
-    "accuracy": 0.6654320987654321
+    "accuracy": 0.6561314791403287
   },
   "max_fpr": 0.05,
-  "negatives_source": "ESC-50 fold shard 0, excluding crying_baby",
-  "mic_recordings": 33,
-  "mic_samples": 165,
+  "negatives_source": "ESC-50 excluding crying_baby and the exact environment regression backgrounds",
+  "excluded_challenge_source_files": [
+    "1309B82C-F146-46F0-A723-45345AFA6EA8-1430059849-1.0-f-04-hu.wav",
+    "af30880e-5f98-4dc0-b37a-be6b21fa0ba3-1431240072536-1.7-m-26-bu.wav",
+    "d6cda191-4962-4308-9a36-46d5648a95ed-1431700390946-1.7-m-04-bp.wav",
+    "eea17285-4ab9-4d34-a2f5-55fc8c866ac6-1431887695278-1.7-f-26-ti.wav",
+    "f5b29377-7cd6-4688-942c-5a07add39dc5-1437480263225-1.7-f-26-dc.wav"
+  ],
+  "excluded_environment_background_files": [
+    "1-100210-A-36.wav",
+    "1-137-A-32.wav",
+    "1-155858-A-25.wav",
+    "1-17367-A-10.wav",
+    "1-1791-A-26.wav",
+    "1-21896-A-35.wav",
+    "1-21934-A-38.wav",
+    "1-51805-A-33.wav"
+  ],
+  "mic_recordings": 24,
+  "mic_samples": 120,
   "mic_weight": 8.0,
   "real_mic": {
-    "threshold": 0.07,
-    "tpr": 0.7333333333333333,
-    "fpr": 0.2,
-    "accuracy": 0.7757575757575758
+    "threshold": 0.63,
+    "tpr": 0.6909090909090909,
+    "fpr": 0.03076923076923077,
+    "accuracy": 0.8416666666666667
   }
 }

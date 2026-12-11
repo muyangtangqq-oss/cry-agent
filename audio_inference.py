@@ -27,6 +27,7 @@ NOISE_ROBUST_DIRNAME = "noise_robust_cause"
 NOISE_ROBUST_MODEL_FILENAME = "noise_robust_cause.joblib"
 NOISE_ROBUST_ENCODER_FILENAME = "noise_robust_label_encoder.joblib"
 NOISE_ROBUST_CONFIG_FILENAME = "model_config.json"
+NOISE_ROBUST_LEGACY_CONFIG_FILENAME = "noise_robust_cause_config.json"
 NOISE_ROBUST_LEGACY_REPORT_FILENAME = "noise_robust_cause.json"
 NOISE_ROBUST_CONFIG_SCHEMA = "cry-agent-noise-robust-cause-config-v1"
 
@@ -141,8 +142,8 @@ class CryAudioClassifier:
                 meta_path = os.path.join(
                     os.path.dirname(gate_path), "cry_gate.json"
                 )
-                self.cry_gate_meta_path = meta_path
                 if os.path.exists(meta_path):
+                    self.cry_gate_meta_path = meta_path
                     with open(meta_path) as f:
                         meta = json.load(f)
                     self.cry_gate_threshold = float(
@@ -155,8 +156,8 @@ class CryAudioClassifier:
                         "~/.config/cry-agent/cry_gate_calibration.json"
                     ),
                 )
-                self.cry_gate_calibration_path = calib_path
                 if os.path.exists(calib_path):
+                    self.cry_gate_calibration_path = calib_path
                     with open(calib_path) as f:
                         calib = json.load(f)
                     device = os.environ.get("CRY_AGENT_CRY_GATE_DEVICE")
@@ -302,22 +303,32 @@ class CryAudioClassifier:
                 NOISE_ROBUST_MODEL_FILENAME,
                 NOISE_ROBUST_ENCODER_FILENAME,
                 NOISE_ROBUST_CONFIG_FILENAME,
+                False,
+            ),
+            (
+                primary_dir,
+                NOISE_ROBUST_MODEL_FILENAME,
+                NOISE_ROBUST_ENCODER_FILENAME,
+                NOISE_ROBUST_LEGACY_CONFIG_FILENAME,
+                True,
             ),
             (
                 primary_dir,
                 NOISE_ROBUST_MODEL_FILENAME,
                 NOISE_ROBUST_ENCODER_FILENAME,
                 NOISE_ROBUST_LEGACY_REPORT_FILENAME,
-            ),
-            (
-                MODEL_DIR,
-                NOISE_ROBUST_MODEL_FILENAME,
-                NOISE_ROBUST_ENCODER_FILENAME,
-                NOISE_ROBUST_LEGACY_REPORT_FILENAME,
+                True,
             ),
         ]
         seen = set()
-        for directory, model_name, encoder_name, config_name in candidates:
+        saw_artifact = False
+        for (
+            directory,
+            model_name,
+            encoder_name,
+            config_name,
+            legacy_layout,
+        ) in candidates:
             paths = (
                 os.path.abspath(os.path.join(directory, model_name)),
                 os.path.abspath(os.path.join(directory, encoder_name)),
@@ -329,7 +340,15 @@ class CryAudioClassifier:
             present = [os.path.isfile(path) for path in paths]
             if not any(present):
                 continue
+            saw_artifact = True
             if not all(present):
+                model_ok, encoder_ok, config_ok = present
+                if model_ok == encoder_ok and not (
+                    config_ok and not model_ok
+                ):
+                    # The model and encoder exist but this candidate's
+                    # config filename does not; try the next spelling.
+                    continue
                 missing = [
                     path for path, exists in zip(paths, present) if not exists
                 ]
@@ -337,9 +356,26 @@ class CryAudioClassifier:
                     "incomplete noise-robust artifact contract; missing "
                     f"{missing}"
                 )
-            return (
-                *paths,
-                config_name == NOISE_ROBUST_LEGACY_REPORT_FILENAME,
+            if config_name == NOISE_ROBUST_LEGACY_REPORT_FILENAME:
+                with open(paths[2], encoding="utf-8") as handle:
+                    legacy_config = json.load(handle)
+                if (
+                    not isinstance(legacy_config, dict)
+                    or legacy_config.get("noise_robust_cause") is not True
+                ):
+                    raise ValueError(
+                        f"{paths[2]} is not a noise-robust config; flat "
+                        "layouts must use "
+                        f"{NOISE_ROBUST_LEGACY_CONFIG_FILENAME}"
+                    )
+            return (*paths, legacy_layout)
+        if saw_artifact:
+            raise FileNotFoundError(
+                "incomplete noise-robust artifact contract; expected config "
+                f"{NOISE_ROBUST_CONFIG_FILENAME} in "
+                f"{os.path.join(primary_dir, NOISE_ROBUST_DIRNAME)} or "
+                f"{NOISE_ROBUST_LEGACY_CONFIG_FILENAME} / "
+                f"{NOISE_ROBUST_LEGACY_REPORT_FILENAME} in {primary_dir}"
             )
         return None
 
@@ -460,6 +496,7 @@ class CryAudioClassifier:
                 "cry_gate_enabled": self.cry_gate is not None,
                 "cry_gate_threshold": self.cry_gate_threshold,
                 "cry_gate_device": self.cry_gate_device,
+                "ood_detector_enabled": self.ood is not None,
                 "non_cry_gate_enabled": self.non_cry_gate is not None,
                 "non_cry_threshold": self.non_cry_threshold,
                 "non_cry_primary_max": self.non_cry_primary_max,

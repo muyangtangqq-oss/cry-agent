@@ -26,14 +26,23 @@ from sklearn.ensemble import ExtraTreesClassifier
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold
 
+from external_challenges import (
+    challenge_source_files,
+    environment_regression_background_files,
+    environment_regression_background_names,
+    is_reserved_training_source,
+    validate_challenge_paths,
+)
 from train_combined_v2 import extract_features, segs
 
 POS_CACHE = os.path.expanduser("~/.cache/cry-agent/train8_peak.npz")
 NEG_CACHE = os.path.expanduser("~/.cache/cry-agent/cry_gate_neg.npz")
 MIC_DIR = os.path.expanduser("~/.cache/cry-agent/gate_mic")
-MODEL_DIR = os.path.expanduser("~/.config/cry-agent/models")
+MODEL_DIR = os.path.expanduser(os.environ.get(
+    "CRY_AGENT_MODEL_DIR",
+    "~/.config/cry-agent/models",
+))
 CHALLENGE_MANIFEST = "manifests/environment_challenge_sources.json"
-CHALLENGE_MANIFEST_SCHEMA = "cry-agent-external-challenge-sources-v1"
 
 
 def make_model(seed=42, trees=260):
@@ -54,62 +63,49 @@ def non_cry_probability(model, features):
 
 
 def challenge_exclusions(manifest_path):
-    manifest_path = os.path.abspath(os.path.expanduser(manifest_path))
-    if not os.path.isfile(manifest_path):
-        raise FileNotFoundError(
-            f"challenge source manifest is required: {manifest_path}"
-        )
-    with open(manifest_path, encoding="utf-8") as handle:
-        manifest = json.load(handle)
-    if manifest.get("schema") != CHALLENGE_MANIFEST_SCHEMA:
-        raise ValueError(
-            f"{manifest_path}: unexpected schema {manifest.get('schema')!r}"
-        )
-    excluded = {
-        row["source_file"]
-        for row in manifest.get("files", [])
-        if row.get("kind") == "cry_mix"
-        and row.get("source_corpus") == "Donate-a-Cry"
-        and row.get("source_file")
-    }
-    if not excluded:
-        raise ValueError(f"{manifest_path}: no external cry sources found")
-    return excluded
+    return challenge_source_files(manifest_path)
 
 
 def load_public_data(excluded_positive_files):
     positive = np.load(POS_CACHE, allow_pickle=True)
     negative = np.load(NEG_CACHE, allow_pickle=True)
     files = positive["files"].astype(str)
+    validate_challenge_paths(files)
     keep_positive = np.asarray([
         os.path.basename(path) not in excluded_positive_files
         for path in files
     ])
+    excluded_backgrounds = environment_regression_background_names()
+    keep_negative = np.asarray([
+        os.path.basename(str(value)) not in excluded_backgrounds
+        for value in negative["clip"].astype(str)
+    ])
     X = np.vstack([
         positive["X"][keep_positive].astype(np.float32),
-        negative["X"].astype(np.float32),
+        negative["X"][keep_negative].astype(np.float32),
     ])
     y = np.r_[
         np.ones(int(keep_positive.sum()), dtype=int),
-        np.zeros(len(negative["X"]), dtype=int),
+        np.zeros(int(keep_negative.sum()), dtype=int),
     ]
     groups = np.r_[
         np.char.add("cry:", files[keep_positive]),
-        np.char.add("neg:", negative["clip"].astype(str)),
+        np.char.add("neg:", negative["clip"].astype(str)[keep_negative]),
     ]
     categories = np.r_[
         np.full(int(keep_positive.sum()), "cry", dtype=object),
-        negative["category"].astype(str).astype(object),
+        negative["category"].astype(str).astype(object)[keep_negative],
     ]
     sources = np.r_[
         positive["sources"][keep_positive].astype(str),
-        np.full(len(negative["X"]), "esc50", dtype=str),
+        np.full(int(keep_negative.sum()), "esc50", dtype=str),
     ]
     weights = np.ones(len(y), dtype=np.float64)
     return X, y, groups, categories, sources, weights
 
 
-def load_mic_data(mic_dir, weight):
+def load_mic_data(mic_dir, weight, excluded=None):
+    excluded = set(excluded or ())
     meta_path = os.path.join(mic_dir, "meta.json")
     if not os.path.exists(meta_path):
         return (
@@ -125,6 +121,8 @@ def load_mic_data(mic_dir, weight):
         metadata = json.load(handle)
     features, labels, groups, categories, sources = [], [], [], [], []
     for row in metadata:
+        if is_reserved_training_source(row["file"], excluded):
+            continue
         path = os.path.join(mic_dir, row["file"])
         if not os.path.exists(path):
             continue
@@ -316,8 +314,10 @@ def write_markdown(path, metadata):
         "high and the primary cry-gate probability remains below the configured "
         "upper bound. This preserves high-certainty cries.",
         "",
-        "The external 28-file environment challenge is evaluated separately by "
-        "`test_environment_audio.py` and is not used to choose the threshold.",
+        "The five external cry sources and the eight ESC-50 background "
+        "recordings in the environment regression suite are excluded from "
+        "training, threshold selection, and the final fit. The challenge is "
+        "evaluated separately by `test_environment_audio.py`.",
         "",
     ])
     with open(path, "w", encoding="utf-8") as handle:
@@ -345,7 +345,9 @@ def main():
     excluded = challenge_exclusions(args.challenge_manifest)
     X, y, groups, categories, sources, weights = load_public_data(excluded)
     if not args.no_mic:
-        mic = load_mic_data(args.mic_dir, args.mic_weight)
+        mic = load_mic_data(
+            args.mic_dir, args.mic_weight, excluded=excluded
+        )
         if len(mic[1]):
             X = np.vstack([X, mic[0]])
             y = np.r_[y, mic[1]]
@@ -399,6 +401,9 @@ def main():
             "non_cry": int((y == 0).sum()),
         },
         "excluded_challenge_positive_files": sorted(excluded),
+        "excluded_environment_background_files": sorted(
+            environment_regression_background_files()
+        ),
         "validation": {
             "method": "StratifiedGroupKFold by source recording",
             "folds": args.folds,
@@ -414,7 +419,10 @@ def main():
         "mic_weight": args.mic_weight if not args.no_mic else 0.0,
         "input_sources": {
             "cry": "Donate-a-Cry, InfantCry-DBL, DynamicSuperb",
-            "non_cry": "ESC-50 excluding crying_baby",
+            "non_cry": (
+                "ESC-50 excluding crying_baby and the exact environment "
+                "regression backgrounds"
+            ),
             "hard_negatives": "device-recorded noise, speech and ambient clips",
         },
     }
