@@ -627,6 +627,193 @@ def source_candidates():
             ),
         },
         {
+            "id": "dynamic_superb_parquet",
+            "name": "Hugging Face DynamicSuperb infant-cry parquet",
+            "url": (
+                "https://huggingface.co/datasets/"
+                "DynamicSuperb/Infant_Crying_Classification_Dataset"
+            ),
+            "labels": (
+                "Hungry, needs burping, belly pain, discomfort, tired, lonely, "
+                "cold/hot, scared, and don't know"
+            ),
+            "groups": (
+                "414 embedded CAF files; no infant, session, upstream-source, "
+                "or clinical outcome field"
+            ),
+            "license": "no license in the dataset card or mirror metadata",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Rejected as independent evidence. The current training cache "
+                "already has 354 DynamicSuperb recordings with 2,079 segments "
+                "under source `dynamic`. The parquet has exactly 354 labeled "
+                "rows after removing 60 `don't know` rows. All 2,079 labeled "
+                "segments reach >=0.999 feature similarity to those cached "
+                "recordings, and 353 unique labeled files have exact decoded-"
+                "PCM matches (one additional row is an internal duplicate)."
+            ),
+        },
+        {
+            "id": "fusscry_github_sample",
+            "name": "Public fuss/cry event-label sample",
+            "url": "https://github.com/longhornyash/fusscry-sample-dataset",
+            "labels": (
+                "Event intervals for fuss, cry, scream, and laugh; the README "
+                "describes a separate non-distress class"
+            ),
+            "groups": (
+                "Label archive exposes nine participant directories; no age, "
+                "recording protocol, upstream source, or license"
+            ),
+            "license": "none stated",
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Not auditable. The repository publishes small event-label CSVs, "
+                "but its only linked sample-audio Drive file returns `the owner "
+                "hasn't given you permission to download this file`. Raw audio "
+                "rights, infant ages, and source provenance are also unstated."
+            ),
+        },
+        {
+            "id": "ntu_neonate_three_cause",
+            "name": "NTU neonatal sleep/hunger/discomfort corpus",
+            "url": "https://doi.org/10.1155/2021/7517313",
+            "labels": (
+                "Sleepy, hunger, and discomfort cries; the paper describes the "
+                "third group as pain-induced in the acquisition section"
+            ),
+            "groups": (
+                "29 neonates aged 1-10 days and 1,002 cries from a National "
+                "Taiwan University Hospital Yunlin Branch study"
+            ),
+            "license": "no public audio artifact or reuse grant located",
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "A meaningful independent cause-labelled clinical lead, but only "
+                "the article and aggregate tables are public. No dataset DOI, "
+                "download, infant-to-file manifest, or audio license was found, "
+                "so it cannot be downloaded or audited."
+            ),
+        },
+        {
+            "id": "brown_pain_poster",
+            "name": "Brown pain versus non-pain infant-cry poster",
+            "url": "https://doi.org/10.7301/Z0J67DWC",
+            "labels": "Poster reports pain-induced versus non-pain-induced cry work",
+            "groups": "No public recordings or file manifest",
+            "license": "poster record only",
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Rejected for audio evaluation. The Brown repository item is a "
+                "single PDF poster and exposes no audio datastream."
+            ),
+        },
+        {
+            "id": "baby2020",
+            "name": "Baby2020 infant-cry database",
+            "url": "https://doi.org/10.1109/ICCCS52626.2021.9449246",
+            "labels": (
+                "Hungry, sleepy, and wakeup cries, with parent or clinical "
+                "staff labels"
+            ),
+            "groups": (
+                "5,540 clips from over 100 healthy infants aged 0-3 months; "
+                "structured filenames retain infant and segment information"
+            ),
+            "license": "no public audio artifact or reuse grant located",
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "A strong independent everyday-cause lead, but the authors "
+                "describe it as a developing private database. No public "
+                "download, file manifest, or audio license was located. The "
+                "later 2,190-clip 0-3 month subset is a source-selection "
+                "question, not a new independent corpus."
+            ),
+        },
+        {
+            "id": "baby_chillanto",
+            "name": "Baby Chillanto clinical cry database",
+            "url": "https://doi.org/10.1109/MICAI.2008.73",
+            "labels": (
+                "Medical-doctor labels for asphyxia, deafness, hunger, normal, "
+                "and pain cries"
+            ),
+            "groups": (
+                "2,267 one-second cries from newborn to nine-month-old "
+                "infants in the published experimental subset"
+            ),
+            "license": "access provided by the originating researchers",
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "A clinically important pain-validation lead if a legally "
+                "obtained local copy appears. Mirrors and pipeline repositories "
+                "do not provide a public license or an infant/session manifest, "
+                "so no download was attempted."
+            ),
+        },
+        {
+            "id": "jbpe_512_repackage",
+            "name": "J-BPE 512-recording infant-cry benchmark",
+            "url": "https://doi.org/10.18287/JBPE26.12.030305",
+            "labels": (
+                "Hungry, needs burping, belly pain, discomfort, tired, lonely, "
+                "cold/hot, and scared"
+            ),
+            "groups": (
+                "512 recordings attributed to the Baby Cry Sense mirror; no "
+                "infant, session, upstream-recording, or clinical field"
+            ),
+            "license": "paper does not establish raw-audio reuse rights",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Rejected as independent evidence. Its eight labels and files "
+                "trace to the already audited Kaggle `mennaahmed23/"
+                "baby-cry-dataset` mirror, which is a repackage with no "
+                "upstream grouping or clinical validation."
+            ),
+        },
+        {
+            "id": "crystal_reanalysis",
+            "name": "CRYSTAL infant-grouped Donate-a-Cry reanalysis",
+            "url": "https://doi.org/10.5281/zenodo.24523535",
+            "labels": (
+                "Five parent-tagged Donate-a-Cry reasons with grouped folds, "
+                "calibration, and abstention outputs"
+            ),
+            "groups": (
+                "Existing Donate-a-Cry recordings grouped by its app-instance "
+                "identifier; no new independent audio"
+            ),
+            "license": (
+                "code, folds, and outputs CC BY 4.0; Donate-a-Cry source terms "
+                "continue to apply"
+            ),
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Not a new data source. It is a useful grouped-evaluation "
+                "reference on Donate-a-Cry, which already contributes 2,492 "
+                "training segments under source `donate`. Its reported weak "
+                "macro-F1 does not establish external performance for this "
+                "system."
+            ),
+        },
+        {
             "id": "dryad_caregiver_infant",
             "name": "Dryad caregiver-infant naturalistic recordings",
             "url": "https://doi.org/10.5061/dryad.612jm6473",
@@ -991,7 +1178,13 @@ def main():
             " The public Warlaumont home-vocalization slice is accepted only "
             "as another subject-grouped non-cause stress set: its labels cover "
             "vocalization types and adult utterance direction, not cry cause "
-            "or pain."
+            "or pain. Baby2020 and Baby Chillanto remain potentially useful "
+            "cause and clinical-pain leads, but neither now exposes an "
+            "auditable public audio package with grouping and reuse terms. "
+            "The J-BPE benchmark is another repackage of a previously audited "
+            "Kaggle mirror, while CRYSTAL adds grouped methods and outputs on "
+            "the existing Donate-a-Cry source rather than new independent "
+            "audio."
         ),
         "elapsed_seconds": None,
     }

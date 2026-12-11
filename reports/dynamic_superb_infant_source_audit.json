@@ -1,0 +1,363 @@
+{
+  "schema": "cry-agent-dynamic-superb-source-audit-v1",
+  "playback": "none",
+  "scope": "Metadata, embedded-byte hashes, offline CAF-to-PCM decoding, and 95-dimensional acoustic features. No audio output device was opened and no raw audio was written into the repository.",
+  "source": {
+    "name": "DynamicSuperb Infant Crying Classification Dataset",
+    "url": "https://huggingface.co/datasets/DynamicSuperb/Infant_Crying_Classification_Dataset",
+    "parquet": "/Users/mubao/cry-agent-data/hf_dynamsuperb_infant/test.parquet",
+    "parquet_sha256": "07063972565e76e4c68f115d5651b8395d9884c4ae97b416a743c0be1507d309",
+    "license_metadata_present": false,
+    "provenance_metadata_present": false,
+    "infant_or_session_grouping_present": false,
+    "label_semantics": "Nine uploader-provided everyday-state labels. Pain is the 'belly pain' class and is not a clinical pain rating. A 60-row 'don't know' class has no cause label."
+  },
+  "inventory": {
+    "files": 414,
+    "labeled_cause_files": 354,
+    "unknown_files": 60,
+    "segments": 2439,
+    "labels": {
+      "belly pain": 17,
+      "cold/hot": 2,
+      "discomfort": 22,
+      "don't know": 60,
+      "hungry": 257,
+      "lonely": 6,
+      "needs burping": 9,
+      "scared": 2,
+      "tired": 39
+    },
+    "mapped_cause_counts": {
+      "burp": 9,
+      "discomfort": 22,
+      "hungry": 257,
+      "lonely": 6,
+      "pain": 17,
+      "sleepy": 39,
+      "startle": 2,
+      "temperature": 2
+    },
+    "container_bytes": 25867330,
+    "duration_seconds": 2843.716,
+    "sample_rates": {
+      "16000.0": 414
+    },
+    "format_ids": {
+      "ima4": 414
+    },
+    "format_flags": {
+      "0": 414
+    },
+    "channels": {
+      "1": 414
+    }
+  },
+  "duplicate_checks": {
+    "byte_duplicate_groups": 1,
+    "byte_duplicate_files": 2,
+    "pcm_duplicate_groups": 1,
+    "pcm_duplicate_files": 2,
+    "examples": [
+      {
+        "sha256": "12c64567531fbbab19766e30ebd3e507aba5ee6791921cf78845beb5308ccd4b",
+        "files": [
+          "audio311",
+          "audio412"
+        ]
+      }
+    ],
+    "exact_training_byte_matches": 0,
+    "exact_training_pcm_matches": 353,
+    "candidate_segments_at_feature_threshold": {
+      "0.999": 2079,
+      "0.995": 2079,
+      "0.99": 2079,
+      "0.98": 2079,
+      "0.95": 2079
+    },
+    "candidate_segments_near_dynamic_training_at_threshold": {
+      "0.999": 2079,
+      "0.995": 2079,
+      "0.99": 2079,
+      "0.98": 2079,
+      "0.95": 2079
+    },
+    "nearest_training_dynamic_share": 0.852399,
+    "top_training_matches": [
+      {
+        "file": "audio329",
+        "label": "hungry",
+        "segment_index": 2,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0253.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio374",
+        "label": "tired",
+        "segment_index": 3,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/sleepy/clip_0303.wav",
+        "reference_labels": [
+          "sleepy"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio405",
+        "label": "belly pain",
+        "segment_index": 5,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/pain/clip_0338.wav",
+        "reference_labels": [
+          "pain"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio142",
+        "label": "hungry",
+        "segment_index": 1,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0048.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio149",
+        "label": "hungry",
+        "segment_index": 5,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0055.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio15",
+        "label": "needs burping",
+        "segment_index": 3,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/burp/clip_0056.wav",
+        "reference_labels": [
+          "burp"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio26",
+        "label": "hungry",
+        "segment_index": 2,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0177.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio335",
+        "label": "needs burping",
+        "segment_index": 2,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/burp/clip_0260.wav",
+        "reference_labels": [
+          "burp"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio319",
+        "label": "tired",
+        "segment_index": 3,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/sleepy/clip_0242.wav",
+        "reference_labels": [
+          "sleepy"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio240",
+        "label": "hungry",
+        "segment_index": 5,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0156.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio128",
+        "label": "tired",
+        "segment_index": 1,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/sleepy/clip_0032.wav",
+        "reference_labels": [
+          "sleepy"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio164",
+        "label": "hungry",
+        "segment_index": 0,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0071.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio128",
+        "label": "tired",
+        "segment_index": 0,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/sleepy/clip_0032.wav",
+        "reference_labels": [
+          "sleepy"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio286",
+        "label": "hungry",
+        "segment_index": 2,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0206.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio66",
+        "label": "discomfort",
+        "segment_index": 0,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/discomfort/clip_0377.wav",
+        "reference_labels": [
+          "discomfort"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio381",
+        "label": "hungry",
+        "segment_index": 5,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0311.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio171",
+        "label": "hungry",
+        "segment_index": 3,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0079.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio307",
+        "label": "discomfort",
+        "segment_index": 1,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/discomfort/clip_0229.wav",
+        "reference_labels": [
+          "discomfort"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio264",
+        "label": "hungry",
+        "segment_index": 1,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/hungry/clip_0182.wav",
+        "reference_labels": [
+          "hungry"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      },
+      {
+        "file": "audio394",
+        "label": "discomfort",
+        "segment_index": 3,
+        "reference": "/Users/mubao/cry-data/full/data/dynamic-superb/discomfort/clip_0325.wav",
+        "reference_labels": [
+          "discomfort"
+        ],
+        "reference_sources": [
+          "dynamic"
+        ],
+        "similarity": 1.0
+      }
+    ]
+  },
+  "training_reference": {
+    "cache": "/Users/mubao/.cache/cry-agent/train8_peak_pain_v3_capped4.npz",
+    "segments": 9565,
+    "dynamic_candidate_recordings": 354,
+    "dynamic_segments": 2079
+  },
+  "decision": {
+    "independent": false,
+    "cause_training_candidate": false,
+    "pain_evaluation_candidate": false,
+    "reason": "The current training cache already contains DynamicSuperb under source 'dynamic'. The parquet's nine label names map directly onto the seven cached DynamicSuperb causes plus two samples, and its 354 labeled rows equal the cached DynamicSuperb recording count. It is therefore a different lossy container for the same source family, not a new independent dataset. There is also no license, upstream manifest, infant/session grouping, or clinical pain label."
+  },
+  "elapsed_seconds": 18.3
+}
