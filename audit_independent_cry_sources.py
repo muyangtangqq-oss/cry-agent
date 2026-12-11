@@ -406,6 +406,65 @@ def source_candidates():
             ),
         },
         {
+            "id": "cried_challenge",
+            "name": "CRIED infant vocalization challenge corpus",
+            "url": "https://doi.org/10.21437/Interspeech.2018-51",
+            "labels": (
+                "Neutral/positive mood vocalization, fussing, and crying; no "
+                "cry cause or clinical-pain outcome"
+            ),
+            "groups": (
+                "5,587 vocalizations from 20 healthy infants recorded at seven "
+                "bi-weekly sessions from 4 to 16 weeks; official leave-one-"
+                "subject-out training and subject-independent test split"
+            ),
+            "license": (
+                "Challenge participants received an End User License "
+                "Agreement. The official ComParE data page states that use "
+                "outside the challenge must be negotiated with the data owner; "
+                "no public raw-audio download or reuse grant is exposed."
+            ),
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": True,
+            "decision": (
+                "Strong closed lead for cry/fuss/non-positive-vocalization "
+                "pressure testing and speaker/session generalization. The "
+                "audio cannot be audited from a public artifact under the "
+                "current access terms. It has no cry-cause or clinical-pain "
+                "label, so even lawful access would support only a vocalization-"
+                "state stress set."
+            ),
+        },
+        {
+            "id": "splan_hospital",
+            "name": "SPLAN hospital infant cry database",
+            "url": "https://doi.org/10.1109/SPed.2015.7343077",
+            "labels": (
+                "Hungry, pain, colic, and eructation; a hospital-collected "
+                "everyday-cause and pain classification set"
+            ),
+            "groups": (
+                "13,373 recordings reported from Sf. Pantelimon Hospital, "
+                "Romania, for infants aged 0-3 months; no public file manifest "
+                "or verified infant/session key was located"
+            ),
+            "license": (
+                "No public raw-audio download, reuse grant, or repository DOI "
+                "was located for the database"
+            ),
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Strong closed three-cause plus pain-validation lead: the 2026 "
+                "survey reports 5,536 hungry, 4,404 pain, 505 eructation, and "
+                "225 colic recordings. It is not auditable until a lawfully "
+                "obtained local package exposes source hashing, infant/session "
+                "grouping, and reuse terms."
+            ),
+        },
+        {
             "id": "osf_father_anger_stimuli",
             "name": "OSF father-anger cry and babble stimuli",
             "url": "https://osf.io/x24az/",
@@ -1445,7 +1504,13 @@ def main():
             "accepts 13/25 non-cry vocalizations, including all four squeals. "
             "That pressure result is exploratory because the examples are "
             "selected, the full audio remains gated, and reuse terms are "
-            "unresolved."
+            "unresolved. CRIED is now the strongest closed pressure-set lead "
+            "for cry/fuss/non-positive vocalizations, with 20 infants and seven "
+            "longitudinal sessions under leave-one-subject-out evaluation, "
+            "while SPLAN is the strongest newly identified closed cause-and-"
+            "pain lead at a reported 13,373 recordings. Neither currently "
+            "exposes original audio under a public reuse grant, so neither can "
+            "be treated as audited data."
         ),
         "elapsed_seconds": None,
     }
