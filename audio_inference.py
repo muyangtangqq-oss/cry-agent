@@ -23,6 +23,12 @@ MODEL_DIR = os.path.expanduser(
 )
 SR = 16000
 SEGMENT_DURATION = 2.0
+NOISE_ROBUST_DIRNAME = "noise_robust_cause"
+NOISE_ROBUST_MODEL_FILENAME = "noise_robust_cause.joblib"
+NOISE_ROBUST_ENCODER_FILENAME = "noise_robust_label_encoder.joblib"
+NOISE_ROBUST_CONFIG_FILENAME = "model_config.json"
+NOISE_ROBUST_LEGACY_REPORT_FILENAME = "noise_robust_cause.json"
+NOISE_ROBUST_CONFIG_SCHEMA = "cry-agent-noise-robust-cause-config-v1"
 
 
 class CryAudioClassifier:
@@ -43,6 +49,11 @@ class CryAudioClassifier:
         self.cry_gate_meta_path = None
         self.cry_gate_calibration_path = None
         self.family_adapter_path = None
+        self.non_cry_gate_path = None
+        self.non_cry_gate_meta_path = None
+        self.noise_robust_cause_path = None
+        self.noise_robust_label_path = None
+        self.noise_robust_model_config_path = None
 
         for path, hint in (
             (self.model_path, "audio classifier model"),
@@ -182,10 +193,12 @@ class CryAudioClassifier:
             )
             non_cry_path = os.path.expanduser(non_cry_path)
             if os.path.exists(non_cry_path):
+                self.non_cry_gate_path = non_cry_path
                 self.non_cry_gate = joblib.load(non_cry_path)
                 non_cry_meta_path = os.path.join(
                     os.path.dirname(non_cry_path), "non_cry_gate.json"
                 )
+                self.non_cry_gate_meta_path = non_cry_meta_path
                 if os.path.exists(non_cry_meta_path):
                     with open(non_cry_meta_path) as handle:
                         metadata = json.load(handle)
@@ -211,27 +224,26 @@ class CryAudioClassifier:
 
         self.noise_robust_cause = None
         self.noise_robust_encoder = None
+        self.noise_robust_config = None
         noise_robust_enabled = os.environ.get(
             "CRY_AGENT_NOISE_ROBUST_CAUSE", "1"
         ).strip().lower() not in ("0", "false", "no")
         if noise_robust_enabled:
-            noise_model_path = os.path.expanduser(os.environ.get(
-                "CRY_AGENT_NOISE_ROBUST_CAUSE_PATH",
-                os.path.join(
-                    os.path.dirname(self.model_path),
-                    "noise_robust_cause.joblib",
-                ),
-            ))
-            noise_label_path = os.path.expanduser(os.environ.get(
-                "CRY_AGENT_NOISE_ROBUST_LABEL_PATH",
-                os.path.join(
-                    os.path.dirname(self.model_path),
-                    "noise_robust_label_encoder.joblib",
-                ),
-            ))
-            if os.path.exists(noise_model_path) and os.path.exists(
-                noise_label_path
-            ):
+            artifact_paths = self._noise_robust_artifact_paths()
+            if artifact_paths is not None:
+                (
+                    noise_model_path,
+                    noise_label_path,
+                    noise_config_path,
+                    legacy_layout,
+                ) = artifact_paths
+                with open(noise_config_path, encoding="utf-8") as handle:
+                    noise_config = json.load(handle)
+                self._validate_noise_robust_config(
+                    noise_config,
+                    noise_config_path,
+                    legacy_layout=legacy_layout,
+                )
                 self.noise_robust_cause = joblib.load(noise_model_path)
                 self.noise_robust_encoder = joblib.load(noise_label_path)
                 noise_classes = [
@@ -243,6 +255,151 @@ class CryAudioClassifier:
                         "noise-robust cause classes do not match primary "
                         f"classes: {noise_classes} vs {self.classes}"
                     )
+                if noise_classes != [
+                    str(value) for value in noise_config["classes"]
+                ]:
+                    raise ValueError(
+                        "noise-robust label encoder does not match its "
+                        f"model config: {noise_classes} vs "
+                        f"{noise_config['classes']}"
+                    )
+                self.noise_robust_cause_path = noise_model_path
+                self.noise_robust_label_path = noise_label_path
+                self.noise_robust_model_config_path = noise_config_path
+                self.noise_robust_config = noise_config
+
+    def _noise_robust_artifact_paths(self):
+        """Resolve the complete three-file noise model contract or none."""
+        explicit = {
+            "model": os.environ.get("CRY_AGENT_NOISE_ROBUST_CAUSE_PATH"),
+            "label_encoder": os.environ.get(
+                "CRY_AGENT_NOISE_ROBUST_LABEL_PATH"
+            ),
+            "config": os.environ.get("CRY_AGENT_NOISE_ROBUST_CONFIG_PATH"),
+        }
+        if any(explicit.values()):
+            missing = [name for name, value in explicit.items() if not value]
+            if missing:
+                raise ValueError(
+                    "noise-robust path overrides must set model, label encoder, "
+                    f"and config together; missing: {missing}"
+                )
+            paths = tuple(
+                os.path.abspath(os.path.expanduser(explicit[name]))
+                for name in ("model", "label_encoder", "config")
+            )
+            missing_files = [path for path in paths if not os.path.isfile(path)]
+            if missing_files:
+                raise FileNotFoundError(
+                    f"noise-robust artifact not found: {missing_files}"
+                )
+            return (*paths, False)
+
+        primary_dir = os.path.dirname(self.model_path)
+        candidates = [
+            (
+                os.path.join(primary_dir, NOISE_ROBUST_DIRNAME),
+                NOISE_ROBUST_MODEL_FILENAME,
+                NOISE_ROBUST_ENCODER_FILENAME,
+                NOISE_ROBUST_CONFIG_FILENAME,
+            ),
+            (
+                primary_dir,
+                NOISE_ROBUST_MODEL_FILENAME,
+                NOISE_ROBUST_ENCODER_FILENAME,
+                NOISE_ROBUST_LEGACY_REPORT_FILENAME,
+            ),
+            (
+                MODEL_DIR,
+                NOISE_ROBUST_MODEL_FILENAME,
+                NOISE_ROBUST_ENCODER_FILENAME,
+                NOISE_ROBUST_LEGACY_REPORT_FILENAME,
+            ),
+        ]
+        seen = set()
+        for directory, model_name, encoder_name, config_name in candidates:
+            paths = (
+                os.path.abspath(os.path.join(directory, model_name)),
+                os.path.abspath(os.path.join(directory, encoder_name)),
+                os.path.abspath(os.path.join(directory, config_name)),
+            )
+            if paths in seen:
+                continue
+            seen.add(paths)
+            present = [os.path.isfile(path) for path in paths]
+            if not any(present):
+                continue
+            if not all(present):
+                missing = [
+                    path for path, exists in zip(paths, present) if not exists
+                ]
+                raise FileNotFoundError(
+                    "incomplete noise-robust artifact contract; missing "
+                    f"{missing}"
+                )
+            return (
+                *paths,
+                config_name == NOISE_ROBUST_LEGACY_REPORT_FILENAME,
+            )
+        return None
+
+    def _validate_noise_robust_config(
+        self, config, path, *, legacy_layout=False
+    ):
+        if not isinstance(config, dict):
+            raise ValueError(f"{path}: noise-robust config must be an object")
+        if (
+            not legacy_layout
+            and config.get("schema") != NOISE_ROBUST_CONFIG_SCHEMA
+        ):
+            raise ValueError(
+                f"{path}: unexpected noise-robust config schema "
+                f"{config.get('schema')!r}"
+            )
+        if config.get("noise_robust_cause") is not True:
+            raise ValueError(f"{path}: noise-robust model is not enabled")
+        required = {
+            "n_features",
+            "classes",
+            "feature_loudness",
+            "file_cmvn",
+            "session_norm",
+        }
+        missing = sorted(required - set(config))
+        if missing:
+            raise ValueError(
+                f"{path}: missing noise-robust config fields {missing}"
+            )
+        if type(config["n_features"]) is not int or config["n_features"] != 95:
+            raise ValueError(
+                f"{path}: unsupported feature count {config['n_features']}"
+            )
+        if (
+            not isinstance(config["classes"], list)
+            or not config["classes"]
+            or not all(isinstance(value, str) for value in config["classes"])
+        ):
+            raise ValueError(f"{path}: invalid noise-robust class order")
+        if (
+            not isinstance(config["feature_loudness"], str)
+            or config["feature_loudness"] != self.feature_loudness
+        ):
+            raise ValueError(
+                f"{path}: feature loudness {config['feature_loudness']!r} "
+                f"does not match runtime {self.feature_loudness!r}"
+            )
+        if (
+            type(config["file_cmvn"]) is not bool
+            or type(config["session_norm"]) is not bool
+        ):
+            raise ValueError(
+                f"{path}: CMVN/session-normalization flags must be booleans"
+            )
+        if config["file_cmvn"] or config["session_norm"]:
+            raise ValueError(
+                f"{path}: noise model normalization is unsupported by the "
+                "current runtime contract"
+            )
 
     def set_family_adapter(self, adapter, source_path=None):
         """Attach a per-family calibrator, rebinding it to this pipeline."""
@@ -280,6 +437,13 @@ class CryAudioClassifier:
                     self.cry_gate_calibration_path
                 ),
                 "family_adapter": self.family_adapter_path,
+                "non_cry_gate": self.non_cry_gate_path,
+                "non_cry_gate_meta": self.non_cry_gate_meta_path,
+                "noise_robust_cause": self.noise_robust_cause_path,
+                "noise_robust_label_encoder": self.noise_robust_label_path,
+                "noise_robust_model_config": (
+                    self.noise_robust_model_config_path
+                ),
             },
             "settings": {
                 "classes": list(self.classes),
@@ -296,6 +460,24 @@ class CryAudioClassifier:
                 "cry_gate_enabled": self.cry_gate is not None,
                 "cry_gate_threshold": self.cry_gate_threshold,
                 "cry_gate_device": self.cry_gate_device,
+                "non_cry_gate_enabled": self.non_cry_gate is not None,
+                "non_cry_threshold": self.non_cry_threshold,
+                "non_cry_primary_max": self.non_cry_primary_max,
+                "noise_robust_cause_enabled": (
+                    self.noise_robust_cause is not None
+                ),
+                "noise_robust_feature_loudness": (
+                    self.noise_robust_config or {}
+                ).get("feature_loudness"),
+                "noise_robust_file_cmvn": (
+                    self.noise_robust_config or {}
+                ).get("file_cmvn"),
+                "noise_robust_session_norm": (
+                    self.noise_robust_config or {}
+                ).get("session_norm"),
+                "noise_robust_n_features": (
+                    self.noise_robust_config or {}
+                ).get("n_features"),
                 "ood_threshold": (
                     float(self.ood.threshold)
                     if self.ood is not None else None
@@ -391,6 +573,17 @@ class CryAudioClassifier:
             return {"cause": "unknown", "confidence": 0.0, "probabilities": {}}
 
         raw_features = list(features_all)
+        if (
+            self.noise_robust_config is not None
+            and len(raw_features[0]) != int(
+                self.noise_robust_config["n_features"]
+            )
+        ):
+            raise ValueError(
+                "runtime feature shape does not match noise-robust model: "
+                f"{len(raw_features[0])} vs "
+                f"{self.noise_robust_config['n_features']}"
+            )
         cry_probability = None
         non_cry_probability = None
         if self.cry_gate is not None and raw_features:

@@ -32,7 +32,8 @@ POS_CACHE = os.path.expanduser("~/.cache/cry-agent/train8_peak.npz")
 NEG_CACHE = os.path.expanduser("~/.cache/cry-agent/cry_gate_neg.npz")
 MIC_DIR = os.path.expanduser("~/.cache/cry-agent/gate_mic")
 MODEL_DIR = os.path.expanduser("~/.config/cry-agent/models")
-CHALLENGE_MANIFEST = "test_audio/environment/manifest.json"
+CHALLENGE_MANIFEST = "manifests/environment_challenge_sources.json"
+CHALLENGE_MANIFEST_SCHEMA = "cry-agent-external-challenge-sources-v1"
 
 
 def make_model(seed=42, trees=260):
@@ -54,17 +55,26 @@ def non_cry_probability(model, features):
 
 def challenge_exclusions(manifest_path):
     manifest_path = os.path.abspath(os.path.expanduser(manifest_path))
-    if not os.path.exists(manifest_path):
-        return set()
+    if not os.path.isfile(manifest_path):
+        raise FileNotFoundError(
+            f"challenge source manifest is required: {manifest_path}"
+        )
     with open(manifest_path, encoding="utf-8") as handle:
         manifest = json.load(handle)
-    return {
+    if manifest.get("schema") != CHALLENGE_MANIFEST_SCHEMA:
+        raise ValueError(
+            f"{manifest_path}: unexpected schema {manifest.get('schema')!r}"
+        )
+    excluded = {
         row["source_file"]
         for row in manifest.get("files", [])
         if row.get("kind") == "cry_mix"
         and row.get("source_corpus") == "Donate-a-Cry"
         and row.get("source_file")
     }
+    if not excluded:
+        raise ValueError(f"{manifest_path}: no external cry sources found")
+    return excluded
 
 
 def load_public_data(excluded_positive_files):

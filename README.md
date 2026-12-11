@@ -109,6 +109,8 @@ python train_non_cry_gate.py
 
 # Optional: train the OOD-only cause model with household-noise augmentation
 python train_noise_robust_cause.py
+# The training run writes the runtime-loadable model contract to
+# ~/.config/cry-agent/models/noise_robust_cause/
 
 # Test without hardware
 python tachyone_server.py 8901 &
@@ -119,6 +121,8 @@ python test_ood.py              # gate: normal vs noise vs session shift
 python test_alert.py            # always-on alert state machine
 python test_environment_audio.py  # generate + test household audio; no playback
 python test_non_cry_gate.py     # fan/TV/door veto + high-confidence cry preservation
+python test_model_identity.py   # secondary artifacts and thresholds enter fingerprints
+python test_training_contracts.py # exclusions and runtime artifact contract
 python test_noise_robust_cause.py       # raw vs harmonic noisy-cause validation
 python test_noise_robust_integration.py # OOD routing + environment regression
 python live_replay.py <wav> --postures rooting  # streaming simulation
@@ -486,8 +490,10 @@ independent balanced accuracy was materially worse.
 
 ```bash
 CRY_AGENT_NOISE_ROBUST_CAUSE=0                     # disable the OOD cause path
+# Path overrides are a complete contract: set all three or none.
 CRY_AGENT_NOISE_ROBUST_CAUSE_PATH=/path/to/model.joblib
 CRY_AGENT_NOISE_ROBUST_LABEL_PATH=/path/to/label_encoder.joblib
+CRY_AGENT_NOISE_ROBUST_CONFIG_PATH=/path/to/model_config.json
 python build_expanded_clean_cache.py
 python train_noise_robust_cause.py --skip-cv --mode noise_aug
 python test_low_snr_pain.py

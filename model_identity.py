@@ -82,14 +82,30 @@ def score_stack_fingerprint(scenario, audio_classifier=None) -> str:
         required = ("classifier", "label_encoder")
         if any(not artifacts.get(name) for name in required):
             return ""
-        if (
-            (identity.get("settings") or {}).get("family_adapter_present")
-            and not artifacts.get("family_adapter")
+        settings = identity.get("settings") or {}
+        required_groups = []
+        if settings.get("family_adapter_present"):
+            required_groups.append(("family_adapter",))
+        if settings.get("non_cry_gate_enabled"):
+            required_groups.append((
+                "non_cry_gate",
+                "non_cry_gate_meta",
+            ))
+        if settings.get("noise_robust_cause_enabled"):
+            required_groups.append((
+                "noise_robust_cause",
+                "noise_robust_label_encoder",
+                "noise_robust_model_config",
+            ))
+        if any(
+            not artifacts.get(name)
+            for group in required_groups
+            for name in group
         ):
             return ""
         manifest["audio"] = {
             "artifacts": artifacts,
-            "settings": identity.get("settings") or {},
+            "settings": settings,
         }
     return f"sha256:{_canonical_hash(manifest)}"
 

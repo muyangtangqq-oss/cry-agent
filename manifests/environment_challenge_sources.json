@@ -1,0 +1,35 @@
+{
+  "schema": "cry-agent-external-challenge-sources-v1",
+  "files": [
+    {
+      "kind": "cry_mix",
+      "source_corpus": "Donate-a-Cry",
+      "source_file": "1309B82C-F146-46F0-A723-45345AFA6EA8-1430059849-1.0-f-04-hu.wav",
+      "source_sha256_16": "18d4fd23993b4d94"
+    },
+    {
+      "kind": "cry_mix",
+      "source_corpus": "Donate-a-Cry",
+      "source_file": "eea17285-4ab9-4d34-a2f5-55fc8c866ac6-1431887695278-1.7-f-26-ti.wav",
+      "source_sha256_16": "0ef4ed0c2100262b"
+    },
+    {
+      "kind": "cry_mix",
+      "source_corpus": "Donate-a-Cry",
+      "source_file": "d6cda191-4962-4308-9a36-46d5648a95ed-1431700390946-1.7-m-04-bp.wav",
+      "source_sha256_16": "3b5a50378fd80f91"
+    },
+    {
+      "kind": "cry_mix",
+      "source_corpus": "Donate-a-Cry",
+      "source_file": "af30880e-5f98-4dc0-b37a-be6b21fa0ba3-1431240072536-1.7-m-26-bu.wav",
+      "source_sha256_16": "e3d97a981286f9e4"
+    },
+    {
+      "kind": "cry_mix",
+      "source_corpus": "Donate-a-Cry",
+      "source_file": "f5b29377-7cd6-4688-942c-5a07add39dc5-1437480263225-1.7-f-26-dc.wav",
+      "source_sha256_16": "68c1432135d31801"
+    }
+  ]
+}

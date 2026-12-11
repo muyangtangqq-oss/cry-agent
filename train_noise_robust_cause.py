@@ -49,8 +49,9 @@ OLD_NOISE_CACHE = os.path.expanduser(os.environ.get(
     "~/.cache/cry-agent/noise_robust_cause_v1.npz",
 ))
 ESC50_PARQUET = os.path.expanduser("~/cry-data/esc50/esc50-0.parquet")
-ENV_MANIFEST = "test_audio/environment/manifest.json"
+ENV_MANIFEST = "manifests/environment_challenge_sources.json"
 ENV_DIR = "test_audio/environment"
+ENV_MANIFEST_SCHEMA = "cry-agent-external-challenge-sources-v1"
 REPORT_JSON = os.environ.get(
     "CRY_AGENT_NOISE_REPORT_JSON", "reports/noise_robust_cause.json"
 )
@@ -59,8 +60,12 @@ REPORT_MD = os.environ.get(
 )
 MODEL_DIR = os.path.expanduser(os.environ.get(
     "CRY_AGENT_NOISE_MODEL_DIR",
-    "~/.config/cry-agent/models_noise_robust",
+    "~/.config/cry-agent/models/noise_robust_cause",
 ))
+MODEL_FILENAME = "noise_robust_cause.joblib"
+ENCODER_FILENAME = "noise_robust_label_encoder.joblib"
+CONFIG_FILENAME = "model_config.json"
+REPORT_FILENAME = "noise_robust_cause.json"
 
 BACKGROUND_CATEGORIES = (
     "vacuum_cleaner",
@@ -79,14 +84,28 @@ BACKGROUND_CATEGORIES = (
 MODES = ("baseline", "noise_aug", "noise_aug_clean2")
 
 
-def challenge_exclusions():
-    with open(ENV_MANIFEST, encoding="utf-8") as handle:
+def challenge_exclusions(manifest_path=ENV_MANIFEST):
+    manifest_path = os.path.abspath(os.path.expanduser(manifest_path))
+    if not os.path.isfile(manifest_path):
+        raise FileNotFoundError(
+            f"challenge source manifest is required: {manifest_path}"
+        )
+    with open(manifest_path, encoding="utf-8") as handle:
         manifest = json.load(handle)
-    return {
+    if manifest.get("schema") != ENV_MANIFEST_SCHEMA:
+        raise ValueError(
+            f"{manifest_path}: unexpected schema {manifest.get('schema')!r}"
+        )
+    excluded = {
         row["source_file"]
-        for row in manifest["files"]
-        if row.get("kind") == "cry_mix" and row.get("source_file")
+        for row in manifest.get("files", [])
+        if row.get("kind") == "cry_mix"
+        and row.get("source_corpus") == "Donate-a-Cry"
+        and row.get("source_file")
     }
+    if not excluded:
+        raise ValueError(f"{manifest_path}: no external cry sources found")
+    return excluded
 
 
 def load_clean():
@@ -695,6 +714,25 @@ def write_report(path_json, path_md, report):
         handle.write("\n".join(lines))
 
 
+def write_artifacts(output_dir, model, encoder, config, report):
+    """Write the complete runtime-loadable noise-model artifact contract."""
+    output_dir = os.path.abspath(os.path.expanduser(output_dir))
+    os.makedirs(output_dir, exist_ok=True)
+    paths = {
+        "model": os.path.join(output_dir, MODEL_FILENAME),
+        "label_encoder": os.path.join(output_dir, ENCODER_FILENAME),
+        "config": os.path.join(output_dir, CONFIG_FILENAME),
+        "report": os.path.join(output_dir, REPORT_FILENAME),
+    }
+    joblib.dump(model, paths["model"])
+    joblib.dump(encoder, paths["label_encoder"])
+    with open(paths["config"], "w", encoding="utf-8") as handle:
+        json.dump(config, handle, indent=2)
+    with open(paths["report"], "w", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2)
+    return paths
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild-cache", action="store_true")
@@ -912,10 +950,6 @@ def main():
     external_correct = sum(row["correct"] for row in external)
     print(f"  external mixture accuracy: {external_correct}/{len(external)}")
 
-    output_dir = os.path.abspath(os.path.expanduser(args.output_dir))
-    os.makedirs(output_dir, exist_ok=True)
-    joblib.dump(final, os.path.join(output_dir, "cry_classifier.joblib"))
-    joblib.dump(encoder, os.path.join(output_dir, "label_encoder.joblib"))
     report = {
         "schema": "cry-agent-noise-robust-cause-v1",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -952,6 +986,7 @@ def main():
         "elapsed_seconds": round(time.time() - started, 1),
     }
     config = {
+        "schema": "cry-agent-noise-robust-cause-config-v1",
         "training": "clean + real/synthetic household background augmentation",
         "noise_robust_cause": True,
         "selected_mode": selected_mode,
@@ -971,14 +1006,15 @@ def main():
             in sorted(subsample_rules.items())
         },
     }
-    with open(os.path.join(output_dir, "model_config.json"), "w") as handle:
-        json.dump(config, handle, indent=2)
-    with open(
-        os.path.join(output_dir, "noise_robust_cause.json"), "w"
-    ) as handle:
-        json.dump(report, handle, indent=2)
+    artifact_paths = write_artifacts(
+        args.output_dir,
+        final,
+        encoder,
+        config,
+        report,
+    )
     write_report(args.report_json, args.report_md, report)
-    print(f"  model={output_dir}")
+    print(f"  model={os.path.dirname(artifact_paths['model'])}")
     print(f"  report={args.report_md}")
     print(f"  elapsed={report['elapsed_seconds']:.1f}s")
 
