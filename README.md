@@ -560,6 +560,65 @@ The calibration is a research prototype: labels are parent-reported, the
 validation slices are small, and a family-specific bias can be learned. See
 [`reports/adaptation.md`](reports/adaptation.md).
 
+## Parent Feedback Learning Loop
+
+Pilot events now retain the full class-probability vector alongside the
+existing prediction. The parent feedback page can confirm a prediction, provide
+the actual cause, or mark it uncertain. Reliable feedback is copied into a
+separate learning database without copying audio paths or audio files.
+
+Family IDs are not treated as credentials. `pilot.py init` prints a random
+household token once; share the resulting `/parent#token=...` link only with
+that household. The token is stored as a digest, scoped to one family, required
+when `/api/classify` records a pilot event, and revoked on withdrawal. Parent API
+calls send it as a bearer token. Administrator endpoints require a separate
+`CRY_AGENT_ADMIN_TOKEN` of at least 24 characters; they return `503` when that
+environment variable is missing or too short.
+
+Family calibration uses a global confusion transition plus a per-family
+transition shrunk toward it. Global learning gives each household equal weight,
+so a high-volume family cannot dominate the shared correction. Evaluation uses
+chronological per-family holdouts and leave-one-family-out evaluation for
+unseen households. Metrics retain the fixed eight-class support and class order.
+The transition source class is the argmax of the same probability vector used
+at application time; a judge or safety override can still change the final
+cause shown to the parent.
+Artifacts are keyed by model fingerprint, score schema, and class order; a
+mismatch falls back to the uncalibrated probabilities and cannot auto-promote
+across models. The fingerprint hashes the score-producing model artifacts and
+effective prediction settings; display-only model names are rejected. A
+candidate must also pass log-loss, accuracy, ECE, false-pain, and pain-recall
+gates. Leave-one-family-out evaluation applies the same pain support,
+false-pain, and pain-recall checks to the aggregate and to each family with
+enough held-out support.
+
+Unsupported `unknown` results remain visible in the pilot but are excluded from
+calibration. Same-database outbox retries protect startup when the derived
+learning database is temporarily unavailable. Withdrawal removes household
+events from the learning store, active-learning queue, and training export, and
+invalidates existing calibration artifacts. Learning, active-learning, and
+calibration operations synchronize the pilot outbox first, so this removal
+takes effect even without a service restart.
+
+When a compatible calibration is active, `/api/classify` persists and returns
+the calibrated cause and confidence while retaining explicit raw cause,
+confidence, and scores. Parent feedback sync failures return success with
+`feedback_synced=false` and remain in the retryable outbox. Active-learning
+results expose the integer pilot event ID needed by the parent feedback route.
+Calibration only changes unguarded local-fusion decisions. Critical overrides,
+judge branches, low-trust/OOD paths, and silence, noise, non-cry, unknown, or
+untrusted outcomes keep the pipeline's authoritative cause.
+
+```bash
+python test_parent_feedback.py
+python test_feedback_learning.py
+python test_feedback_app_integration.py
+```
+
+See [`FEEDBACK_LEARNING.md`](FEEDBACK_LEARNING.md) for the data contract,
+endpoints, active-learning queue, safety behavior, and rollout procedure. The
+synthetic seed endpoint exists only when `CRY_AGENT_FEEDBACK_TEST_MODE=1`.
+
 ## Hardware (Jetson deployment)
 
 | Part | Model | Price |
