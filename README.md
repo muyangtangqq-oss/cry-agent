@@ -439,6 +439,29 @@ The calibration is a research prototype: labels are parent-reported, the
 validation slices are small, and a family-specific bias can be learned. See
 [`reports/adaptation.md`](reports/adaptation.md).
 
+## Parent Feedback Learning Loop
+
+Pilot events now retain the full class-probability vector alongside the
+existing prediction. The parent feedback page can confirm a prediction, provide
+the actual cause, or mark it uncertain. Reliable feedback is copied into a
+separate learning database without copying audio paths or audio files.
+
+Family calibration uses a global confusion transition plus a per-family
+transition shrunk toward it. Global learning gives each household equal weight,
+so a high-volume family cannot dominate the shared correction. Evaluation uses
+chronological per-family holdouts. A candidate is promoted only after passing
+log-loss, accuracy, ECE, false-pain, and pain-recall gates.
+
+```bash
+python test_parent_feedback.py
+python test_feedback_learning.py
+python test_feedback_app_integration.py
+```
+
+See [`FEEDBACK_LEARNING.md`](FEEDBACK_LEARNING.md) for the data contract,
+endpoints, active-learning queue, safety behavior, and rollout procedure. The
+synthetic seed endpoint exists only when `CRY_AGENT_FEEDBACK_TEST_MODE=1`.
+
 ## Hardware (Jetson deployment)
 
 | Part | Model | Price |

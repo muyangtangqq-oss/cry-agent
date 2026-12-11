@@ -3,18 +3,23 @@
 Endpoints:
   POST /api/classify       — upload audio file, get judgment
   POST /api/feedback       — submit parent feedback (correct/wrong)
+  GET  /api/pilot/families — list active pilot families
+  GET  /api/pilot/events   — recent parent-safe pilot events
+  POST /api/pilot/feedback — record correct/wrong/unknown feedback
+  GET  /api/feedback-learning/summary — family calibration status
   GET  /api/profile        — get baby profile + signal weights
   GET  /api/history        — get cry history
   GET  /api/stats          — get accuracy stats
+  GET  /parent             — mobile parent feedback page
   WS   /ws/live            — WebSocket for real-time results
 """
 import os
 import time
 import json
 import tempfile
-from typing import Optional
+from typing import Literal, Optional
 
-from fastapi import FastAPI, WebSocket, UploadFile, File, Form
+from fastapi import FastAPI, WebSocket, UploadFile, File, Form, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -22,16 +27,24 @@ from pydantic import BaseModel
 from config import load_config
 from pipeline import CryAgentPipeline
 from baby_profile import BabyProfile
-from audio_inference import CryAudioClassifier
+from pilot import FEEDBACK_CAUSES, PilotStore
+from feedback_runtime import FamilyFeedbackRuntime
 
 app = FastAPI(title="Cry-Agent API", version="0.1.0")
 
 # Global state
 cfg = load_config()
 pipeline = CryAgentPipeline(cfg)
-audio_clf = CryAudioClassifier()
-profile = BabyProfile.load(os.path.expanduser("~/.config/cry-agent/profile.json"))
-profile_path = os.path.expanduser("~/.config/cry-agent/profile.json")
+profile_path = os.path.expanduser(
+    os.environ.get(
+        "CRY_AGENT_PROFILE_PATH",
+        "~/.config/cry-agent/profile.json",
+    )
+)
+profile = BabyProfile.load(profile_path)
+pilot_store = PilotStore()
+feedback_runtime = FamilyFeedbackRuntime(pilot_store)
+feedback_runtime.sync_all()
 
 
 class ClassifyRequest(BaseModel):
@@ -49,6 +62,24 @@ class FeedbackRequest(BaseModel):
     actual_cause: str
 
 
+class PilotFeedbackRequest(BaseModel):
+    family_id: str
+    event_id: int
+    outcome: Literal["correct", "wrong", "unknown"]
+    actual_cause: Optional[str] = None
+    notes: str = ""
+
+
+class FamilyCalibrationRequest(BaseModel):
+    family_id: str
+    probabilities: dict[str, float]
+
+
+class LearningCycleRequest(BaseModel):
+    profile: Literal["safe-default", "synthetic-smoke"] = "safe-default"
+    auto_promote: bool = False
+
+
 @app.post("/api/classify")
 async def classify_audio(
     file: UploadFile = File(...),
@@ -59,6 +90,7 @@ async def classify_audio(
     feed_gap: float = Form(2.0),
     sleep_gap: float = Form(3.0),
     age_days: int = Form(42),
+    family_id: str = Form(None),
 ):
     """Upload audio file and get cry cause judgment."""
     # Save uploaded file
@@ -96,6 +128,15 @@ async def classify_audio(
         signals={"audio": result.audio_cause, "vision": posture_list},
     ))
     profile.save(profile_path)
+    family_calibration = None
+    if family_id and result.all_scores:
+        try:
+            family_calibration = feedback_runtime.calibrate(
+                result.all_scores,
+                family_id,
+            )
+        except ValueError:
+            family_calibration = None
 
     return {
         "cause": result.cause,
@@ -122,6 +163,7 @@ async def classify_audio(
         "trusted": result.trusted,
         "latency_ms": result.latency_ms,
         "all_scores": result.all_scores,
+        "family_calibration": family_calibration,
         "event_index": event_idx,
     }
 
@@ -174,6 +216,155 @@ async def get_stats():
     }
 
 
+@app.get("/api/pilot/families")
+async def pilot_families():
+    """List active pseudonymous families for the parent feedback page."""
+    return {"families": pilot_store.parent_family_summaries()}
+
+
+@app.get("/api/pilot/events")
+async def pilot_events(
+    family_id: str,
+    limit: int = 20,
+    pending_only: bool = False,
+):
+    """Return recent parent-safe feedback events for one family."""
+    family = pilot_store.get_family(family_id)
+    if not family:
+        raise HTTPException(status_code=404, detail="家庭代号不存在")
+    if family["withdrawn"]:
+        raise HTTPException(status_code=409, detail="该家庭已经退出试点")
+    events = pilot_store.list_parent_events(
+        family_id, limit=limit, pending_only=pending_only
+    )
+    for event in events:
+        event["feedback_status"] = (
+            None if event["feedback_ts"] is None
+            else (
+                "unknown" if event["feedback_cause"] == "unknown"
+                else "correct" if event["feedback_correct"]
+                else "wrong"
+            )
+        )
+    return {
+        "family": {
+            "family_id": family["family_id"],
+            "age_days": family["age_days"],
+            "audio_retention": bool(family["audio_retention"]),
+        },
+        "events": events,
+        "feedback_causes": list(FEEDBACK_CAUSES),
+    }
+
+
+@app.post("/api/pilot/feedback")
+async def submit_pilot_feedback(req: PilotFeedbackRequest):
+    """Record one parent feedback response against a pilot event."""
+    family = pilot_store.get_family(req.family_id)
+    if not family:
+        raise HTTPException(status_code=404, detail="家庭代号不存在")
+    if family["withdrawn"]:
+        raise HTTPException(status_code=409, detail="该家庭已经退出试点")
+
+    event = pilot_store.get_event(req.event_id)
+    if not event or event["family_id"] != req.family_id:
+        raise HTTPException(status_code=404, detail="事件不存在")
+    if event["feedback_ts"] is not None:
+        raise HTTPException(status_code=409, detail="这条事件已经反馈过了")
+
+    notes = req.notes.strip()[:500]
+    if req.outcome == "correct":
+        actual_cause = event["cause"]
+        correct = True
+    elif req.outcome == "unknown":
+        actual_cause = "unknown"
+        correct = False
+    else:
+        actual_cause = (req.actual_cause or "").strip()
+        if actual_cause not in FEEDBACK_CAUSES:
+            raise HTTPException(status_code=422, detail="请选择真实原因")
+        if actual_cause == event["cause"]:
+            raise HTTPException(
+                status_code=422,
+                detail="真实原因与系统判断相同，请选择“判断正确”",
+            )
+        correct = False
+
+    try:
+        pilot_store.record_feedback(
+            req.event_id,
+            actual_cause=actual_cause,
+            correct=correct,
+            notes=notes,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    feedback_runtime.sync_feedback(req.event_id)
+
+    return {
+        "status": "ok",
+        "event_id": req.event_id,
+        "feedback_status": req.outcome,
+    }
+
+
+@app.get("/api/feedback-learning/summary")
+async def feedback_learning_summary():
+    """Show feedback counts and the active family-calibration artifact."""
+    return feedback_runtime.summary()
+
+
+@app.get("/api/feedback-learning/active-learning")
+async def feedback_learning_active(limit: int = 20):
+    """Rank unlabeled events that are most useful for parent confirmation."""
+    return {
+        "candidates": feedback_runtime.active_learning_candidates(limit)
+    }
+
+
+@app.get("/api/feedback-learning/runs")
+async def feedback_learning_runs(limit: int = 20):
+    """Return the audit history for shadow evaluations and promotions."""
+    return {"runs": feedback_runtime.learning_runs(limit)}
+
+
+@app.post("/api/feedback-learning/calibrate")
+async def feedback_learning_calibrate(req: FamilyCalibrationRequest):
+    """Apply the active family calibration to a stored probability vector."""
+    try:
+        return feedback_runtime.calibrate(req.probabilities, req.family_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/feedback-learning/cycle")
+async def feedback_learning_cycle(req: LearningCycleRequest):
+    """Run a shadow or guarded promotion cycle in this isolated app."""
+    try:
+        return feedback_runtime.run_cycle(
+            profile=req.profile,
+            auto_promote=req.auto_promote,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/feedback-learning/test/seed")
+async def feedback_learning_test_seed(
+    events_per_family: int = 60,
+    seed: int = 23,
+):
+    """Create synthetic app events in isolated test mode; no audio is used."""
+    enabled = os.environ.get("CRY_AGENT_FEEDBACK_TEST_MODE", "0")
+    if enabled not in ("1", "true", "yes"):
+        raise HTTPException(status_code=404, detail="Not found")
+    events_per_family = max(8, min(int(events_per_family), 200))
+    return feedback_runtime.seed_test_data(
+        events_per_family=events_per_family,
+        seed=int(seed),
+    )
+
+
 @app.websocket("/ws/live")
 async def websocket_live(ws: WebSocket):
     """WebSocket for real-time results (for dashboard live mode)."""
@@ -223,12 +414,23 @@ if os.path.exists(DASHBOARD_DIR):
     app.mount("/dashboard", StaticFiles(directory=DASHBOARD_DIR, html=True), name="dashboard")
 
 
+@app.get("/parent", response_class=HTMLResponse)
+async def parent_feedback_page():
+    """Serve the mobile-first parent feedback form."""
+    page_path = os.path.join(DASHBOARD_DIR, "parent.html")
+    if not os.path.exists(page_path):
+        raise HTTPException(status_code=404, detail="反馈页面尚未安装")
+    with open(page_path, encoding="utf-8") as page:
+        return HTMLResponse(page.read())
+
+
 @app.get("/")
 async def root():
     return HTMLResponse("""
-    <html><body>
-    <h1>Cry-Agent API</h1>
+    <html lang="zh-CN"><head><meta charset="utf-8"></head><body>
+    <h1>Cry-Agent</h1>
+    <p><a href="/parent">家长反馈</a></p>
+    <p><a href="/dashboard">研究 Dashboard</a></p>
     <p><a href="/docs">API Docs</a></p>
-    <p><a href="/dashboard">Dashboard</a></p>
     </body></html>
     """)
