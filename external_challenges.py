@@ -212,12 +212,20 @@ def file_sha256_16(path):
     return digest.hexdigest()[:16]
 
 
-def validate_challenge_sources(source_root, manifest_path=CHALLENGE_MANIFEST):
+def validate_challenge_sources(
+    source_root,
+    manifest_path=CHALLENGE_MANIFEST,
+    *,
+    require_present=True,
+):
     """Fail closed if a manifest source is missing or its hash changed.
 
     ``source_root`` is the training corpus root (for example the Donate
-    directory).  Every manifest source must be present there; otherwise a
-    typo in the manifest would silently leave the recording in training.
+    directory).  When ``require_present`` is true every manifest source must
+    be present there; otherwise a typo in the manifest would silently leave
+    the recording in training.  Clean subsets and caches built after applying
+    the exclusions may omit those sources; their present matches are still
+    hash-checked.
     """
     manifest = load_challenge_manifest(manifest_path)
     root = _resolve(source_root)
@@ -232,10 +240,12 @@ def validate_challenge_sources(source_root, manifest_path=CHALLENGE_MANIFEST):
     for row in manifest["files"]:
         paths = found.get(row["source_file"])
         if not paths:
-            raise FileNotFoundError(
-                "challenge source is missing from training root: "
-                f"{row['source_file']} under {root}"
-            )
+            if require_present:
+                raise FileNotFoundError(
+                    "challenge source is missing from training root: "
+                    f"{row['source_file']} under {root}"
+                )
+            continue
         for path in paths:
             actual = file_sha256_16(path)
             if actual != row["source_sha256_16"]:
@@ -245,6 +255,16 @@ def validate_challenge_sources(source_root, manifest_path=CHALLENGE_MANIFEST):
                     f"{row['source_sha256_16']}"
                 )
     return manifest
+
+
+def is_reserved_training_source(name, challenge_files=None):
+    """Check both challenge cry sources and reserved regression backgrounds."""
+    challenge = challenge_files or challenge_source_files()
+    backgrounds = environment_regression_background_files()
+    return (
+        is_challenge_source_name(name, challenge)
+        or strip_source_prefix(name) in backgrounds
+    )
 
 
 def validate_challenge_paths(paths, manifest_path=CHALLENGE_MANIFEST):

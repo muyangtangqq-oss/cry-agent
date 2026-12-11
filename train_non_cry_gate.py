@@ -29,7 +29,7 @@ from sklearn.model_selection import StratifiedGroupKFold
 from external_challenges import (
     challenge_source_files,
     environment_regression_background_files,
-    is_challenge_source_name,
+    is_reserved_training_source,
     validate_challenge_paths,
 )
 from train_combined_v2 import extract_features, segs
@@ -120,7 +120,7 @@ def load_mic_data(mic_dir, weight, excluded=None):
         metadata = json.load(handle)
     features, labels, groups, categories, sources = [], [], [], [], []
     for row in metadata:
-        if is_challenge_source_name(row["file"], excluded):
+        if is_reserved_training_source(row["file"], excluded):
             continue
         path = os.path.join(mic_dir, row["file"])
         if not os.path.exists(path):

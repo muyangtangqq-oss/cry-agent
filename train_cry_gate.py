@@ -30,7 +30,7 @@ from sklearn.svm import SVC
 from external_challenges import (
     challenge_source_files,
     environment_regression_background_files,
-    is_challenge_source_name,
+    is_reserved_training_source,
     validate_challenge_paths,
 )
 from train_combined_v2 import extract_features, segs
@@ -125,7 +125,7 @@ def build_real_mic(mic_dir, excluded=None):
     meta = json.load(open(meta_path))
     X, y, groups = [], [], []
     for row in meta:
-        if is_challenge_source_name(row["file"], excluded):
+        if is_reserved_training_source(row["file"], excluded):
             continue
         path = os.path.join(mic_dir, row["file"])
         try:

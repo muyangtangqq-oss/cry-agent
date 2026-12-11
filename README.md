@@ -114,7 +114,8 @@ python train_noise_robust_cause.py
 # The training run writes the runtime-loadable model contract to
 # $CRY_AGENT_MODEL_DIR/noise_robust_cause/ (default ~/.config/cry-agent/models).
 # Flat installs must name the config noise_robust_cause_config.json;
-# noise_robust_cause.json in that directory is the evaluation report.
+# the training report is noise_robust_cause_report.json in the artifact dir.
+# The evaluation report is reports/noise_robust_cause.json.
 
 # Test without hardware
 python tachyone_server.py 8901 &

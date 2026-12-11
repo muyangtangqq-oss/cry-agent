@@ -566,14 +566,13 @@ def main():
     parser.add_argument("--evaluate-only", action="store_true")
     args = parser.parse_args()
 
-    validate_challenge_sources(CRY_ROOT)
-    validate_background_sources(REAL_ENV_ROOT)
-
     if args.evaluate_only:
         manifest_path = os.path.join(
             os.path.abspath(os.path.expanduser(args.out_dir)), "manifest.json"
         )
     else:
+        validate_challenge_sources(CRY_ROOT)
+        validate_background_sources(REAL_ENV_ROOT)
         manifest_path, _ = generate(args.out_dir)
     print(f"manifest={manifest_path}")
     if args.generate_only:

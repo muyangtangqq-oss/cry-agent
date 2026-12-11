@@ -20,6 +20,7 @@ import joblib
 
 from external_challenges import (
     challenge_source_files,
+    environment_regression_background_files,
     validate_challenge_paths,
     validate_challenge_sources,
 )
@@ -116,7 +117,9 @@ def _center_source(feats):
 def train(session_norm=False, session_window=0, session_min_history=5,
           model_dir=None, cache_path=None):
     model_dir = model_dir or MODEL_DIR
-    excluded = challenge_source_files()
+    challenge_files = challenge_source_files()
+    background_files = environment_regression_background_files()
+    excluded = challenge_files | background_files
     print("="*60)
     print("COMBINED V2: Donate-a-Cry + InfantCry-DBL + DynamicSuperb")
     print("="*60)
@@ -125,13 +128,6 @@ def train(session_norm=False, session_window=0, session_min_history=5,
     if cache_path:
         data = np.load(os.path.expanduser(cache_path), allow_pickle=True)
         files = data["files"].astype(str)
-        cached_names = {os.path.basename(path) for path in files}
-        missing = sorted(excluded - cached_names)
-        if missing:
-            raise FileNotFoundError(
-                "challenge sources are missing from the cached features: "
-                f"{missing}"
-            )
         validate_challenge_paths(files)
         keep = np.asarray([
             os.path.basename(path) not in excluded for path in files
@@ -147,10 +143,13 @@ def train(session_norm=False, session_window=0, session_min_history=5,
             for source in np.unique(sources):
                 rows = sources == source
                 X[rows] -= X[rows].mean(axis=0, keepdims=True)
-        print(f"  Cache: {cache_path} (excluded {len(excluded)} sources)")
+        print(
+            f"  Cache: {cache_path} (excluded {len(challenge_files)} "
+            f"challenge + {len(background_files)} background recordings)"
+        )
         print(f"  Sources: {dict(zip(*np.unique(sources, return_counts=True)))}")
     else:
-        validate_challenge_sources(DONATE_DIR)
+        validate_challenge_sources(DONATE_DIR, require_present=False)
         s1,l1 = load_dir(
             DONATE_DIR, DONATE_MAP, exclude_files=excluded
         )
@@ -216,7 +215,10 @@ def train(session_norm=False, session_window=0, session_min_history=5,
             "n_features":X.shape[1],"classes":list(le.classes_),
             "cv_accuracy":round(acc,3),"cv_balanced_accuracy":round(bal,3),
             "sample_rate":SR,"feature_loudness":"peak",
-            "excluded_challenge_source_files": sorted(excluded),
+            "excluded_challenge_source_files": sorted(challenge_files),
+            "excluded_environment_background_files": sorted(
+                background_files
+            ),
             "session_norm": bool(session_norm),
             "session_window": int(session_window),
             "session_min_history": int(session_min_history),

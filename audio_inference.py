@@ -310,7 +310,7 @@ class CryAudioClassifier:
                 NOISE_ROBUST_MODEL_FILENAME,
                 NOISE_ROBUST_ENCODER_FILENAME,
                 NOISE_ROBUST_LEGACY_CONFIG_FILENAME,
-                False,
+                True,
             ),
             (
                 primary_dir,

@@ -37,6 +37,7 @@ from sklearn.svm import SVC
 from augment import augment, channel_augment
 from external_challenges import (
     challenge_source_files,
+    environment_regression_background_files,
     validate_challenge_sources,
 )
 from feature_norm import apply_file_means, apply_owner_means, file_mean_map
@@ -249,8 +250,11 @@ def run(args):
     print("AUGMENTED TRAINING — minority-class pitch/stretch/gain/noise")
     print("=" * 72)
     print("[1/5] Loading raw segments...")
-    excluded = challenge_source_files()
-    validate_challenge_sources(DONATE_DIR)
+    challenge_files = challenge_source_files()
+    background_files = environment_regression_background_files()
+    excluded = challenge_files | background_files
+    if os.path.isdir(DONATE_DIR):
+        validate_challenge_sources(DONATE_DIR, require_present=False)
     raw, labels, sources, files = load_raw(
         args.extra_data, exclude_files=excluded
     )
@@ -416,7 +420,8 @@ def run(args):
         "n_segments": len(raw),
         "n_features": int(np.asarray(base_feats).shape[1]),
         "classes": list(le.classes_),
-        "excluded_challenge_source_files": sorted(excluded),
+        "excluded_challenge_source_files": sorted(challenge_files),
+        "excluded_environment_background_files": sorted(background_files),
         "feature_loudness": "rms" if args.rms_loudness else "peak",
         "file_cmvn": bool(args.file_cmvn),
         "session_norm": bool(args.session_norm),

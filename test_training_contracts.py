@@ -1,6 +1,7 @@
 """Contract tests for reproducible training inputs and runtime artifacts."""
 import json
 import os
+import sys
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -11,6 +12,7 @@ import soundfile as sf
 from sklearn.preprocessing import LabelEncoder
 
 import audio_inference
+import test_environment_audio as env_audio
 import train_cry_gate
 import train_non_cry_gate
 from external_challenges import (
@@ -146,6 +148,11 @@ def main():
             pass
         else:
             raise AssertionError("missing challenge source must fail")
+        validate_challenge_sources(
+            source_root,
+            manifest_path=manifest,
+            require_present=False,
+        )
 
         backgrounds = environment_regression_background_files()
         assert len(backgrounds) == 8
@@ -256,18 +263,22 @@ def main():
         mic_dir.mkdir()
         _write_test_wav(mic_dir / "cry_challenge.wav")
         _write_test_wav(mic_dir / "ambient.wav")
+        _write_test_wav(mic_dir / "1-100210-A-36.wav")
         (mic_dir / "meta.json").write_text(json.dumps([
             {"file": "cry_challenge.wav", "label": "cry"},
             {"file": "ambient.wav", "label": "ambient"},
+            {"file": "1-100210-A-36.wav", "label": "ambient"},
         ]), encoding="utf-8")
         _, _, gate_groups = train_cry_gate.build_real_mic(
             str(mic_dir), excluded={"challenge.wav"}
         )
         assert all("cry_challenge" not in str(group) for group in gate_groups)
+        assert all("1-100210-A-36" not in str(group) for group in gate_groups)
         _, _, mic_groups, _, _, _ = load_mic_data(
             str(mic_dir), 1.0, excluded={"challenge.wav"}
         )
         assert all("cry_challenge" not in str(group) for group in mic_groups)
+        assert all("1-100210-A-36" not in str(group) for group in mic_groups)
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -517,9 +528,16 @@ def main():
                     "file_cmvn": False,
                     "session_norm": False,
                 }
+                flat_legacy_config = {
+                    key: value
+                    for key, value in flat_config.items()
+                    if key != "schema"
+                }
                 (
                     flat_dir / "noise_robust_cause_config.json"
-                ).write_text(json.dumps(flat_config), encoding="utf-8")
+                ).write_text(
+                    json.dumps(flat_legacy_config), encoding="utf-8"
+                )
                 flat = CryAudioClassifier(
                     model_path=flat_model,
                     label_encoder_path=flat_encoder,
@@ -683,6 +701,51 @@ def main():
             if previous_noise_dir is not None:
                 os.environ["CRY_AGENT_NOISE_MODEL_DIR"] = previous_noise_dir
 
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        summary = {
+            "environment_rejected": 0,
+            "environment_total": 0,
+            "cry_mixes_accepted": 0,
+            "cry_mixes_total": 0,
+            "accepted_cry_cause_correct": 0,
+            "source_baseline_cause_correct": 0,
+            "pipeline_cause_correct": 0,
+            "environment_false_positives": [],
+        }
+        previous_argv = sys.argv
+        try:
+            with (
+                patch.object(
+                    env_audio,
+                    "validate_challenge_sources",
+                    side_effect=AssertionError(
+                        "evaluate-only must not require raw cry sources"
+                    ),
+                ),
+                patch.object(
+                    env_audio,
+                    "validate_background_sources",
+                    side_effect=AssertionError(
+                        "evaluate-only must not require ESC-50 sources"
+                    ),
+                ),
+                patch.object(
+                    env_audio,
+                    "evaluate",
+                    return_value=("report.json", {"summary": summary}),
+                ),
+            ):
+                sys.argv = [
+                    "test_environment_audio.py",
+                    "--evaluate-only",
+                    "--out-dir", str(root / "environment"),
+                    "--report", str(root / "report.json"),
+                ]
+                env_audio.main()
+        finally:
+            sys.argv = previous_argv
+
     print("challenge exclusions are versioned and match the training report")
     print("environment regression keeps its separate labeled manifest")
     print("missing, invalid, and empty challenge manifests fail closed")
@@ -693,6 +756,9 @@ def main():
     print("automatic nested noise lookup works without explicit paths")
     print("partial and malformed noise contracts fail closed")
     print("noise config class order must match the label encoder")
+    print("clean source subsets are accepted without raw challenge files")
+    print("mic loaders exclude reserved environment backgrounds")
+    print("evaluate-only skips raw-source validation")
     print("training output defaults follow CRY_AGENT_MODEL_DIR")
     print("training writes the complete runtime-loadable noise model contract")
     print("runtime rejects invalid schemas and incomplete artifact paths")
