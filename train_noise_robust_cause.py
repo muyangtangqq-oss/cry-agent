@@ -49,9 +49,10 @@ OLD_NOISE_CACHE = os.path.expanduser(os.environ.get(
     "~/.cache/cry-agent/noise_robust_cause_v1.npz",
 ))
 ESC50_PARQUET = os.path.expanduser("~/cry-data/esc50/esc50-0.parquet")
-ENV_MANIFEST = "manifests/environment_challenge_sources.json"
+ENV_MANIFEST = "test_audio/environment/manifest.json"
 ENV_DIR = "test_audio/environment"
-ENV_MANIFEST_SCHEMA = "cry-agent-external-challenge-sources-v1"
+CHALLENGE_MANIFEST = "manifests/environment_challenge_sources.json"
+CHALLENGE_MANIFEST_SCHEMA = "cry-agent-external-challenge-sources-v1"
 REPORT_JSON = os.environ.get(
     "CRY_AGENT_NOISE_REPORT_JSON", "reports/noise_robust_cause.json"
 )
@@ -84,7 +85,7 @@ BACKGROUND_CATEGORIES = (
 MODES = ("baseline", "noise_aug", "noise_aug_clean2")
 
 
-def challenge_exclusions(manifest_path=ENV_MANIFEST):
+def challenge_exclusions(manifest_path=CHALLENGE_MANIFEST):
     manifest_path = os.path.abspath(os.path.expanduser(manifest_path))
     if not os.path.isfile(manifest_path):
         raise FileNotFoundError(
@@ -92,7 +93,7 @@ def challenge_exclusions(manifest_path=ENV_MANIFEST):
         )
     with open(manifest_path, encoding="utf-8") as handle:
         manifest = json.load(handle)
-    if manifest.get("schema") != ENV_MANIFEST_SCHEMA:
+    if manifest.get("schema") != CHALLENGE_MANIFEST_SCHEMA:
         raise ValueError(
             f"{manifest_path}: unexpected schema {manifest.get('schema')!r}"
         )

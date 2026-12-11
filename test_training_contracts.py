@@ -3,11 +3,13 @@ import json
 import os
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 import joblib
 from sklearn.preprocessing import LabelEncoder
 
 from audio_inference import CryAudioClassifier
+import train_noise_robust_cause as noise_trainer
 from train_non_cry_gate import (
     challenge_exclusions as non_cry_challenge_exclusions,
 )
@@ -29,6 +31,23 @@ def main():
     assert noise_challenge_exclusions(manifest_path) == exclusions
     report = json.load(open("reports/non_cry_gate.json", encoding="utf-8"))
     assert exclusions == set(report["excluded_challenge_positive_files"])
+    assert noise_trainer.CHALLENGE_MANIFEST == manifest_path
+    assert noise_trainer.ENV_MANIFEST == "test_audio/environment/manifest.json"
+
+    def fake_predict_file(*args, **kwargs):
+        del args, kwargs
+        return "hungry", 0.9, {"hungry": 0.9, "sleepy": 0.1}
+
+    with patch.object(noise_trainer, "predict_file", fake_predict_file):
+        environment_rows = noise_trainer.evaluate_environment(
+            object(),
+            ["hungry", "sleepy"],
+        )
+    assert environment_rows
+    assert all(
+        {"file", "expected", "predicted", "correct"} <= set(row)
+        for row in environment_rows
+    )
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -174,6 +193,7 @@ def main():
                     os.environ[key] = value
 
     print("challenge exclusions are versioned and match the training report")
+    print("environment regression keeps its separate labeled manifest")
     print("missing, invalid, and empty challenge manifests fail closed")
     print("training writes the complete runtime-loadable noise model contract")
     print("runtime rejects invalid schemas and incomplete artifact paths")
