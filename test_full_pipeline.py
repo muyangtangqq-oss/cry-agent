@@ -19,9 +19,12 @@ from pipeline import CryAgentPipeline
 from baby_profile import BabyProfile
 from vision_detector import VisionDetector, create_annotation_file
 
-DONATE_DIR = os.path.expanduser(
-    "~/.cache/huggingface/hub/datasets--Nooon--Donate_a_cry/snapshots/"
-    "491487c4258287aa2be7cc179b7928768be7008d"
+DONATE_DIR = os.environ.get(
+    "CRY_DONATE_DIR",
+    os.path.expanduser(
+        "~/.cache/huggingface/hub/datasets--Nooon--Donate_a_cry/snapshots/"
+        "491487c4258287aa2be7cc179b7928768be7008d"
+    ),
 )
 LABEL_MAP = {
     "belly_pain": "pain", "burping": "burp", "discomfort": "discomfort",

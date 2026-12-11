@@ -62,6 +62,11 @@ def test_classify_array_normalizes_before_predicting():
     clf.family_adapter = None
     clf.ood = None
     clf.ood_on_raw = False
+    clf.noise_robust_config = None
+    clf.noise_robust_cause = None
+    clf.non_cry_gate = None
+    clf.non_cry_threshold = 0.575
+    clf.non_cry_primary_max = 0.60
     clf.cry_gate = None
     clf.cry_gate_threshold = 0.10
     clf.session_norm = False
@@ -93,6 +98,11 @@ def test_ood_scores_raw_features_when_configured():
     clf._cmvn_buffer = deque(maxlen=8)
     clf.family_adapter = None
     clf.cry_gate = None
+    clf.noise_robust_config = None
+    clf.noise_robust_cause = None
+    clf.non_cry_gate = None
+    clf.non_cry_threshold = 0.575
+    clf.non_cry_primary_max = 0.60
     clf.cry_gate_threshold = 0.10
     clf.session_norm = False
     clf.classes = ["hungry", "pain"]
