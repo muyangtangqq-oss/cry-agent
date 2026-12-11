@@ -12,7 +12,9 @@ application without changing the production worktree or service.
 2. `FamilyFeedbackRuntime` mirrors only pseudonymous metadata and
    probabilities into `feedback.db`. Audio paths are not copied.
 3. The authenticated `/api/pilot/feedback` route records the parent's answer
-   and synchronizes it to the learning store.
+   and synchronizes it to the learning store. Feedback updates use the same
+   retriable outbox as new events, so a transient derived-store failure does
+   not turn a successful parent submission into a permanent 409.
 4. `/api/feedback-learning/cycle` runs a chronological per-family shadow test
    and a leave-one-family-out unseen-household test. Every learning operation
    first synchronizes the pilot outbox, so withdrawn households cannot remain
@@ -24,7 +26,10 @@ application without changing the production worktree or service.
 
 `/api/classify` records a pilot event when called with a household bearer
 token. Its response includes `pilot_event_id`, which is the event later shown
-on that household's feedback page.
+on that household's feedback page. When a compatible family calibration is
+active, the response and stored event use the calibrated cause and confidence;
+`raw_cause`, `raw_confidence`, and `all_scores` preserve the pre-calibration
+decision for audit and learning.
 
 ## Authentication
 
@@ -66,6 +71,9 @@ Parents never receive the family list or aggregate learning state.
 The seed endpoint is available only when
 `CRY_AGENT_FEEDBACK_TEST_MODE=1`. It creates synthetic pilot events without
 audio.
+
+Active-learning results expose both the derived `event_id` and, for pilot
+events, the integer `pilot_event_id` accepted by `/api/pilot/feedback`.
 
 ## Isolated environment
 
@@ -117,3 +125,14 @@ excluded from calibration and cannot promote a model. Fingerprints written by
 the earlier prototype without the `sha256:` prefix are migrated to the same
 unavailable state, so an upgrade cannot crash on old events or champion
 artifacts.
+
+Calibration transitions use the argmax of `all_scores` as their source class,
+which is also the vector to which the artifact is applied. The stored final
+cause can differ because of judge or safety overrides; it remains the class
+shown to the parent and is therefore the target class for correct/wrong
+feedback.
+
+The pilot importer prefers `probabilities_json`, `model_fingerprint`,
+`score_schema`, and `class_order_json` over legacy `signals_json`. Older
+databases without those columns still import with the conservative fallback,
+while events with an incompatible score schema or class order are skipped.

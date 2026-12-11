@@ -173,6 +173,55 @@ class FeedbackStoreTests(unittest.TestCase):
 
 
 class CalibrationTests(unittest.TestCase):
+    def test_transition_source_uses_probability_argmax_not_final_cause(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = FeedbackStore(Path(root) / "feedback.db")
+            event_id = store.add_event(
+                family_id="family_A",
+                predicted_cause="hungry",
+                probabilities=event_probabilities(
+                    "discomfort", predicted="pain"
+                ),
+                model_fingerprint=TEST_MODEL_FINGERPRINT,
+            )
+            store.record_feedback(
+                event_id,
+                status="wrong",
+                actual_cause="sleepy",
+            )
+            event = store.get_event(event_id)
+            artifact = fit_calibration(
+                [event],
+                prior_strength=0.01,
+                family_prior_strength=0.01,
+            )
+            pain_index = CLASSES.index("pain")
+            hungry_index = CLASSES.index("hungry")
+            sleepy_index = CLASSES.index("sleepy")
+            self.assertEqual(
+                max(
+                    range(len(CLASSES)),
+                    key=lambda index: (
+                        artifact.global_transition[pain_index][index]
+                    ),
+                ),
+                sleepy_index,
+            )
+            self.assertEqual(
+                max(
+                    range(len(CLASSES)),
+                    key=lambda index: (
+                        artifact.global_transition[hungry_index][index]
+                    ),
+                ),
+                hungry_index,
+            )
+            adjusted = apply_event(artifact, event)
+            self.assertEqual(
+                max(range(len(CLASSES)), key=lambda index: adjusted[index]),
+                sleepy_index,
+            )
+
     def test_family_transition_learns_household_specific_shift(self):
         with tempfile.TemporaryDirectory() as root:
             store = FeedbackStore(Path(root) / "feedback.db")
@@ -606,6 +655,94 @@ class PilotImportTests(unittest.TestCase):
                     for row in isolated.execute("PRAGMA table_info(events)")
                 }
             self.assertNotIn("audio_path", columns)
+
+    def test_import_prefers_new_probability_and_contract_columns(self):
+        with tempfile.TemporaryDirectory() as root:
+            root_path = Path(root)
+            source_path = root_path / "pilot.db"
+            connection = sqlite3.connect(source_path)
+            connection.executescript(
+                """
+                CREATE TABLE families (
+                    family_id TEXT PRIMARY KEY,
+                    withdrawn INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE TABLE events (
+                    id INTEGER PRIMARY KEY,
+                    family_id TEXT,
+                    ts REAL,
+                    cause TEXT,
+                    confidence REAL,
+                    model TEXT,
+                    trusted INTEGER DEFAULT 1,
+                    ood INTEGER DEFAULT 0,
+                    signals_json TEXT,
+                    probabilities_json TEXT,
+                    model_fingerprint TEXT,
+                    score_schema TEXT,
+                    class_order_json TEXT,
+                    feedback_cause TEXT,
+                    feedback_correct INTEGER,
+                    feedback_ts REAL
+                );
+                """
+            )
+            connection.execute(
+                "INSERT INTO families VALUES ('family_A', 0)"
+            )
+            old_scores = {cause: 0.01 for cause in CLASSES}
+            old_scores["hungry"] = 0.93
+            new_scores = {cause: 0.0 for cause in CLASSES}
+            new_scores["pain"] = 0.30
+            new_scores["hungry"] = 0.16
+            new_scores["sleepy"] = 0.54
+            connection.execute(
+                """
+                INSERT INTO events VALUES (
+                    1, 'family_A', 1000, 'hungry', 0.93, 'fusion', 1, 0,
+                    ?, ?, ?, ?, ?, NULL, NULL, NULL
+                )
+                """,
+                (
+                    json.dumps({"probabilities": old_scores}),
+                    json.dumps(new_scores),
+                    TEST_MODEL_FINGERPRINT,
+                    SCORE_SCHEMA,
+                    json.dumps(CLASSES),
+                ),
+            )
+            connection.execute(
+                """
+                INSERT INTO events VALUES (
+                    2, 'family_A', 1001, 'hungry', 0.93, 'fusion', 1, 0,
+                    ?, ?, NULL, 'incompatible-schema', ?, NULL, NULL, NULL
+                )
+                """,
+                (
+                    json.dumps({"probabilities": old_scores}),
+                    json.dumps(new_scores),
+                    json.dumps(CLASSES),
+                ),
+            )
+            connection.commit()
+            connection.close()
+
+            store = FeedbackStore(root_path / "isolated.db")
+            stats = import_pilot_database(source_path, store)
+            event = store.get_event("pilot:1")
+            self.assertIsNotNone(event)
+            self.assertAlmostEqual(
+                event.probabilities[CLASSES.index("pain")], 0.30
+            )
+            self.assertAlmostEqual(
+                event.probabilities[CLASSES.index("hungry")], 0.16
+            )
+            self.assertEqual(
+                event.model_fingerprint, TEST_MODEL_FINGERPRINT
+            )
+            self.assertEqual(stats["imported_full_probabilities"], 1)
+            self.assertEqual(stats["skipped_incompatible_contract"], 1)
+            self.assertIsNone(store.get_event("pilot:2"))
 
 
 class PilotRuntimeSafetyTests(unittest.TestCase):

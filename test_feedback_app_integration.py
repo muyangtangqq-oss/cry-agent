@@ -121,6 +121,30 @@ def main():
     )
     assert active.status_code == 200
     assert active.json()["candidates"]
+    candidate = active.json()["candidates"][0]
+    assert isinstance(candidate["pilot_event_id"], int)
+    candidate_token = pilot_store.issue_parent_token(
+        candidate["family_id"]
+    )
+    candidate_headers = {
+        "Authorization": f"Bearer {candidate_token}"
+    }
+    candidate_actual = next(
+        cause
+        for cause in ("hungry", "sleepy", "discomfort", "lonely")
+        if cause != candidate["predicted_cause"]
+    )
+    candidate_feedback = client.post(
+        "/api/pilot/feedback",
+        json={
+            "event_id": candidate["pilot_event_id"],
+            "outcome": "wrong",
+            "actual_cause": candidate_actual,
+        },
+        headers=candidate_headers,
+    )
+    assert candidate_feedback.status_code == 200, candidate_feedback.text
+    assert candidate_feedback.json()["feedback_synced"] is True
 
     safe_cycle = client.post(
         "/api/feedback-learning/cycle",

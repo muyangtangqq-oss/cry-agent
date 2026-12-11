@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 import api_server
 from feedback_learning import (
+    CalibrationArtifact,
     CLASSES,
     SCORE_SCHEMA,
     SYNTHETIC_MODEL_FINGERPRINT,
@@ -233,6 +234,54 @@ def run():
                     headers=parent_headers,
                 ).status_code == 401
 
+                retry_event = store.log_result(
+                    family, fake_result()
+                )
+                with patch.object(
+                    runtime,
+                    "sync_feedback",
+                    side_effect=RuntimeError("temporary failure"),
+                ):
+                    partial = client.post(
+                        "/api/pilot/feedback",
+                        headers=parent_headers,
+                        json={
+                            "event_id": retry_event,
+                            "outcome": "wrong",
+                            "actual_cause": "sleepy",
+                        },
+                    )
+                assert partial.status_code == 200, partial.text
+                assert partial.json()["feedback_synced"] is False
+                assert any(
+                    row["event_id"] == retry_event
+                    for row in store.feedback_sync_events()
+                )
+                runtime.sync_all()
+                assert not any(
+                    row["event_id"] == retry_event
+                    for row in store.feedback_sync_events()
+                )
+                retry_sidecar = runtime.store.get_event(
+                    f"pilot:{retry_event}"
+                )
+                assert retry_sidecar.feedback_status == "wrong"
+                assert retry_sidecar.actual_cause == "sleepy"
+
+                champion = CalibrationArtifact.identity()
+                champion.version = 3
+                champion.model_version = "fusion"
+                champion.model_fingerprint = SYNTHETIC_MODEL_FINGERPRINT
+                champion.score_schema = SCORE_SCHEMA
+                champion.class_order = CLASSES
+                hungry_index = CLASSES.index("hungry")
+                sleepy_index = CLASSES.index("sleepy")
+                champion.global_transition[hungry_index] = [
+                    1.0 if index == sleepy_index else 0.0
+                    for index in range(len(CLASSES))
+                ]
+                champion.save(runtime.loop.champion_path)
+
                 profile_stub = MagicMock()
                 profile_stub.cry_history = []
                 profile_stub.signal_weights = {}
@@ -259,6 +308,14 @@ def run():
                 assert classified.status_code == 200, classified.text
                 pilot_event_id = classified.json()["pilot_event_id"]
                 assert isinstance(pilot_event_id, int)
+                assert classified.json()["raw_cause"] == "hungry"
+                assert classified.json()["cause"] == "sleepy"
+                assert classified.json()["family_calibration"][
+                    "active_version"
+                ] == 3
+                assert classified.json()["family_calibration"][
+                    "compatibility"
+                ]["matched"] is True
 
                 http_events = client.get(
                     "/api/pilot/events",
@@ -269,6 +326,13 @@ def run():
                     row["id"] for row in http_events.json()["events"]
                 }
                 assert pilot_event_id in http_event_ids
+                calibrated_event = store.get_event(pilot_event_id)
+                assert calibrated_event["raw_cause"] == "hungry"
+                assert calibrated_event["cause"] == "sleepy"
+                assert (
+                    calibrated_event["confidence"]
+                    == classified.json()["confidence"]
+                )
                 http_feedback = client.post(
                     "/api/pilot/feedback",
                     headers=parent_headers,
@@ -304,9 +368,9 @@ def run():
         )
 
         report = store.report(family)
-        assert report["feedback_events"] == 4
-        assert report["feedback_coverage"] == 0.8
-        assert report["accuracy_on_feedback"] == 0.667
+        assert report["feedback_events"] == 5
+        assert report["feedback_coverage"] == 0.833
+        assert report["accuracy_on_feedback"] == 0.5
         assert "unknown" not in report["per_cause_feedback"]
 
         training_dir = os.path.join(tmp, "training")

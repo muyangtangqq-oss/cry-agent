@@ -459,6 +459,9 @@ transition shrunk toward it. Global learning gives each household equal weight,
 so a high-volume family cannot dominate the shared correction. Evaluation uses
 chronological per-family holdouts and leave-one-family-out evaluation for
 unseen households. Metrics retain the fixed eight-class support and class order.
+The transition source class is the argmax of the same probability vector used
+at application time; a judge or safety override can still change the final
+cause shown to the parent.
 Artifacts are keyed by model fingerprint, score schema, and class order; a
 mismatch falls back to the uncalibrated probabilities and cannot auto-promote
 across models. The fingerprint hashes the score-producing model artifacts and
@@ -475,6 +478,12 @@ events from the learning store, active-learning queue, and training export, and
 invalidates existing calibration artifacts. Learning, active-learning, and
 calibration operations synchronize the pilot outbox first, so this removal
 takes effect even without a service restart.
+
+When a compatible calibration is active, `/api/classify` persists and returns
+the calibrated cause and confidence while retaining explicit raw cause,
+confidence, and scores. Parent feedback sync failures return success with
+`feedback_synced=false` and remain in the retryable outbox. Active-learning
+results expose the integer pilot event ID needed by the parent feedback route.
 
 ```bash
 python test_parent_feedback.py

@@ -18,6 +18,7 @@ import os
 import time
 import json
 import hmac
+import copy
 import tempfile
 from typing import Literal, Optional
 
@@ -194,11 +195,50 @@ async def classify_audio(
             ambient_noise_db=noise_db,
             profile=profile,
         )
+        family_calibration = None
+        calibrated_scores = None
+        effective_cause = result.cause
+        effective_confidence = result.confidence
+        if family_id and result.all_scores:
+            try:
+                contract = compatibility_contract(
+                    result.model or "pilot",
+                    score_schema=result.score_schema,
+                    class_order=result.class_order,
+                    model_fingerprint=result.model_fingerprint,
+                )
+                family_calibration = feedback_runtime.calibrate(
+                    result.all_scores,
+                    family_id,
+                    model_version=contract["model_version"],
+                    model_fingerprint=contract["model_fingerprint"],
+                    score_schema=contract["score_schema"],
+                    class_order=contract["class_order"],
+                )
+                if (
+                    family_calibration["active_version"] > 0
+                    and family_calibration["compatibility"]["matched"]
+                ):
+                    calibrated_scores = family_calibration["calibrated"]
+                    effective_cause = family_calibration["selected_cause"]
+                    effective_confidence = calibrated_scores[
+                        effective_cause
+                    ]
+            except (ValueError, TypeError):
+                family_calibration = None
+
+        event_result = copy.copy(result)
+        event_result.cause = effective_cause
+        event_result.confidence = effective_confidence
+        event_result.raw_cause = result.cause
+        event_result.raw_confidence = result.confidence
+        event_result.family_calibration = family_calibration
+        event_result.calibrated_scores = calibrated_scores
         pilot_event_id = None
         if family_id:
             pilot_event_id = pilot_store.log_result(
                 family_id,
-                result,
+                event_result,
                 audio_path=tmp.name,
                 signals={"audio": result.audio_cause, "vision": posture_list},
             )
@@ -214,40 +254,17 @@ async def classify_audio(
     event_idx = len(profile.cry_history)
     profile.record_cry(CryEvent(
         timestamp=time.time(),
-        cause=result.cause,
-        confidence=result.confidence,
+        cause=effective_cause,
+        confidence=effective_confidence,
         signals={"audio": result.audio_cause, "vision": posture_list},
     ))
     profile.save(profile_path)
-    family_calibration = None
-    if family_id and result.all_scores:
-        try:
-            contract = compatibility_contract(
-                result.model or "pilot",
-                score_schema=getattr(
-                    result,
-                    "score_schema",
-                    "cry-agent-cause-probabilities-v1",
-                ),
-                class_order=getattr(result, "class_order", CLASSES),
-                model_fingerprint=getattr(
-                    result, "model_fingerprint", None
-                ),
-            )
-            family_calibration = feedback_runtime.calibrate(
-                result.all_scores,
-                family_id,
-                model_version=contract["model_version"],
-                model_fingerprint=contract["model_fingerprint"],
-                score_schema=contract["score_schema"],
-                class_order=contract["class_order"],
-            )
-        except (ValueError, TypeError):
-            family_calibration = None
 
     return {
-        "cause": result.cause,
-        "confidence": result.confidence,
+        "cause": effective_cause,
+        "confidence": effective_confidence,
+        "raw_cause": result.cause,
+        "raw_confidence": result.confidence,
         "model": result.model,
         "model_fingerprint": result.model_fingerprint,
         "score_schema": result.score_schema,
@@ -273,6 +290,7 @@ async def classify_audio(
         "trusted": result.trusted,
         "latency_ms": result.latency_ms,
         "all_scores": result.all_scores,
+        "calibrated_scores": calibrated_scores,
         "family_calibration": family_calibration,
         "event_index": event_idx,
         "pilot_event_id": pilot_event_id,
@@ -435,12 +453,20 @@ async def submit_pilot_feedback(
         )
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    feedback_runtime.sync_feedback(req.event_id)
+    feedback_synced = True
+    try:
+        feedback_runtime.sync_feedback(req.event_id)
+    except Exception as exc:
+        pilot_store.mark_feedback_sync_failed(req.event_id, exc)
+        feedback_synced = False
+    else:
+        pilot_store.mark_feedback_synced(req.event_id)
 
     return {
         "status": "ok",
         "event_id": req.event_id,
         "feedback_status": req.outcome,
+        "feedback_synced": feedback_synced,
     }
 
 

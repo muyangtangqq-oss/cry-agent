@@ -97,6 +97,8 @@ class PilotStore:
                 scenario TEXT NOT NULL,
                 cause TEXT,
                 confidence REAL,
+                raw_cause TEXT,
+                raw_confidence REAL,
                 model TEXT,
                 fused_cause TEXT,
                 fused_confidence REAL,
@@ -164,6 +166,12 @@ class PilotStore:
             if "class_order_json" not in columns:
                 conn.execute(
                     "ALTER TABLE events ADD COLUMN class_order_json TEXT"
+                )
+            if "raw_cause" not in columns:
+                conn.execute("ALTER TABLE events ADD COLUMN raw_cause TEXT")
+            if "raw_confidence" not in columns:
+                conn.execute(
+                    "ALTER TABLE events ADD COLUMN raw_confidence REAL"
                 )
 
     # ---- families -----------------------------------------------------------
@@ -366,6 +374,12 @@ class PilotStore:
         payload = {
             "cause": _attr(result, "cause"),
             "confidence": _attr(result, "confidence"),
+            "raw_cause": _attr(
+                result, "raw_cause", _attr(result, "cause")
+            ),
+            "raw_confidence": _attr(
+                result, "raw_confidence", _attr(result, "confidence")
+            ),
             "model": _attr(result, "model"),
             "fused_cause": _attr(result, "fused_cause"),
             "fused_confidence": _attr(result, "fused_confidence"),
@@ -406,7 +420,8 @@ class PilotStore:
         with self._connect() as conn:
             cur = conn.execute("""
                 INSERT INTO events (
-                    family_id, ts, scenario, cause, confidence, model,
+                    family_id, ts, scenario, cause, confidence,
+                    raw_cause, raw_confidence, model,
                     fused_cause, fused_confidence, audio_cause, audio_confidence,
                     vision_cause, vision_confidence, escalated,
                     critical_override, ood, trusted, latency_ms, signals_json,
@@ -414,13 +429,15 @@ class PilotStore:
                     class_order_json
                 ) VALUES (
                     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?
+                    ?, ?, ?, ?, ?
                 )
             """, (
                 family_id,
                 time.time() if occurred_at is None else float(occurred_at),
                 payload["scenario"], payload["cause"],
-                payload["confidence"], payload["model"], payload["fused_cause"],
+                payload["confidence"], payload["raw_cause"],
+                payload["raw_confidence"], payload["model"],
+                payload["fused_cause"],
                 payload["fused_confidence"], payload["audio_cause"],
                 payload["audio_confidence"], payload["vision_cause"],
                 payload["vision_confidence"], payload["escalated"],
@@ -478,6 +495,17 @@ class PilotStore:
                 UPDATE events SET feedback_cause = ?, feedback_correct = ?,
                     feedback_ts = ?, feedback_notes = ? WHERE id = ?
             """, (actual_cause, int(bool(correct)), time.time(), notes, event_id))
+            conn.execute(
+                """
+                INSERT INTO feedback_sync_outbox (
+                    event_id, attempts, updated_at
+                ) VALUES (?, 0, ?)
+                ON CONFLICT(event_id) DO UPDATE SET
+                    updated_at = excluded.updated_at
+                """,
+                (event_id, time.time()),
+            )
+        self._notify_feedback_sync(event_id)
 
     def get_event(self, event_id):
         with self._connect() as conn:
@@ -493,7 +521,8 @@ class PilotStore:
             raise ValueError(f"Unknown family: {family_id}")
         limit = max(1, min(int(limit), 100))
         query = """
-            SELECT id, ts, cause, confidence, model, fused_cause,
+            SELECT id, ts, cause, confidence, raw_cause, raw_confidence,
+                model, fused_cause,
                 fused_confidence, audio_cause, audio_confidence, escalated,
                 critical_override, ood, trusted, latency_ms, feedback_cause,
                 feedback_correct, feedback_ts, feedback_notes

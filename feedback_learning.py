@@ -546,6 +546,9 @@ class FeedbackStore:
         events = self.list_events(pending_only=True)
         ranked = []
         for event in events:
+            pilot_event_id = event.context.get("pilot_event_id")
+            if not isinstance(pilot_event_id, int):
+                pilot_event_id = None
             uncertainty = (1.0 - event.confidence) + (1.0 - event.margin)
             if not event.trusted:
                 uncertainty += 0.25
@@ -567,6 +570,7 @@ class FeedbackStore:
             ranked.append(
                 {
                     "event_id": event.event_id,
+                    "pilot_event_id": pilot_event_id,
                     "family_id": event.family_id,
                     "predicted_cause": event.predicted_cause,
                     "confidence": round(event.confidence, 4),
@@ -692,6 +696,14 @@ def import_pilot_database(
     connection.row_factory = sqlite3.Row
     stats = Counter()
     try:
+        event_columns = {
+            str(row["name"])
+            for row in connection.execute("PRAGMA table_info(events)")
+        }
+
+        def optional_column(name: str) -> str:
+            return name if name in event_columns else f"NULL AS {name}"
+
         withdrawn = {
             str(row["family_id"])
             for row in connection.execute(
@@ -699,9 +711,13 @@ def import_pilot_database(
             )
         }
         rows = connection.execute(
-            """
+            f"""
             SELECT id, family_id, ts, cause, confidence, model, trusted, ood,
-                   signals_json, feedback_cause, feedback_correct, feedback_ts
+                   signals_json, feedback_cause, feedback_correct, feedback_ts,
+                   {optional_column("probabilities_json")},
+                   {optional_column("model_fingerprint")},
+                   {optional_column("score_schema")},
+                   {optional_column("class_order_json")}
             FROM events ORDER BY ts, id
             """
         ).fetchall()
@@ -714,22 +730,50 @@ def import_pilot_database(
             if predicted not in CLASSES:
                 stats["skipped_invalid_prediction"] += 1
                 continue
+            score_schema = str(row["score_schema"] or SCORE_SCHEMA)
+            if score_schema != SCORE_SCHEMA:
+                stats["skipped_incompatible_contract"] += 1
+                continue
+            try:
+                class_order = normalize_class_order(
+                    tuple(json.loads(row["class_order_json"] or "[]"))
+                    or CLASSES
+                )
+            except (TypeError, ValueError, json.JSONDecodeError):
+                stats["skipped_incompatible_contract"] += 1
+                continue
+            model_fingerprint = optional_model_fingerprint(
+                row["model_fingerprint"]
+            )
+
+            score_map = None
+            try:
+                stored_probabilities = json.loads(
+                    row["probabilities_json"] or "{}"
+                )
+            except (TypeError, json.JSONDecodeError):
+                stored_probabilities = {}
+            if (
+                isinstance(stored_probabilities, dict)
+                and any(cause in stored_probabilities for cause in CLASSES)
+            ):
+                score_map = stored_probabilities
             raw_signals = row["signals_json"]
             try:
                 signals = json.loads(raw_signals or "{}")
             except (TypeError, json.JSONDecodeError):
                 signals = {}
-            raw_probabilities = (
-                signals.get("probabilities")
-                or signals.get("all_scores")
-                or {}
-            )
-            score_map = (
-                raw_probabilities
-                if isinstance(raw_probabilities, dict)
-                and any(cause in raw_probabilities for cause in CLASSES)
-                else None
-            )
+            if score_map is None:
+                raw_probabilities = (
+                    signals.get("probabilities")
+                    or signals.get("all_scores")
+                    or {}
+                )
+                if (
+                    isinstance(raw_probabilities, dict)
+                    and any(cause in raw_probabilities for cause in CLASSES)
+                ):
+                    score_map = raw_probabilities
             if score_map is not None:
                 probabilities = _normalize_probabilities(score_map)
                 stats["imported_full_probabilities"] += 1
@@ -751,6 +795,9 @@ def import_pilot_database(
                 predicted_cause=predicted,
                 probabilities=probabilities,
                 model_version=str(row["model"] or "pilot"),
+                model_fingerprint=model_fingerprint,
+                score_schema=score_schema,
+                class_order=class_order,
                 occurred_at=float(row["ts"]),
                 trusted=bool(row["trusted"]),
                 ood=bool(row["ood"]),
@@ -809,7 +856,10 @@ def _fit_transition(
             continue
         if family_balanced:
             weight /= max(family_totals[event.family_id], 1e-12)
-        predicted_index = causes.get(event.predicted_cause)
+        # Calibration is applied to the probability vector, so train each
+        # transition from that vector's argmax. The stored final cause may
+        # differ when a judge, OOD gate, or safety override changed the result.
+        predicted_index = _argmax(event.probabilities)
         actual_index = causes[label]
         if predicted_index is None:
             continue
