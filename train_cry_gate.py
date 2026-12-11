@@ -30,6 +30,7 @@ from sklearn.svm import SVC
 from external_challenges import (
     challenge_source_files,
     environment_regression_background_files,
+    environment_regression_background_names,
     is_reserved_training_source,
     validate_challenge_paths,
 )
@@ -55,7 +56,7 @@ def build_negatives(path, jobs):
         category = np.asarray(category)
         fold = np.asarray(fold, dtype=int)
         clip = np.asarray(clip)
-        excluded = environment_regression_background_files()
+        excluded = environment_regression_background_names()
         keep = np.asarray([
             os.path.basename(str(value)) not in excluded for value in clip
         ])

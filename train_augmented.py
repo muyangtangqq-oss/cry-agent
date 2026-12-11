@@ -38,6 +38,7 @@ from augment import augment, channel_augment
 from external_challenges import (
     challenge_source_files,
     environment_regression_background_files,
+    environment_regression_background_names,
     validate_challenge_sources,
 )
 from feature_norm import apply_file_means, apply_owner_means, file_mean_map
@@ -252,7 +253,7 @@ def run(args):
     print("[1/5] Loading raw segments...")
     challenge_files = challenge_source_files()
     background_files = environment_regression_background_files()
-    excluded = challenge_files | background_files
+    excluded = challenge_files | environment_regression_background_names()
     if os.path.isdir(DONATE_DIR):
         validate_challenge_sources(DONATE_DIR, require_present=False)
     raw, labels, sources, files = load_raw(

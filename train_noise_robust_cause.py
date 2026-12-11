@@ -38,7 +38,7 @@ from train_combined_v2 import SR, extract_features, segs
 from external_challenges import (
     ENVIRONMENT_REGRESSION_FOLDS,
     challenge_source_files,
-    environment_regression_background_files,
+    environment_regression_background_names,
     validate_challenge_paths,
 )
 
@@ -304,7 +304,7 @@ def build_noise_bank(
 
 def _cache_keep_mask(metadata):
     excluded = challenge_exclusions()
-    backgrounds = environment_regression_background_files()
+    backgrounds = environment_regression_background_names()
     keep = []
     for row in metadata:
         source = os.path.basename(str(row.get("file", "")))

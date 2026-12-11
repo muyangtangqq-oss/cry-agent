@@ -1,13 +1,13 @@
 {
   "schema": "cry-agent-non-cry-gate-v1",
-  "generated_at": "2026-12-11T17:41:15",
+  "generated_at": "2026-12-11T18:17:45",
   "model": "/Users/mubao/.config/cry-agent/models/non_cry_gate.joblib",
   "algorithm": "ExtraTreesClassifier",
   "features": 95,
   "samples": {
-    "total": 7132,
+    "total": 7092,
     "cry": 5081,
-    "non_cry": 2051
+    "non_cry": 2011
   },
   "excluded_challenge_positive_files": [
     "1309B82C-F146-46F0-A723-45345AFA6EA8-1430059849-1.0-f-04-hu.wav",
@@ -29,22 +29,22 @@
   "validation": {
     "method": "StratifiedGroupKFold by source recording",
     "folds": 5,
-    "auc_non_cry": 0.989539,
-    "threshold": 0.57,
-    "cry_reject_rate": 0.0098,
-    "non_cry_recall": 0.8152,
-    "balanced_accuracy": 0.9027
+    "auc_non_cry": 0.989808,
+    "threshold": 0.56,
+    "cry_reject_rate": 0.01,
+    "non_cry_recall": 0.8195,
+    "balanced_accuracy": 0.9047
   },
-  "threshold": 0.57,
+  "threshold": 0.56,
   "primary_max_cry_probability": 0.6,
   "per_category": {
     "airplane": {
       "samples": 46,
-      "recall": 0.8043
+      "recall": 0.7826
     },
     "breathing": {
       "samples": 44,
-      "recall": 0.9545
+      "recall": 0.9773
     },
     "brushing_teeth": {
       "samples": 48,
@@ -56,11 +56,11 @@
     },
     "car_horn": {
       "samples": 36,
-      "recall": 0.75
+      "recall": 0.7778
     },
     "cat": {
       "samples": 38,
-      "recall": 0.5526
+      "recall": 0.6579
     },
     "chainsaw": {
       "samples": 46,
@@ -68,23 +68,23 @@
     },
     "chirping_birds": {
       "samples": 32,
-      "recall": 0.5625
+      "recall": 0.6875
     },
     "church_bells": {
       "samples": 40,
-      "recall": 0.575
+      "recall": 0.525
     },
     "clapping": {
       "samples": 38,
-      "recall": 0.7632
+      "recall": 0.8421
     },
     "clock_alarm": {
       "samples": 48,
-      "recall": 0.8542
+      "recall": 0.8958
     },
     "clock_tick": {
       "samples": 36,
-      "recall": 0.6667
+      "recall": 0.7222
     },
     "coughing": {
       "samples": 44,
@@ -92,7 +92,7 @@
     },
     "cow": {
       "samples": 40,
-      "recall": 0.775
+      "recall": 0.7
     },
     "crackling_fire": {
       "samples": 42,
@@ -104,11 +104,11 @@
     },
     "crow": {
       "samples": 48,
-      "recall": 0.7292
+      "recall": 0.6875
     },
     "dog": {
       "samples": 36,
-      "recall": 0.5556
+      "recall": 0.5278
     },
     "door_wood_creaks": {
       "samples": 44,
@@ -128,7 +128,7 @@
     },
     "fireworks": {
       "samples": 42,
-      "recall": 0.9762
+      "recall": 1.0
     },
     "footsteps": {
       "samples": 38,
@@ -136,7 +136,7 @@
     },
     "frog": {
       "samples": 34,
-      "recall": 0.9412
+      "recall": 0.9706
     },
     "glass_breaking": {
       "samples": 32,
@@ -152,7 +152,7 @@
     },
     "hen": {
       "samples": 32,
-      "recall": 0.5312
+      "recall": 0.4375
     },
     "insects": {
       "samples": 48,
@@ -164,15 +164,15 @@
     },
     "laughing": {
       "samples": 42,
-      "recall": 0.4762
+      "recall": 0.5476
     },
     "mic_ambient": {
       "samples": 15,
       "recall": 1.0
     },
     "mic_noise": {
-      "samples": 75,
-      "recall": 0.9067
+      "samples": 35,
+      "recall": 0.9714
     },
     "mic_speech": {
       "samples": 15,
@@ -192,15 +192,15 @@
     },
     "rain": {
       "samples": 40,
-      "recall": 1.0
+      "recall": 0.975
     },
     "rooster": {
       "samples": 44,
-      "recall": 0.7273
+      "recall": 0.6818
     },
     "sea_waves": {
       "samples": 36,
-      "recall": 0.7778
+      "recall": 0.8333
     },
     "sheep": {
       "samples": 40,
@@ -208,7 +208,7 @@
     },
     "siren": {
       "samples": 32,
-      "recall": 0.5625
+      "recall": 0.5312
     },
     "sneezing": {
       "samples": 46,
@@ -224,7 +224,7 @@
     },
     "toilet_flush": {
       "samples": 42,
-      "recall": 0.8571
+      "recall": 0.8333
     },
     "train": {
       "samples": 42,
@@ -236,15 +236,15 @@
     },
     "washing_machine": {
       "samples": 32,
-      "recall": 0.875
+      "recall": 0.9375
     },
     "water_drops": {
       "samples": 32,
-      "recall": 0.75
+      "recall": 0.8438
     },
     "wind": {
       "samples": 44,
-      "recall": 0.8636
+      "recall": 0.8182
     }
   },
   "cross_corpus": null,

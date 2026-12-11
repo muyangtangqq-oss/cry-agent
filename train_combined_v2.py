@@ -21,6 +21,7 @@ import joblib
 from external_challenges import (
     challenge_source_files,
     environment_regression_background_files,
+    environment_regression_background_names,
     validate_challenge_paths,
     validate_challenge_sources,
 )
@@ -119,7 +120,7 @@ def train(session_norm=False, session_window=0, session_min_history=5,
     model_dir = model_dir or MODEL_DIR
     challenge_files = challenge_source_files()
     background_files = environment_regression_background_files()
-    excluded = challenge_files | background_files
+    excluded = challenge_files | environment_regression_background_names()
     print("="*60)
     print("COMBINED V2: Donate-a-Cry + InfantCry-DBL + DynamicSuperb")
     print("="*60)

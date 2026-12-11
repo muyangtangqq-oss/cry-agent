@@ -36,7 +36,7 @@ The noise-model direct fold-1 challenge remains `5/12`; no improvement
 or regression was observed there. This is not an end-to-end external result:
 until the 2026-12-11 source-disjoint retrain, the primary classifier and
 gates still trained on the five challenge source recordings. See
-`reports/environment_audio.md` for the retrained `2/12` result.
+`reports/environment_audio.md` for the retrained `3/12` result.
 
 | Low-SNR strategy | 3 dB | 5 dB | 8 dB | 10 dB | Overall |
 |---|---:|---:|---:|---:|---:|

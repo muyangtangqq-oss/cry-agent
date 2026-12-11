@@ -3,13 +3,13 @@
   "features": 95,
   "positives": 2919,
   "negatives": 1946,
-  "cv_auc": 0.994417406569597,
-  "threshold": 0.245,
+  "cv_auc": 0.9945446312931867,
+  "threshold": 0.63,
   "cv": {
-    "threshold": 0.46,
-    "tpr": 0.9781439139206456,
-    "fpr": 0.04973183812774257,
-    "accuracy": 0.9667661691542289
+    "threshold": 0.425,
+    "tpr": 0.9798251513113652,
+    "fpr": 0.04972650422675286,
+    "accuracy": 0.9679037111334002
   },
   "cross_corpus_auc": 0.8588956399870106,
   "cross_corpus": {
@@ -37,13 +37,13 @@
     "1-21934-A-38.wav",
     "1-51805-A-33.wav"
   ],
-  "mic_recordings": 32,
-  "mic_samples": 160,
+  "mic_recordings": 24,
+  "mic_samples": 120,
   "mic_weight": 8.0,
   "real_mic": {
-    "threshold": 0.245,
-    "tpr": 0.7818181818181819,
-    "fpr": 0.13333333333333333,
-    "accuracy": 0.8375
+    "threshold": 0.63,
+    "tpr": 0.6909090909090909,
+    "fpr": 0.03076923076923077,
+    "accuracy": 0.8416666666666667
   }
 }

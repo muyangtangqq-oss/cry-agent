@@ -159,6 +159,29 @@ def environment_regression_background_files(
     return {row["source_file"] for row in manifest["files"]}
 
 
+def environment_regression_background_names(
+    manifest_path=BACKGROUND_MANIFEST,
+):
+    """Return every basename a reserved background can appear under.
+
+    The ESC-50 corpus uses numeric source names, while the gate-mic collector
+    writes ``noise_<category>.wav`` and imported extras may use
+    ``<category>.wav``.  All of these aliases must be excluded from training.
+    """
+    manifest = load_background_manifest(manifest_path)
+    names = set()
+    for row in manifest["files"]:
+        category = row["category"]
+        names.update({
+            row["source_file"],
+            row["environment_file"],
+            category,
+            f"{category}.wav",
+            f"noise_{category}.wav",
+        })
+    return names
+
+
 def validate_background_sources(
     source_root, manifest_path=BACKGROUND_MANIFEST
 ):
@@ -192,7 +215,7 @@ def validate_background_sources(
 def strip_source_prefix(filename):
     """Strip the gate-mic source prefixes before comparing a basename."""
     name = os.path.basename(os.fspath(filename))
-    for prefix in ("cry_", "neg_", "mic_"):
+    for prefix in ("cry_", "neg_", "mic_", "noise_"):
         if name.startswith(prefix):
             return name[len(prefix):]
     return name
@@ -260,7 +283,7 @@ def validate_challenge_sources(
 def is_reserved_training_source(name, challenge_files=None):
     """Check both challenge cry sources and reserved regression backgrounds."""
     challenge = challenge_files or challenge_source_files()
-    backgrounds = environment_regression_background_files()
+    backgrounds = environment_regression_background_names()
     return (
         is_challenge_source_name(name, challenge)
         or strip_source_prefix(name) in backgrounds

@@ -18,7 +18,9 @@ import train_non_cry_gate
 from external_challenges import (
     challenge_source_files,
     environment_regression_background_files,
+    environment_regression_background_names,
     file_sha256_16,
+    is_reserved_training_source,
     load_background_manifest,
     validate_challenge_sources,
 )
@@ -117,6 +119,21 @@ def main():
             exclude_files={"challenge.wav"},
         ))
         assert {Path(row[3]).name for row in aug_rows} == {"normal.wav"}
+
+        reserved_names = environment_regression_background_names()
+        assert {"rain.wav", "laughing", "realenv_03_rain.wav"} <= reserved_names
+        assert is_reserved_training_source("noise_rain.wav")
+        assert is_reserved_training_source("rain.wav")
+        _write_test_wav(class_dir / "rain.wav")
+        _write_test_wav(class_dir / "laughing.wav")
+        _write_test_wav(class_dir / "noise_footsteps.wav")
+        alias_rows = list(_iter_class_dirs(
+            root,
+            {"hungry": "hungry"},
+            "extra",
+            exclude_files=reserved_names | {"challenge.wav"},
+        ))
+        assert {Path(row[3]).name for row in alias_rows} == {"normal.wav"}
 
         source_root = root / "donate"
         source_dir = source_root / "hungry"
@@ -247,7 +264,7 @@ def main():
             ),
             patch.object(
                 noise_trainer,
-                "environment_regression_background_files",
+                "environment_regression_background_names",
                 lambda: {"1-100210-A-36.wav"},
             ),
         ):
@@ -264,21 +281,25 @@ def main():
         _write_test_wav(mic_dir / "cry_challenge.wav")
         _write_test_wav(mic_dir / "ambient.wav")
         _write_test_wav(mic_dir / "1-100210-A-36.wav")
+        _write_test_wav(mic_dir / "noise_rain.wav")
         (mic_dir / "meta.json").write_text(json.dumps([
             {"file": "cry_challenge.wav", "label": "cry"},
             {"file": "ambient.wav", "label": "ambient"},
             {"file": "1-100210-A-36.wav", "label": "ambient"},
+            {"file": "noise_rain.wav", "label": "noise"},
         ]), encoding="utf-8")
         _, _, gate_groups = train_cry_gate.build_real_mic(
             str(mic_dir), excluded={"challenge.wav"}
         )
         assert all("cry_challenge" not in str(group) for group in gate_groups)
         assert all("1-100210-A-36" not in str(group) for group in gate_groups)
+        assert all("noise_rain" not in str(group) for group in gate_groups)
         _, _, mic_groups, _, _, _ = load_mic_data(
             str(mic_dir), 1.0, excluded={"challenge.wav"}
         )
         assert all("cry_challenge" not in str(group) for group in mic_groups)
         assert all("1-100210-A-36" not in str(group) for group in mic_groups)
+        assert all("noise_rain" not in str(group) for group in mic_groups)
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -709,6 +730,7 @@ def main():
             "cry_mixes_accepted": 0,
             "cry_mixes_total": 0,
             "accepted_cry_cause_correct": 0,
+            "source_baseline_available": 0,
             "source_baseline_cause_correct": 0,
             "pipeline_cause_correct": 0,
             "environment_false_positives": [],
@@ -746,6 +768,67 @@ def main():
         finally:
             sys.argv = previous_argv
 
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        output_dir = root / "environment"
+        output_dir.mkdir()
+        (output_dir / "mix.wav").write_bytes(b"")
+        (output_dir / "manifest.json").write_text(json.dumps({
+            "schema": "cry-agent-synthetic-environment-tests-v1",
+            "files": [{
+                "file": "mix.wav",
+                "kind": "cry_mix",
+                "expected_cause": "hungry",
+                "source_file": "unavailable.wav",
+            }],
+        }), encoding="utf-8")
+
+        class StubClassifier:
+            def classify_file(self, path):
+                if not os.path.isfile(path):
+                    raise FileNotFoundError(path)
+                return {
+                    "cause": "hungry",
+                    "confidence": 0.9,
+                    "cry_probability": 0.8,
+                    "cry_gate": False,
+                    "non_cry_gate": False,
+                }
+
+        class StubPipeline:
+            def __init__(self, config):
+                del config
+
+            def reset_session(self):
+                pass
+
+            def run(self, **kwargs):
+                del kwargs
+                return type("Result", (), {
+                    "cause": "hungry",
+                    "confidence": 0.9,
+                    "model": "stub",
+                    "trusted": True,
+                    "ood_decision": "ok",
+                })()
+
+        with (
+            patch.object(env_audio, "CryAudioClassifier", StubClassifier),
+            patch.object(env_audio, "CryAgentPipeline", StubPipeline),
+            patch.object(env_audio, "load_config", lambda: {}),
+            patch.object(
+                env_audio, "CRY_ROOT", str(root / "missing-donate")
+            ),
+        ):
+            report_path, report = env_audio.evaluate(
+                str(output_dir), str(root / "report.json")
+            )
+        assert os.path.isfile(report_path)
+        assert report["summary"]["source_baseline_available"] == 0
+        assert report["summary"]["source_baseline_cause_correct"] == 0
+        assert report["summary"]["cause_changed_by_mixture"] == 0
+        assert report["rows"][0]["source_baseline"] is None
+
     print("challenge exclusions are versioned and match the training report")
     print("environment regression keeps its separate labeled manifest")
     print("missing, invalid, and empty challenge manifests fail closed")
@@ -759,6 +842,7 @@ def main():
     print("clean source subsets are accepted without raw challenge files")
     print("mic loaders exclude reserved environment backgrounds")
     print("evaluate-only skips raw-source validation")
+    print("evaluate-only tolerates missing Donate source baselines")
     print("training output defaults follow CRY_AGENT_MODEL_DIR")
     print("training writes the complete runtime-loadable noise model contract")
     print("runtime rejects invalid schemas and incomplete artifact paths")

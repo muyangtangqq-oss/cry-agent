@@ -420,9 +420,9 @@ An independent ExtraTrees classifier adds a second household-sound veto after
 the SVM Cry Gate. It is trained on public cries and ESC-50 sounds, plus
 device-recorded noise, speech and ambient clips; real cry files used by the
 external environment challenge are excluded from training. Grouped 5-fold
-validation reports non-cry AUC `0.9898`, cry rejection `0.96%`, and non-cry
-recall `81.28%`. The selected operating point vetoes only when
-`P(non-cry) >= 0.575` **and** primary `P(cry) < 0.60`; high-confidence cries
+validation reports non-cry AUC `0.9898`, cry rejection `1.00%`, and non-cry
+recall `81.95%`. The selected operating point vetoes only when
+`P(non-cry) >= 0.560` **and** primary `P(cry) < 0.60`; high-confidence cries
 therefore remain eligible. A veto returns `unknown` through `non-cry-gate`,
 sets `trusted=false`, and removes audio evidence from cause fusion.
 
@@ -432,7 +432,7 @@ primary model. Operational overrides are:
 ```bash
 CRY_AGENT_NON_CRY_GATE=0              # disable the secondary gate
 CRY_AGENT_NON_CRY_GATE_PATH=/path/to/non_cry_gate.joblib
-CRY_AGENT_NON_CRY_THRESHOLD=0.575     # P(non-cry) veto threshold
+CRY_AGENT_NON_CRY_THRESHOLD=0.560     # P(non-cry) veto threshold
 CRY_AGENT_NON_CRY_PRIMARY_MAX=0.60    # only veto below this P(cry)
 python train_non_cry_gate.py          # model, metadata and validation report
 ```
@@ -494,7 +494,7 @@ preserved instead of being replaced by a lower-margin noisy `hungry` result.
 The environment regression now excludes its five cry sources and eight
 ESC-50 background recordings from every training path. With the surrounding
 OOD and cause-certainty gates, the source-disjoint end-to-end result is
-`2/12` and environment rejection is `14/16`. Earlier `4/12` and `16/16` were
+`3/12` and environment rejection is `14/16`. Earlier `4/12` and `16/16` were
 measured with those recordings present in training and are not external
 generalization results. Harmonic separation was evaluated but is disabled
 because its independent balanced accuracy was materially worse.

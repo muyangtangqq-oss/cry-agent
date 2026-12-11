@@ -29,6 +29,7 @@ from sklearn.model_selection import StratifiedGroupKFold
 from external_challenges import (
     challenge_source_files,
     environment_regression_background_files,
+    environment_regression_background_names,
     is_reserved_training_source,
     validate_challenge_paths,
 )
@@ -74,7 +75,7 @@ def load_public_data(excluded_positive_files):
         os.path.basename(path) not in excluded_positive_files
         for path in files
     ])
-    excluded_backgrounds = environment_regression_background_files()
+    excluded_backgrounds = environment_regression_background_names()
     keep_negative = np.asarray([
         os.path.basename(str(value)) not in excluded_backgrounds
         for value in negative["clip"].astype(str)

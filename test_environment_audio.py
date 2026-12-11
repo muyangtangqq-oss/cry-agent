@@ -402,13 +402,18 @@ def evaluate(output_dir, report_path):
                 CLASS_DIRS[item["expected_cause"]],
                 item["source_file"],
             )
-            source_result = classifier.classify_file(source_path)
-            row["source_baseline"] = {
-                "predicted_cause": source_result.get("cause"),
-                "confidence": source_result.get("confidence"),
-                "cry_probability": source_result.get("cry_probability"),
-                "accepted_as_cry": not bool(source_result.get("cry_gate")),
-            }
+            if os.path.isfile(source_path):
+                source_result = classifier.classify_file(source_path)
+                row["source_baseline"] = {
+                    "predicted_cause": source_result.get("cause"),
+                    "confidence": source_result.get("confidence"),
+                    "cry_probability": source_result.get("cry_probability"),
+                    "accepted_as_cry": not bool(
+                        source_result.get("cry_gate")
+                    ),
+                }
+            else:
+                row["source_baseline"] = None
             row["behavior_ok"] = (
                 accepted_as_cry
                 and result.get("cause") == item["expected_cause"]
@@ -418,6 +423,9 @@ def evaluate(output_dir, report_path):
     environmental = [row for row in rows if row["kind"] == "environment"]
     cry_mixes = [row for row in rows if row["kind"] == "cry_mix"]
     accepted_mixes = [row for row in cry_mixes if row["accepted_as_cry"]]
+    baseline_mixes = [
+        row for row in cry_mixes if row.get("source_baseline")
+    ]
     report = {
         "schema": "cry-agent-environment-audio-evaluation-v1",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -434,14 +442,15 @@ def evaluate(output_dir, report_path):
                 row["predicted_cause"] == row["expected_cause"]
                 for row in accepted_mixes
             ),
+            "source_baseline_available": len(baseline_mixes),
             "source_baseline_cause_correct": sum(
                 row["source_baseline"]["predicted_cause"] == row["expected_cause"]
-                for row in cry_mixes
+                for row in baseline_mixes
             ),
             "cause_changed_by_mixture": sum(
                 row["source_baseline"]["predicted_cause"]
                 != row["predicted_cause"]
-                for row in cry_mixes
+                for row in baseline_mixes
             ),
             "pipeline_cause_correct": sum(
                 row["pipeline_cause"] == row["expected_cause"]
@@ -497,9 +506,11 @@ def write_markdown_report(report, path):
         f"- Correct cause among admitted mixtures: "
         f"{summary['accepted_cry_cause_correct']}/{summary['cry_mixes_accepted']}",
         f"- Correct cause for original cry sources: "
-        f"{summary['source_baseline_cause_correct']}/{summary['cry_mixes_total']}",
+        f"{summary['source_baseline_cause_correct']}/"
+        f"{summary['source_baseline_available']}",
         f"- Cause prediction changed by environmental mixture: "
-        f"{summary['cause_changed_by_mixture']}/{summary['cry_mixes_total']}",
+        f"{summary['cause_changed_by_mixture']}/"
+        f"{summary['source_baseline_available']}",
         f"- Final local pipeline cause correct for cry mixtures: "
         f"{summary['pipeline_cause_correct']}/{summary['cry_mixes_total']}",
         f"- Environment clips ending as unknown: "
@@ -510,6 +521,12 @@ def write_markdown_report(report, path):
         f"- OOD flagged: {summary['ood_flagged']}/{summary['files']}",
         "",
     ]
+    if summary["source_baseline_available"] == 0:
+        lines.extend([
+            "Source baselines were not computed because the original "
+            "Donate-a-Cry recordings were unavailable in evaluate-only mode.",
+            "",
+        ])
     if summary["environment_false_positives"]:
         lines.extend([
             "Clips admitted by the low-threshold Cry Gate but caught by the "
@@ -529,7 +546,9 @@ def write_markdown_report(report, path):
             "non-cry" if row["kind"] == "environment"
             else row["expected_cause"]
         )
-        baseline = row.get("source_baseline", {}).get("predicted_cause", "—")
+        baseline = (
+            (row.get("source_baseline") or {}).get("predicted_cause", "—")
+        )
         ood = row.get("ood")
         lines.append(
             f"| `{row['file']}` | {expected} | "
@@ -595,7 +614,8 @@ def main():
     )
     print(
         "source_baseline_cause_correct="
-        f"{summary['source_baseline_cause_correct']}/{summary['cry_mixes_total']}"
+        f"{summary['source_baseline_cause_correct']}/"
+        f"{summary['source_baseline_available']}"
     )
     print(
         "pipeline_cause_correct="
