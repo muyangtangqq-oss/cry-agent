@@ -21,8 +21,7 @@ from config import load_config
 from audio_inference import CryAudioClassifier
 from baby_profile import BabyProfile, CryEvent
 from judge import LayeredJudge
-
-DBL_DIR = "/Users/kl/Documents/Codex/2026-11-23/you-2/work/cry-agent/data/infantcry-dbl-v2/dunstan  337"
+from train_combined_v2 import DBL_DIR
 
 # Dunstan baby language -> our labels
 DUNSTAN_MAP = {

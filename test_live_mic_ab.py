@@ -63,7 +63,19 @@ def main():
     parser.add_argument("--per-class", type=int, default=2)
     parser.add_argument("--volume", type=float, default=0.7)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--allow-playback",
+        action="store_true",
+        help="actually play clips through the speakers",
+    )
     args = parser.parse_args()
+
+    if not args.allow_playback:
+        print(
+            "SKIP: live speaker/microphone check requires "
+            "--allow-playback"
+        )
+        return
 
     clips = pick_clips(args.per_class, args.duration)
     random.Random(args.seed).shuffle(clips)

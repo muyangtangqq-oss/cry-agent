@@ -24,10 +24,13 @@ from audio_inference import CryAudioClassifier
 from baby_profile import BabyProfile, CryEvent
 from judge import LayeredJudge
 
-DATA_DIR = os.path.expanduser(
-    "~/.cache/huggingface/hub/"
-    "datasets--Nooon--Donate_a_cry/snapshots/"
-    "491487c4258287aa2be7cc179b7928768be7008d"
+DATA_DIR = os.environ.get(
+    "CRY_DONATE_DIR",
+    os.path.expanduser(
+        "~/.cache/huggingface/hub/"
+        "datasets--Nooon--Donate_a_cry/snapshots/"
+        "491487c4258287aa2be7cc179b7928768be7008d"
+    ),
 )
 LABEL_MAP = {
     "belly_pain": "pain", "burping": "burp", "discomfort": "discomfort",
