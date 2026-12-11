@@ -142,8 +142,8 @@ class CryAudioClassifier:
                 meta_path = os.path.join(
                     os.path.dirname(gate_path), "cry_gate.json"
                 )
-                self.cry_gate_meta_path = meta_path
                 if os.path.exists(meta_path):
+                    self.cry_gate_meta_path = meta_path
                     with open(meta_path) as f:
                         meta = json.load(f)
                     self.cry_gate_threshold = float(
@@ -156,8 +156,8 @@ class CryAudioClassifier:
                         "~/.config/cry-agent/cry_gate_calibration.json"
                     ),
                 )
-                self.cry_gate_calibration_path = calib_path
                 if os.path.exists(calib_path):
+                    self.cry_gate_calibration_path = calib_path
                     with open(calib_path) as f:
                         calib = json.load(f)
                     device = os.environ.get("CRY_AGENT_CRY_GATE_DEVICE")
@@ -496,6 +496,7 @@ class CryAudioClassifier:
                 "cry_gate_enabled": self.cry_gate is not None,
                 "cry_gate_threshold": self.cry_gate_threshold,
                 "cry_gate_device": self.cry_gate_device,
+                "ood_detector_enabled": self.ood is not None,
                 "non_cry_gate_enabled": self.non_cry_gate is not None,
                 "non_cry_threshold": self.non_cry_threshold,
                 "non_cry_primary_max": self.non_cry_primary_max,

@@ -1,9 +1,11 @@
 """Checks that calibration fingerprints track real score-producing artifacts."""
+import os
 import tempfile
 from pathlib import Path
 
 from model_identity import (
     decision_stack_fingerprint,
+    file_sha256,
     score_stack_fingerprint,
 )
 
@@ -119,8 +121,64 @@ def run():
         )
         assert score_stack_fingerprint(scenario, secondary) == ""
 
+        gate_paths = {
+            "cry_gate": root_path / "cry_gate.joblib",
+            "cry_gate_meta": root_path / "cry_gate.json",
+            "cry_gate_calibration": root_path / "cry_gate_calibration.json",
+            "ood_detector": root_path / "ood_detector.joblib",
+        }
+        for name, path in gate_paths.items():
+            path.write_bytes(f"{name}-v1".encode("ascii"))
+        gate_classifier = FakeAudioClassifier(model_path, encoder_path)
+        gate_classifier.extra_artifacts = dict(gate_paths)
+        gate_classifier.extra_settings = {
+            "cry_gate_enabled": True,
+            "ood_detector_enabled": True,
+        }
+        gate_base = score_stack_fingerprint(scenario, gate_classifier)
+        assert gate_base
+
+        gate_paths["ood_detector"].write_bytes(b"ood-detector-v2")
+        assert score_stack_fingerprint(scenario, gate_classifier) != gate_base
+        gate_paths["ood_detector"].write_bytes(b"ood_detector-v1")
+        assert score_stack_fingerprint(scenario, gate_classifier) == gate_base
+
+        gate_paths["cry_gate"].write_bytes(b"cry-gate-v2")
+        assert score_stack_fingerprint(scenario, gate_classifier) != gate_base
+        gate_paths["cry_gate"].write_bytes(b"cry_gate-v1")
+
+        gate_classifier.extra_artifacts["cry_gate"] = (
+            root_path / "missing-gate.joblib"
+        )
+        assert score_stack_fingerprint(scenario, gate_classifier) == ""
+        gate_classifier.extra_artifacts["cry_gate"] = gate_paths["cry_gate"]
+        gate_classifier.extra_artifacts["cry_gate_meta"] = (
+            root_path / "missing-gate-meta.json"
+        )
+        assert score_stack_fingerprint(scenario, gate_classifier) == ""
+        gate_classifier.extra_artifacts["cry_gate_meta"] = (
+            gate_paths["cry_gate_meta"]
+        )
+        gate_classifier.extra_artifacts["ood_detector"] = (
+            root_path / "missing-ood.joblib"
+        )
+        assert score_stack_fingerprint(scenario, gate_classifier) == ""
+
+        spoof_path = root_path / "spoof.bin"
+        spoof_path.write_bytes(b"content-a")
+        original_stat = spoof_path.stat()
+        original_hash = file_sha256(spoof_path)
+        spoof_path.write_bytes(b"content-b")
+        os.utime(
+            spoof_path,
+            ns=(original_stat.st_atime_ns, original_stat.st_mtime_ns),
+        )
+        assert file_sha256(spoof_path) != original_hash
+
     print("real artifact fingerprint is stable and changes with model bytes")
     print("secondary models, metadata, and effective thresholds are isolated")
+    print("cry gate and OOD artifacts are required when enabled")
+    print("hash cache invalidates when mtime is restored")
     print("an enabled secondary artifact without a verifiable hash fails closed")
     print("decision branch and judge identifiers are bound into fingerprints")
     print("unverifiable in-memory adapters produce no fingerprint")

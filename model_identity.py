@@ -23,8 +23,14 @@ def _canonical_hash(payload: Any) -> str:
 
 
 @lru_cache(maxsize=256)
-def _file_sha256(path: str, size: int, mtime_ns: int) -> str:
-    del size, mtime_ns
+def _file_sha256(path: str, stat_key: tuple[int, int, int, int]) -> str:
+    """Hash a file, caching by a metadata key that includes ctime.
+
+    mtime can be restored after an in-place rewrite, so it is not sufficient
+    on its own.  ctime changes on every content or metadata update and cannot
+    be set directly, which invalidates stale entries in practice.
+    """
+    del stat_key
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
         for block in iter(lambda: handle.read(1024 * 1024), b""):
@@ -39,7 +45,13 @@ def file_sha256(path: str | os.PathLike[str] | None) -> str | None:
     if not resolved.is_file():
         return None
     stat = resolved.stat()
-    return _file_sha256(str(resolved), stat.st_size, stat.st_mtime_ns)
+    stat_key = (
+        int(stat.st_ino),
+        int(stat.st_size),
+        int(stat.st_mtime_ns),
+        int(stat.st_ctime_ns),
+    )
+    return _file_sha256(str(resolved), stat_key)
 
 
 def score_stack_fingerprint(scenario, audio_classifier=None) -> str:
@@ -77,7 +89,8 @@ def score_stack_fingerprint(scenario, audio_classifier=None) -> str:
             return ""
         identity = identity_provider()
         artifacts = {}
-        for name, path in (identity.get("artifacts") or {}).items():
+        raw_artifacts = identity.get("artifacts") or {}
+        for name, path in raw_artifacts.items():
             artifacts[name] = file_sha256(path)
         required = ("classifier", "label_encoder")
         if any(not artifacts.get(name) for name in required):
@@ -86,11 +99,19 @@ def score_stack_fingerprint(scenario, audio_classifier=None) -> str:
         required_groups = []
         if settings.get("family_adapter_present"):
             required_groups.append(("family_adapter",))
+        if settings.get("cry_gate_enabled"):
+            gate_required = ["cry_gate"]
+            for name in ("cry_gate_meta", "cry_gate_calibration"):
+                if raw_artifacts.get(name):
+                    gate_required.append(name)
+            required_groups.append(tuple(gate_required))
         if settings.get("non_cry_gate_enabled"):
             required_groups.append((
                 "non_cry_gate",
                 "non_cry_gate_meta",
             ))
+        if settings.get("ood_detector_enabled"):
+            required_groups.append(("ood_detector",))
         if settings.get("noise_robust_cause_enabled"):
             required_groups.append((
                 "noise_robust_cause",

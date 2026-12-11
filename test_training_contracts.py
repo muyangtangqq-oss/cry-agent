@@ -558,6 +558,107 @@ def main():
                     raise AssertionError(
                         "a report file must not be accepted as a flat config"
                     )
+
+                nested_dir = root / "nested"
+                nested_model, nested_encoder = write_primary(nested_dir)
+                nested_contract = nested_dir / "noise_robust_cause"
+                nested_contract.mkdir()
+                joblib.dump(
+                    DummyPrimaryModel(),
+                    nested_contract / "noise_robust_cause.joblib",
+                )
+                joblib.dump(
+                    LabelEncoder().fit(classes),
+                    nested_contract / "noise_robust_label_encoder.joblib",
+                )
+                (nested_contract / "model_config.json").write_text(
+                    json.dumps(flat_config), encoding="utf-8"
+                )
+                nested = CryAudioClassifier(
+                    model_path=nested_model,
+                    label_encoder_path=nested_encoder,
+                    ood_enabled=False,
+                )
+                assert nested.noise_robust_cause is not None
+
+                partial_dir = root / "partial"
+                partial_model, partial_encoder = write_primary(partial_dir)
+                joblib.dump(
+                    DummyPrimaryModel(),
+                    partial_dir / "noise_robust_cause.joblib",
+                )
+                try:
+                    CryAudioClassifier(
+                        model_path=partial_model,
+                        label_encoder_path=partial_encoder,
+                        ood_enabled=False,
+                    )
+                except FileNotFoundError:
+                    pass
+                else:
+                    raise AssertionError(
+                        "a partial noise contract must fail closed"
+                    )
+
+                malformed_dir = root / "malformed"
+                malformed_model, malformed_encoder = write_primary(
+                    malformed_dir
+                )
+                joblib.dump(
+                    DummyPrimaryModel(),
+                    malformed_dir / "noise_robust_cause.joblib",
+                )
+                joblib.dump(
+                    LabelEncoder().fit(classes),
+                    malformed_dir / "noise_robust_label_encoder.joblib",
+                )
+                (
+                    malformed_dir / "noise_robust_cause_config.json"
+                ).write_text("{not-json", encoding="utf-8")
+                try:
+                    CryAudioClassifier(
+                        model_path=malformed_model,
+                        label_encoder_path=malformed_encoder,
+                        ood_enabled=False,
+                    )
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError(
+                        "malformed noise config JSON must fail closed"
+                    )
+
+                mismatch_dir = root / "class_mismatch"
+                mismatch_model, mismatch_encoder = write_primary(
+                    mismatch_dir
+                )
+                joblib.dump(
+                    DummyPrimaryModel(),
+                    mismatch_dir / "noise_robust_cause.joblib",
+                )
+                joblib.dump(
+                    LabelEncoder().fit(classes),
+                    mismatch_dir / "noise_robust_label_encoder.joblib",
+                )
+                mismatch_config = dict(flat_config)
+                mismatch_config["classes"] = list(reversed(classes))
+                (
+                    mismatch_dir / "noise_robust_cause_config.json"
+                ).write_text(
+                    json.dumps(mismatch_config), encoding="utf-8"
+                )
+                try:
+                    CryAudioClassifier(
+                        model_path=mismatch_model,
+                        label_encoder_path=mismatch_encoder,
+                        ood_enabled=False,
+                    )
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError(
+                        "noise config class order must match the encoder"
+                    )
         finally:
             for key, value in previous.items():
                 if value is None:
@@ -589,6 +690,9 @@ def main():
     print("custom model directories do not inherit global noise artifacts")
     print("noise cache hits are filtered against the challenge manifest")
     print("flat legacy layouts use a distinct config filename")
+    print("automatic nested noise lookup works without explicit paths")
+    print("partial and malformed noise contracts fail closed")
+    print("noise config class order must match the label encoder")
     print("training output defaults follow CRY_AGENT_MODEL_DIR")
     print("training writes the complete runtime-loadable noise model contract")
     print("runtime rejects invalid schemas and incomplete artifact paths")
