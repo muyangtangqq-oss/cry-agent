@@ -1,0 +1,66 @@
+# Independent infant-audio source search
+
+No audio was played. This audit read waveform samples and computed
+metadata, hashes, and acoustic features only.
+
+## Public GIVE examples
+
+Source: https://osf.io/nd894
+Paper: https://doi.org/10.1111/desc.70304
+Raw-audio license: not stated for the OSF samples
+
+| Item | Count |
+|---|---:|
+| Public example files | 36 |
+| Unique speaker codes | 16 |
+| Internal byte duplicate files | 0 |
+| Internal PCM duplicate files | 0 |
+| Exact training-cache byte matches | 0 |
+| Exact training-cache PCM matches | 0 |
+| Highest training-cache feature similarity | 0.801835 |
+
+The 36 files are a balanced public slice of the validated 120-file
+core set: 12 Positive, 12 Neutral, and 12 Negative clips; nine
+clips from each age band; and 16 distinct speaker codes. Their
+metadata contains 13 `vls`, 11 `cry`, 4 `squeal`, 3 `growl`, 3
+`babble`, and 2 `laugh` source types.
+
+The paper says duration filtering restricted stimuli to non-cry and non-laughter vocalizations, while the public sample metadata marks 11/36 as cry and 2/36 as laugh.
+
+The source labels represent adult-perceived emotional valence.
+They are not event-level cry causes or clinical pain diagnoses.
+The article is CC BY, but that does not grant redistribution rights
+for the separately requested raw database; the OSF project itself
+does not state a raw-audio license.
+
+Decision: **not eligible for cause/pain training or independent
+evaluation, and not clean enough to serve as an independent non-cry
+gate set.**
+
+## Source board
+
+| Source | Labels | Grouping | Public audio / license | Status |
+|---|---|---|---|---|
+| USF-MNPAD-I neonatal procedural/postoperative pain dataset | NIPS and N-PASS clinical pain scores | 58 neonates; behavioral/video-audio subset covers 45 | no; signed research agreement; no public redistribution | Strongest clinical lead. Eligible only if the user already has a legally obtained local copy under the data agreement. |
+| Ubenwa five-hospital newborn cry cohort | Staff-assigned pain, hunger, and discomfort triggers in a cause subset; neurological outcomes in a separate subset | 4,312 recordings from 2,631 patients; cause subset reports 267 discomfort, 200 hunger, and 682 pain recordings | no; labeled set used under license and not publicly available | Excellent future external-validation cohort, but no public download or reuse grant. Do not request access without explicit user authorization. |
+| BABYCRY-UJM-AXA | Automatically detected cry sequences plus anthropometric, pregnancy, and delivery metadata | 107,312 cry sequences from 1,000 newborns with baby IDs | yes; CC BY 4.0 | Independent grouped cry-domain stress candidate for adaptive pretraining or robustness tests. It has no pain-event or cry-cause labels and has not yet been downloaded or near-duplicate audited. |
+| Lindova et al. infant eliciting-situation recordings | Pain, isolation, demand for food, play, reunion, and after feeding | 19 infants aged 5-10 months | no; CC0 metadata archive | The Dryad archive contains only two Excel metadata/rating files and no recordings, so it cannot enter audio training or evaluation. |
+| ChatterBaby pain/hunger/fussy corpus | Pain, hunger, and fussy states; parent-reported colic | 691 infants in the primary pain/hunger/fussy cohort | no; no public dataset artifact or reuse grant located | App-collected recordings are described in the paper but no public audio package, source-to-file manifest, or license was found. |
+| owlgebra-ai/babycry | Positive versus distress valence | Per-clip Donate-a-Cry speaker IDs; ReCANVo speakers are ages 6-23 rather than infants | yes; dataset card license; source corpus terms still apply | Merges ReCANVo, existing Donate-a-Cry, and ESC-50. It has no cry-cause labels, includes non-infant speakers, and its Donate-a-Cry IDs do not establish true infant grouping. |
+| AxonData infant cry detection dataset | Cry versus non-cry detection | No verified infant/session mapping in the public sample | yes; CC BY public sample; paid full version | The public sample supports cry detection only. It has no cause labels or visible infant grouping, so it cannot support an independent cause or pain evaluation. |
+| Kaggle TinyTalks infant cry reasons | Three advertised cry-reason classes | No reliable infant/session mapping | yes; Kaggle-derived dataset terms; upstream provenance mixed | The file listing contains existing donateacry__ recordings and train/test folders with likely leakage. It is not new independent data. |
+| Kaggle four-class infant cry dataset | Four advertised cry/classification classes | No reliable infant/session mapping | yes; CC BY-NC-SA-like terms; upstream provenance mixed | Derived from Donate-a-Cry and other Kaggle data. The noncommercial license and lack of reliable speaker grouping rule it out for this production research path. |
+| Kaggle UAC Butembo infant cry dataset | Cry versus non-cry detection | No reliable independent infant/session mapping | yes; Kaggle-derived dataset terms; upstream provenance mixed | Explicitly mixes Donate-a-Cry, ICSD, Sanmitha, and other Kaggle sources. It overlaps known training data and is detection-only. |
+| Listener Classification Stimuli | Vocal type labels including vowel, growl, squeal, raspberry, whisper, laugh, and cry | 10 infants aged 4-12 months | yes; CC BY 4.0 | Potential independent non-cause or vocal-type stress set. The archive could not yet be downloaded because the Figshare API/download endpoint returned a WAF/403 response; grouping and deduplication remain unaudited. |
+| Dryad caregiver-infant naturalistic recordings | Caregiver response and infant arousal; no cry-cause label | Naturalistic caregiver-infant recordings | yes; CC0 1.0 | A possible domain-shift or arousal stress source, but it has no event-level cause or clinical pain labels and has not been downloaded or duplicate-audited. |
+| PANDIA public subset | Face-derived features and model split labels | No verified infant/session IDs in the public subset | no; public record; does not supply raw audio | The public subset has 3,360 adult or synthetic/processed samples, no audio, and no usable event grouping. |
+| ICSD / MMSP infant cry detection dataset | Cry versus non-cry detection | No reliable infant/session mapping | yes; mixed upstream sources; provenance unresolved | Mixed CryCeleb, iFLYTEK, VoxCeleb, ESC-50, Cat Meowing, and DASEE sources; detection only and unusable for independent cause or pain labels. |
+| Fauchon pain-expression stimuli | Adult-perceived pain expression, not clinical diagnosis | 80 resynthesized stimuli from 40 infant-context groups | yes; public research package with reported reuse terms | Keep as exploratory external evidence only. Resynthesized adult-rated cues do not equal event-level clinical pain. |
+| Web-video cry typology corpus | Vaccination, discomfort, fussiness, colic, hunger, birth, sleepiness, overstimulation, other pain | 256 public web videos; 226 validated cases | no; paper CC BY; source media not redistributed | Public URLs do not establish reusable audio rights or stable source-to-file provenance. |
+
+## Conclusion
+
+No newly reviewed public source is eligible for another independent pain/cause training round. USF-MNPAD-I and the Ubenwa trigger subset are stronger clinical validation leads but remain access-controlled. BABYCRY-UJM-AXA is the best new public grouped domain-stress source and still needs a full download and duplicate audit before use.
+
+Production models and false-pain operating thresholds were not
+changed. No raw audio was written to this repository.

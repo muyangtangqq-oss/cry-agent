@@ -1,0 +1,797 @@
+"""Audit newly found independent infant-audio sources without playback.
+
+The only new audio audited by this program is the public GIVE example set.
+The audit validates OSF hashes, inventories labels and speaker groups, checks
+for internal byte/PCM duplicates, and compares the audio with the current
+training cache using exact hashes and the existing 95-dimensional model
+features. Waveforms are decoded only for fingerprinting; no output audio
+device is opened.
+
+The report also records other independent-source leads found during the
+research pass. Those remote sources are not downloaded or promoted here.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import time
+import urllib.request
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import librosa
+import numpy as np
+import pandas as pd
+
+from audit_fauchon_pain_cues import file_sha256, pcm_sha256
+from train_combined_v2 import extract_features, segs
+
+
+DATA_ROOT = Path(os.path.expanduser("~/cry-data"))
+BASE_CACHE = Path(os.path.expanduser(
+    "~/.cache/cry-agent/train8_peak_pain_v3_capped4.npz"
+))
+GIVE_ROOT = DATA_ROOT / "audit" / "give"
+GIVE_EXAMPLES = GIVE_ROOT / "examples"
+GIVE_METADATA = GIVE_ROOT / "GIVE_subset_summary.csv"
+GIVE_OSF_FOLDER = (
+    "https://api.osf.io/v2/nodes/nd894/files/osfstorage/"
+    "69c3bb04444774c4ab1d2528/"
+)
+OUTPUT_JSON = "reports/independent_cry_source_search.json"
+OUTPUT_MD = "reports/independent_cry_source_search.md"
+
+
+def threshold_counts(values, thresholds=(0.999, 0.995, 0.99, 0.98, 0.95)):
+    return {
+        str(threshold): int(np.count_nonzero(values >= threshold))
+        for threshold in thresholds
+    }
+
+
+def file_and_pcm_hashes(path):
+    path = Path(path)
+    try:
+        return {
+            "path": str(path),
+            "sha256": file_sha256(path),
+            "pcm_sha256": pcm_sha256(path),
+        }
+    except Exception as error:
+        return {"path": str(path), "error": repr(error)}
+
+
+def standardize(vectors):
+    vectors = np.asarray(vectors, dtype=np.float64)
+    mean = vectors.mean(axis=0, keepdims=True)
+    scale = vectors.std(axis=0, keepdims=True)
+    scale[scale < 1e-8] = 1.0
+    vectors = (vectors - mean) / scale
+    vectors /= np.maximum(
+        np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12
+    )
+    return vectors.astype(np.float32)
+
+
+def fetch_osf_listing():
+    rows = []
+    url = GIVE_OSF_FOLDER
+    while url:
+        with urllib.request.urlopen(url, timeout=30) as response:
+            page = json.load(response)
+        rows.extend(page["data"])
+        url = page.get("links", {}).get("next")
+    listing = []
+    for item in rows:
+        attributes = item["attributes"]
+        listing.append({
+            "name": attributes["name"],
+            "size": attributes["size"],
+            "sha256": attributes["extra"]["hashes"]["sha256"],
+            "osf_id": item["id"],
+            "download_url": item["links"]["download"],
+        })
+    return listing
+
+
+def ensure_give_examples(download):
+    GIVE_EXAMPLES.mkdir(parents=True, exist_ok=True)
+    listing_path = GIVE_EXAMPLES / "listing.json"
+    listing = fetch_osf_listing()
+    listing_text = json.dumps(listing, indent=2)
+    if listing_path.exists():
+        saved = json.loads(listing_path.read_text(encoding="utf-8"))
+        if saved != listing and not download:
+            raise ValueError(
+                f"{listing_path} differs from the current OSF listing; "
+                "rerun with --download-examples to refresh"
+            )
+    if not listing_path.exists() or listing_path.read_text(
+        encoding="utf-8"
+    ) != listing_text:
+        listing_path.write_text(
+            listing_text,
+            encoding="utf-8",
+        )
+
+    failures = []
+    for item in listing:
+        destination = GIVE_EXAMPLES / item["name"]
+        needs_download = (
+            not destination.exists()
+            or destination.stat().st_size != item["size"]
+        )
+        if needs_download and not download:
+            raise FileNotFoundError(
+                f"{destination} is missing or incomplete; "
+                "rerun with --download-examples"
+            )
+        if needs_download:
+            print(f"downloading {item['name']}", flush=True)
+            urllib.request.urlretrieve(
+                item["download_url"], destination
+            )
+        digest = file_sha256(destination)
+        if digest != item["sha256"]:
+            failures.append({
+                "file": item["name"],
+                "expected": item["sha256"],
+                "actual": digest,
+            })
+    if failures:
+        raise ValueError(f"OSF checksum failures: {failures}")
+    return listing
+
+
+def duplicate_groups(rows):
+    byte_groups = defaultdict(list)
+    pcm_groups = defaultdict(list)
+    for row in rows:
+        if "error" in row:
+            continue
+        byte_groups[row["sha256"]].append(row["path"])
+        pcm_groups[row["pcm_sha256"]].append(row["path"])
+    byte_duplicates = [
+        values for values in byte_groups.values() if len(values) > 1
+    ]
+    pcm_duplicates = [
+        values for values in pcm_groups.values() if len(values) > 1
+    ]
+    return {
+        "byte_duplicate_groups": len(byte_duplicates),
+        "byte_duplicate_files": sum(map(len, byte_duplicates)),
+        "pcm_duplicate_groups": len(pcm_duplicates),
+        "pcm_duplicate_files": sum(map(len, pcm_duplicates)),
+        "largest_byte_duplicate_group": max(
+            (len(values) for values in byte_duplicates), default=1
+        ),
+        "largest_pcm_duplicate_group": max(
+            (len(values) for values in pcm_duplicates), default=1
+        ),
+    }
+
+
+def nearest_internal(features):
+    normalized = standardize(features)
+    similarity = normalized @ normalized.T
+    np.fill_diagonal(similarity, -1.0)
+    nearest = similarity.argmax(axis=1)
+    scores = similarity[np.arange(len(similarity)), nearest]
+    return nearest, scores
+
+
+def source_candidates():
+    """Research findings that explain why no new cause training set qualified."""
+    return [
+        {
+            "id": "usf_mnpad_i",
+            "name": "USF-MNPAD-I neonatal procedural/postoperative pain dataset",
+            "url": "https://doi.org/10.1016/j.dib.2021.106796",
+            "labels": "NIPS and N-PASS clinical pain scores",
+            "groups": "58 neonates; behavioral/video-audio subset covers 45",
+            "license": "signed research agreement; no public redistribution",
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Strongest clinical lead. Eligible only if the user already "
+                "has a legally obtained local copy under the data agreement."
+            ),
+        },
+        {
+            "id": "ubenwa",
+            "name": "Ubenwa five-hospital newborn cry cohort",
+            "url": "https://doi.org/10.1109/icasspw59220.2023.10193421",
+            "labels": (
+                "Staff-assigned pain, hunger, and discomfort triggers in a "
+                "cause subset; neurological outcomes in a separate subset"
+            ),
+            "groups": (
+                "4,312 recordings from 2,631 patients; cause subset reports "
+                "267 discomfort, 200 hunger, and 682 pain recordings"
+            ),
+            "license": "labeled set used under license and not publicly available",
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Excellent future external-validation cohort, but no public "
+                "download or reuse grant. Do not request access without "
+                "explicit user authorization."
+            ),
+        },
+        {
+            "id": "babycry_ujm_axa",
+            "name": "BABYCRY-UJM-AXA",
+            "url": "https://doi.org/10.5281/zenodo.19205929",
+            "labels": (
+                "Automatically detected cry sequences plus anthropometric, "
+                "pregnancy, and delivery metadata"
+            ),
+            "groups": "107,312 cry sequences from 1,000 newborns with baby IDs",
+            "license": "CC BY 4.0",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": True,
+            "decision": (
+                "Independent grouped cry-domain stress candidate for adaptive "
+                "pretraining or robustness tests. It has no pain-event or "
+                "cry-cause labels and has not yet been downloaded or "
+                "near-duplicate audited."
+            ),
+        },
+        {
+            "id": "lindova_dryad",
+            "name": "Lindova et al. infant eliciting-situation recordings",
+            "url": "https://doi.org/10.5061/dryad.qc431",
+            "labels": (
+                "Pain, isolation, demand for food, play, reunion, and after "
+                "feeding"
+            ),
+            "groups": "19 infants aged 5-10 months",
+            "license": "CC0 metadata archive",
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "The Dryad archive contains only two Excel metadata/rating "
+                "files and no recordings, so it cannot enter audio training "
+                "or evaluation."
+            ),
+        },
+        {
+            "id": "chatterbaby",
+            "name": "ChatterBaby pain/hunger/fussy corpus",
+            "url": "https://doi.org/10.1038/s41390-019-0592-4",
+            "labels": "Pain, hunger, and fussy states; parent-reported colic",
+            "groups": "691 infants in the primary pain/hunger/fussy cohort",
+            "license": "no public dataset artifact or reuse grant located",
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "App-collected recordings are described in the paper but no "
+                "public audio package, source-to-file manifest, or license "
+                "was found."
+            ),
+        },
+        {
+            "id": "owlgebra_babycry",
+            "name": "owlgebra-ai/babycry",
+            "url": "https://huggingface.co/datasets/owlgebra-ai/babycry",
+            "labels": "Positive versus distress valence",
+            "groups": (
+                "Per-clip Donate-a-Cry speaker IDs; ReCANVo speakers are ages "
+                "6-23 rather than infants"
+            ),
+            "license": "dataset card license; source corpus terms still apply",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Merges ReCANVo, existing Donate-a-Cry, and ESC-50. It has no "
+                "cry-cause labels, includes non-infant speakers, and its "
+                "Donate-a-Cry IDs do not establish true infant grouping."
+            ),
+        },
+        {
+            "id": "axondata_infant_cry",
+            "name": "AxonData infant cry detection dataset",
+            "url": (
+                "https://huggingface.co/datasets/"
+                "AxonData/infant-cry-detection-dataset"
+            ),
+            "labels": "Cry versus non-cry detection",
+            "groups": "No verified infant/session mapping in the public sample",
+            "license": "CC BY public sample; paid full version",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "The public sample supports cry detection only. It has no "
+                "cause labels or visible infant grouping, so it cannot support "
+                "an independent cause or pain evaluation."
+            ),
+        },
+        {
+            "id": "kaggle_tinytalks",
+            "name": "Kaggle TinyTalks infant cry reasons",
+            "url": (
+                "https://www.kaggle.com/datasets/nimrahhhhhhhh/"
+                "tinytalks-infant-cry-reasons-3-classes"
+            ),
+            "labels": "Three advertised cry-reason classes",
+            "groups": "No reliable infant/session mapping",
+            "license": "Kaggle-derived dataset terms; upstream provenance mixed",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "The file listing contains existing donateacry__ recordings "
+                "and train/test folders with likely leakage. It is not new "
+                "independent data."
+            ),
+        },
+        {
+            "id": "kaggle_karim_four_class",
+            "name": "Kaggle four-class infant cry dataset",
+            "url": (
+                "https://www.kaggle.com/datasets/karimeletriby/"
+                "infant-cry-classification-4-classes"
+            ),
+            "labels": "Four advertised cry/classification classes",
+            "groups": "No reliable infant/session mapping",
+            "license": "CC BY-NC-SA-like terms; upstream provenance mixed",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Derived from Donate-a-Cry and other Kaggle data. The "
+                "noncommercial license and lack of reliable speaker grouping "
+                "rule it out for this production research path."
+            ),
+        },
+        {
+            "id": "kaggle_uac_butembo",
+            "name": "Kaggle UAC Butembo infant cry dataset",
+            "url": (
+                "https://www.kaggle.com/datasets/"
+                "staniherstaniher/uac-butembo-infant-cry"
+            ),
+            "labels": "Cry versus non-cry detection",
+            "groups": "No reliable independent infant/session mapping",
+            "license": "Kaggle-derived dataset terms; upstream provenance mixed",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Explicitly mixes Donate-a-Cry, ICSD, Sanmitha, and other "
+                "Kaggle sources. It overlaps known training data and is "
+                "detection-only."
+            ),
+        },
+        {
+            "id": "listener_classification_stimuli",
+            "name": "Listener Classification Stimuli",
+            "url": "https://doi.org/10.6084/m9.figshare.7461989",
+            "labels": (
+                "Vocal type labels including vowel, growl, squeal, raspberry, "
+                "whisper, laugh, and cry"
+            ),
+            "groups": "10 infants aged 4-12 months",
+            "license": "CC BY 4.0",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": True,
+            "decision": (
+                "Potential independent non-cause or vocal-type stress set. "
+                "The archive could not yet be downloaded because the Figshare "
+                "API/download endpoint returned a WAF/403 response; grouping "
+                "and deduplication remain unaudited."
+            ),
+        },
+        {
+            "id": "dryad_caregiver_infant",
+            "name": "Dryad caregiver-infant naturalistic recordings",
+            "url": "https://doi.org/10.5061/dryad.612jm6473",
+            "labels": "Caregiver response and infant arousal; no cry-cause label",
+            "groups": "Naturalistic caregiver-infant recordings",
+            "license": "CC0 1.0",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": True,
+            "decision": (
+                "A possible domain-shift or arousal stress source, but it has "
+                "no event-level cause or clinical pain labels and has not been "
+                "downloaded or duplicate-audited."
+            ),
+        },
+        {
+            "id": "pandia",
+            "name": "PANDIA public subset",
+            "url": "https://doi.org/10.5281/zenodo.19727881",
+            "labels": "Face-derived features and model split labels",
+            "groups": "No verified infant/session IDs in the public subset",
+            "license": "public record; does not supply raw audio",
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "The public subset has 3,360 adult or synthetic/processed "
+                "samples, no audio, and no usable event grouping."
+            ),
+        },
+        {
+            "id": "icsd_mmsp",
+            "name": "ICSD / MMSP infant cry detection dataset",
+            "url": "https://huggingface.co/datasets/hoyyu1/infant-cry-detection",
+            "labels": "Cry versus non-cry detection",
+            "groups": "No reliable infant/session mapping",
+            "license": "mixed upstream sources; provenance unresolved",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Mixed CryCeleb, iFLYTEK, VoxCeleb, ESC-50, Cat Meowing, and "
+                "DASEE sources; detection only and unusable for independent "
+                "cause or pain labels."
+            ),
+        },
+        {
+            "id": "fauchon",
+            "name": "Fauchon pain-expression stimuli",
+            "url": "https://doi.org/10.5281/zenodo.12517397",
+            "labels": "Adult-perceived pain expression, not clinical diagnosis",
+            "groups": "80 resynthesized stimuli from 40 infant-context groups",
+            "license": "public research package with reported reuse terms",
+            "audio_public": True,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Keep as exploratory external evidence only. Resynthesized "
+                "adult-rated cues do not equal event-level clinical pain."
+            ),
+        },
+        {
+            "id": "web_typology",
+            "name": "Web-video cry typology corpus",
+            "url": "https://doi.org/10.18653/2026.wac-1.29",
+            "labels": (
+                "Vaccination, discomfort, fussiness, colic, hunger, birth, "
+                "sleepiness, overstimulation, other pain"
+            ),
+            "groups": "256 public web videos; 226 validated cases",
+            "license": "paper CC BY; source media not redistributed",
+            "audio_public": False,
+            "cause_training_candidate": False,
+            "noncause_or_domain_candidate": False,
+            "decision": (
+                "Public URLs do not establish reusable audio rights or stable "
+                "source-to-file provenance."
+            ),
+        },
+    ]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--download-examples", action="store_true")
+    parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--output-json", default=OUTPUT_JSON)
+    parser.add_argument("--output-md", default=OUTPUT_MD)
+    args = parser.parse_args()
+    started = time.time()
+
+    if args.jobs != 1:
+        print(
+            "note: hashing and 36-file feature extraction run sequentially; "
+            "--jobs is accepted for command compatibility",
+            flush=True,
+        )
+    listing = ensure_give_examples(args.download_examples)
+    if len(listing) != 36:
+        raise ValueError(f"expected 36 public GIVE examples, got {len(listing)}")
+    if not GIVE_METADATA.exists():
+        raise FileNotFoundError(GIVE_METADATA)
+    if not BASE_CACHE.exists():
+        raise FileNotFoundError(BASE_CACHE)
+
+    metadata = pd.read_csv(GIVE_METADATA).set_index("File")
+    names = [item["name"] for item in listing]
+    missing_metadata = sorted(set(names) - set(metadata.index))
+    if missing_metadata:
+        raise ValueError(
+            f"GIVE files missing from core metadata: {missing_metadata}"
+        )
+    sample_metadata = metadata.loc[names]
+    candidate_paths = [GIVE_EXAMPLES / name for name in names]
+
+    print("hashing GIVE examples and training-cache recordings", flush=True)
+    candidate_hashes = [
+        file_and_pcm_hashes(path) for path in candidate_paths
+    ]
+    with np.load(BASE_CACHE, allow_pickle=True) as cache:
+        cache_features = cache["X"].astype(np.float64)
+        cache_files = cache["files"].astype(str)
+        cache_labels = cache["y"].astype(str)
+        cache_sources = cache["sources"].astype(str)
+    reference_paths = sorted(set(cache_files))
+    reference_hashes = [
+        file_and_pcm_hashes(path) for path in reference_paths
+    ]
+
+    path_labels = defaultdict(set)
+    path_sources = defaultdict(set)
+    for path, label, source in zip(
+        cache_files, cache_labels, cache_sources
+    ):
+        path_labels[path].add(label)
+        path_sources[path].add(source)
+
+    candidate_bytes = {
+        row["sha256"] for row in candidate_hashes if "error" not in row
+    }
+    candidate_pcm = {
+        row["pcm_sha256"] for row in candidate_hashes if "error" not in row
+    }
+    reference_bytes = {
+        row["sha256"] for row in reference_hashes if "error" not in row
+    }
+    reference_pcm = {
+        row["pcm_sha256"] for row in reference_hashes if "error" not in row
+    }
+
+    print("extracting GIVE model features", flush=True)
+    candidate_features = []
+    candidate_rows = []
+    for path in candidate_paths:
+        audio, sample_rate = librosa.load(str(path), sr=16_000)
+        for segment_index, segment in enumerate(segs(audio, sample_rate)):
+            feature = extract_features(segment, sample_rate, loudness="peak")
+            if feature is None:
+                continue
+            candidate_features.append(feature)
+            row = sample_metadata.loc[path.name]
+            candidate_rows.append({
+                "file": path.name,
+                "segment_index": segment_index,
+                "valence": str(row["Valence"]),
+                "type": str(row["Type"]),
+                "speaker": str(row["Speaker"]),
+                "age_range": str(row["Age_Range"]),
+                "corpus": str(row["Corpus"]),
+                "duration": round(float(row["Duration"]), 6),
+            })
+    candidate_features = np.asarray(candidate_features, dtype=np.float64)
+
+    internal_nearest, internal_scores = nearest_internal(
+        candidate_features
+    )
+    internal_matches = []
+    seen_pairs = set()
+    for index in np.argsort(-internal_scores):
+        neighbor = int(internal_nearest[index])
+        pair = tuple(sorted((int(index), neighbor)))
+        if pair in seen_pairs:
+            continue
+        seen_pairs.add(pair)
+        internal_matches.append({
+            "left": candidate_rows[pair[0]]["file"],
+            "right": candidate_rows[pair[1]]["file"],
+            "similarity": round(float(internal_scores[index]), 6),
+        })
+        if len(internal_matches) == 10:
+            break
+
+    combined = standardize(np.vstack([
+        candidate_features,
+        cache_features,
+    ]))
+    candidate_vectors = combined[: len(candidate_features)]
+    reference_vectors = combined[len(candidate_features):]
+    cross_similarity = candidate_vectors @ reference_vectors.T
+    cross_nearest = cross_similarity.argmax(axis=1)
+    cross_scores = cross_similarity[
+        np.arange(len(cross_similarity)), cross_nearest
+    ]
+    cross_matches = []
+    for index in np.argsort(-cross_scores)[:10]:
+        reference = cache_files[int(cross_nearest[index])]
+        cross_matches.append({
+            **candidate_rows[int(index)],
+            "reference": reference,
+            "reference_labels": sorted(path_labels[reference]),
+            "reference_sources": sorted(path_sources[reference]),
+            "similarity": round(float(cross_scores[index]), 6),
+        })
+
+    sample_hashes = {
+        row["path"]: row for row in candidate_hashes
+    }
+    audit = {
+        "inventory": {
+            "files": len(names),
+            "segments": len(candidate_features),
+            "speakers": int(sample_metadata["Speaker"].nunique()),
+            "age_ranges": dict(sorted(Counter(
+                sample_metadata["Age_Range"]
+            ).items())),
+            "valences": dict(sorted(Counter(
+                sample_metadata["Valence"]
+            ).items())),
+            "source_types": dict(sorted(Counter(
+                sample_metadata["Type"]
+            ).items())),
+            "corpora": dict(sorted(Counter(
+                sample_metadata["Corpus"]
+            ).items())),
+        },
+        "metadata_conflict": (
+            "The paper says duration filtering restricted stimuli to non-cry "
+            "and non-laughter vocalizations, while the public sample metadata "
+            "marks 11/36 as cry and 2/36 as laugh."
+        ),
+        "duplicate_checks": {
+            **duplicate_groups(candidate_hashes),
+            "failed_candidate_hashes": sum(
+                "error" in row for row in candidate_hashes
+            ),
+            "failed_training_hashes": sum(
+                "error" in row for row in reference_hashes
+            ),
+            "exact_training_byte_matches": len(candidate_bytes & reference_bytes),
+            "exact_training_pcm_matches": len(candidate_pcm & reference_pcm),
+            "candidate_segments_at_feature_threshold": threshold_counts(
+                cross_scores
+            ),
+            "internal_segments_at_feature_threshold": threshold_counts(
+                internal_scores
+            ),
+            "top_training_matches": cross_matches,
+            "top_internal_matches": internal_matches,
+        },
+        "sample_hashes": [
+            sample_hashes[str(path)] for path in candidate_paths
+        ],
+        "source": {
+            "name": "GIVE database public examples",
+            "osf": "https://osf.io/nd894",
+            "doi": "https://doi.org/10.1111/desc.70304",
+            "sample_folder": GIVE_OSF_FOLDER,
+            "license": (
+                "No raw-audio license is stated on the OSF project. The "
+                "article is CC BY, but the full database is academic-access "
+                "by request from CISA."
+            ),
+            "label_semantics": (
+                "Positive, Neutral, or Negative valence from perceptual "
+                "validation. The metadata also carries a six-way source Type, "
+                "but neither field is an event-level cry-cause or clinical "
+                "pain diagnosis."
+            ),
+            "grouping": (
+                "The validated core set has 120 vocalizations from 30 infants; "
+                "the public folder contains 36 stratified examples from 16 "
+                "speaker codes."
+            ),
+        },
+        "decision": {
+            "cause_training_candidate": False,
+            "pain_training_candidate": False,
+            "independent_noncause_candidate": False,
+            "reason": (
+                "No event-level cause/pain labels or clear audio reuse license, "
+                "and the public subset is too small for model fitting. The "
+                "metadata/paper type conflict also prevents treating it as a "
+                "clean non-cry gate set."
+            ),
+        },
+    }
+
+    report = {
+        "schema": "cry-agent-independent-source-search-v1",
+        "playback": "none",
+        "scope": (
+            "Metadata, file hashes, decoded-PCM hashes, and model acoustic "
+            "features only. No output audio device was opened."
+        ),
+        "reference": {
+            "cache": str(BASE_CACHE),
+            "segments": int(len(cache_features)),
+            "unique_recordings": len(reference_paths),
+        },
+        "give_public_examples": audit,
+        "source_candidates": source_candidates(),
+        "conclusion": (
+            "No newly reviewed public source is eligible for another "
+            "independent pain/cause training round. USF-MNPAD-I and the "
+            "Ubenwa trigger subset are stronger clinical validation leads but "
+            "remain access-controlled. BABYCRY-UJM-AXA is the best new public "
+            "grouped domain-stress source and still needs a full download and "
+            "duplicate audit before use."
+        ),
+        "elapsed_seconds": None,
+    }
+    report["elapsed_seconds"] = round(time.time() - started, 1)
+
+    os.makedirs(os.path.dirname(args.output_json), exist_ok=True)
+    with open(args.output_json, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2)
+
+    inventory = audit["inventory"]
+    duplicate = audit["duplicate_checks"]
+    lines = [
+        "# Independent infant-audio source search",
+        "",
+        "No audio was played. This audit read waveform samples and computed",
+        "metadata, hashes, and acoustic features only.",
+        "",
+        "## Public GIVE examples",
+        "",
+        "Source: https://osf.io/nd894",
+        "Paper: https://doi.org/10.1111/desc.70304",
+        "Raw-audio license: not stated for the OSF samples",
+        "",
+        "| Item | Count |",
+        "|---|---:|",
+        f"| Public example files | {inventory['files']:,} |",
+        f"| Unique speaker codes | {inventory['speakers']:,} |",
+        f"| Internal byte duplicate files | "
+        f"{duplicate['byte_duplicate_files']:,} |",
+        f"| Internal PCM duplicate files | "
+        f"{duplicate['pcm_duplicate_files']:,} |",
+        f"| Exact training-cache byte matches | "
+        f"{duplicate['exact_training_byte_matches']:,} |",
+        f"| Exact training-cache PCM matches | "
+        f"{duplicate['exact_training_pcm_matches']:,} |",
+        f"| Highest training-cache feature similarity | "
+        f"{cross_matches[0]['similarity']:.6f} |",
+        "",
+        "The 36 files are a balanced public slice of the validated 120-file",
+        "core set: 12 Positive, 12 Neutral, and 12 Negative clips; nine",
+        "clips from each age band; and 16 distinct speaker codes. Their",
+        "metadata contains 13 `vls`, 11 `cry`, 4 `squeal`, 3 `growl`, 3",
+        "`babble`, and 2 `laugh` source types.",
+        "",
+        audit["metadata_conflict"],
+        "",
+        "The source labels represent adult-perceived emotional valence.",
+        "They are not event-level cry causes or clinical pain diagnoses.",
+        "The article is CC BY, but that does not grant redistribution rights",
+        "for the separately requested raw database; the OSF project itself",
+        "does not state a raw-audio license.",
+        "",
+        "Decision: **not eligible for cause/pain training or independent",
+        "evaluation, and not clean enough to serve as an independent non-cry",
+        "gate set.**",
+        "",
+        "## Source board",
+        "",
+        "| Source | Labels | Grouping | Public audio / license | Status |",
+        "|---|---|---|---|---|",
+    ]
+    for source in report["source_candidates"]:
+        public = "yes" if source["audio_public"] else "no"
+        lines.append(
+            f"| {source['name']} | {source['labels']} | "
+            f"{source['groups']} | {public}; {source['license']} | "
+            f"{source['decision']} |"
+        )
+    lines.extend([
+        "",
+        "## Conclusion",
+        "",
+        report["conclusion"],
+        "",
+        "Production models and false-pain operating thresholds were not",
+        "changed. No raw audio was written to this repository.",
+        "",
+    ])
+    with open(args.output_md, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lines))
+    print(f"report={args.output_md}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
